@@ -52,9 +52,10 @@ button{font-family:inherit;touch-action:manipulation}
 #btnSwing{font-size:18px;padding:14px 18px;min-width:118px}
 #meterCv{width:124px;height:124px;display:block;pointer-events:none}
 #fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .45s}
-#treeDlg{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:8px;align-items:stretch;
+#treeDlg{position:absolute;left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom) + 150px);transform:translateX(-50%);max-width:92%;display:flex;flex-direction:column;gap:8px;align-items:stretch;
   text-align:center;padding:12px 16px;min-width:220px;pointer-events:auto}
 #treeDlg .big{color:var(--gold)}
+.hzBox{display:flex;flex-direction:column;gap:8px}
 #scrCard{background:rgba(7,18,11,.22);justify-content:flex-end}
 #scrCard .panel{background:rgba(16,38,26,.84)}
 #cardTitle{display:flex;align-items:center;gap:12px;justify-content:center}
@@ -144,10 +145,18 @@ input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:4px;b
     <div id="toast"></div>
     <div id="banner" class="panel hidden"></div>
     <div id="treeDlg" class="panel hidden">
-      <div class="big">IN DEN BÄUMEN</div>
-      <div class="small">Wie möchtest du weiterspielen?</div>
-      <button class="pbtn gold" id="btnDrop">DROPPEN (+1)</button>
-      <button class="pbtn" id="btnLie">VOM LIE SPIELEN</button>
+      <div class="big" id="hzTitle">IN DEN BÄUMEN</div>
+      <div id="hzMain" class="hzBox">
+        <div class="small" id="hzText"></div>
+        <button class="pbtn gold" id="btnDrop">DROPPEN (+1)</button>
+        <button class="pbtn" id="btnLie">VOM LIE SPIELEN</button>
+      </div>
+      <div id="hzDrop" class="hzBox hidden">
+        <div class="small">Drop-Stelle wählen – auf der Linie zur Fahne zurück:</div>
+        <div id="hzPos" style="font-weight:bold"></div>
+        <div class="row"><button class="pbtn" id="btnDropFwd" style="flex:1">▲ NÄHER</button><button class="pbtn" id="btnDropBack" style="flex:1">▼ ZURÜCK</button></div>
+        <button class="pbtn gold" id="btnDropOk">HIER DROPPEN (+1)</button>
+      </div>
     </div>
     <div id="bottombar">
       <div id="leftCtl">
@@ -212,8 +221,10 @@ input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:4px;b
         3. Der Zeiger läuft zurück – unten im <b>grünen Bereich</b> tippen = gerader Schlag. Zu früh = Hook (links), zu spät = Slice (rechts).<br>
         In der Mitte der Anzeige steht die Schlagweite.<br><br>
         <b>Wind</b> verweht den Ball in der Luft. <b>Pfeile</b> auf Fairway und Grün zeigen das Gefälle – der Ball rollt in Pfeilrichtung.<br>
-        <b>Wasser / Aus:</b> +1 Strafschlag, erneut von der letzten Position.<br>
-        <b>Baum:</b> Bleibt der Ball im Baum hängen, wählst du: Droppen (+1, freie Stelle Richtung Fahne) oder vom Lie unter dem Baum spielen.<br>
+        <b>Aus:</b> +1 Strafschlag, erneut von der letzten Position.<br>
+        <b>Wasser:</b> Droppen (+1) an der nächsten trockenen Stelle, nicht näher zur Fahne – schrittweise weiter zurück möglich.<br>
+        <b>Baum / Wald:</b> Droppen (+1, auf der Linie zur Fahne zurück, so weit du willst) oder den Ball spielen, wie er liegt.<br>
+        <b>Hölzer:</b> Driver nur vom Abschlag, Holz 3/5 nur von Abschlag oder Fairway.<br>
         <b>Rough, tiefes Gras, Blumenbeet, Bunker, Wald</b> verkürzen den Schlag und machen ihn ungenauer.<br>
         Maximal <b>9 Schläge</b> pro Loch.<br><br>
         <b>Desktop:</b> Leertaste = Schlag, &larr;&rarr; Zielen, &uarr;&darr; Schläger, P = Pause.
@@ -328,7 +339,7 @@ const LIE = [
   {n:'Wald',        mul:.75, dev:4,   fr:70,  keep:.40, bnc:.5,  sk:0},
   {n:'Rough',       mul:.88, dev:1.5, fr:50,  keep:.50, bnc:.6,  sk:0},
   {n:'Fairway',     mul:1,   dev:0,   fr:30,  keep:.90, bnc:1,   sk:5},
-  {n:'Grün',        mul:1,   dev:0,   fr:10,  keep:.80, bnc:1,   sk:4},
+  {n:'Grün',        mul:1,   dev:0,   fr:10,  keep:.80, bnc:1,   sk:.7},
   {n:'Abschlag',    mul:1,   dev:0,   fr:30,  keep:.90, bnc:1,   sk:0},
   {n:'Bunker',      mul:.6,  dev:3,   fr:200, keep:.05, bnc:0,   sk:0},
   {n:'Wasser',      mul:1,   dev:0,   fr:500, keep:0,   bnc:0,   sk:0},
@@ -549,7 +560,7 @@ const K = 2, KG = 3.4, KN = 2.7, KB = 1.35;   // KB = Bunker zusätzlich größe
    Der Plan ist nicht ganz maßstäblich; PLAN_M = mittlerer Maßstab (Meter pro Plan-Pixel). Jede Bahn wird am
    Abschlag angesetzt, Richtung Plan-Grün gedreht und auf ihre echte Länge (Scorecard) skaliert.
    Gezeichnet wird mit TEX Texeln pro Meter; die Kamera zeigt nur einen Ausschnitt. Kacheln entstehen bei Bedarf. */
-const TEX = 2;
+const TEX = 3;                 // Texel pro Meter (Grafik-Auflösung)
 const PLAN_M = 2.55;
 const PLAN = [ // [AbschlagX, AbschlagY, GrünX, GrünY]
   [778,458, 612,447], [638,412, 647,353], [576,299, 790,304], [916,252,1073,214], [1080,180,1133, 80],
@@ -783,13 +794,13 @@ function holeRT(i){
   { const rnd=mulberry32(i*7919+99);
     for(const [x1,y1,x2,y2,step,kind] of D.rows){
       const n=Math.max(1,Math.round(Math.hypot(x2-x1,y2-y1)/step));
-      for(let k=0;k<=n;k++){ const p=W(x1+(x2-x1)*k/n+(rnd()-.5)*2, y1+(y2-y1)*k/n+(rnd()-.5)*2); feat.push([p.x,p.y,7+Math.floor(rnd()*3),kind,rnd()]); }
+      for(let k=0;k<=n;k++){ const p=W(x1+(x2-x1)*k/n+(rnd()-.5)*2, y1+(y2-y1)*k/n+(rnd()-.5)*2); feat.push([p.x,p.y,10+Math.floor(rnd()*4),kind,rnd()]); }
     }
     for(const [cx,cy,Rr,kind] of D.clusters){
-      if(Rr<3){ const p=W(cx,cy); feat.push([p.x,p.y,8,kind,rnd()]); continue; }
+      if(Rr<3){ const p=W(cx,cy); feat.push([p.x,p.y,12,kind,rnd()]); continue; }
       for(let yy=cy-Rr;yy<=cy+Rr;yy+=6) for(let xx=cx-Rr;xx<=cx+Rr;xx+=6){
         const x=xx+rnd()*2, y=yy+rnd()*2;
-        if(Math.hypot(x-cx,y-cy)<=Rr){ const p=W(x,y); feat.push([p.x,p.y,7+Math.floor(rnd()*3),kind,rnd()]); }
+        if(Math.hypot(x-cx,y-cy)<=Rr){ const p=W(x,y); feat.push([p.x,p.y,10+Math.floor(rnd()*4),kind,rnd()]); }
       }
     }
   }
@@ -843,9 +854,18 @@ function chunkTrees(cx,cy){
   const X0=cx*TCH, Y0=cy*TCH;
   for(let gy=Math.ceil(Y0/6)*6; gy<Y0+TCH; gy+=6) for(let gx=Math.ceil(X0/6)*6; gx<X0+TCH; gx+=6){
     const h1=hash2(gx,gy,401), h2=hash2(gx,gy,402), h3=hash2(gx,gy,403);
-    const x=gx+h1*4, y=gy+h2*4, r=7+Math.floor(h3*4);
+    const x=gx+h1*4, y=gy+h2*4, r=10+Math.floor(h3*6);
     if(x>=X0+TCH||y>=Y0+TCH) continue;
-    if(worldType(x,y)!==T.FOREST || worldType(x,y-(r+1)/TEX)!==T.FOREST) continue;
+    const tb=worldType(x,y);
+    if(tb===T.FOREST){ if(worldType(x,y-(r+1)/TEX)!==T.FOREST) continue; }
+    else if(tb===T.ROUGH||tb===T.DEEP){
+      // Umgebung wie im Vorbild: Baumgruppen und Einzelbäume im Rough – nicht zu nah am Fairway
+      const o=pickAt(x,y); if(!o) continue;
+      const [lx,ly]=toLocal(o.h.place,x,y), dd=pathDist(o.h.path,lx,ly).d-o.h.D.fw;
+      if(dd<18 || Math.hypot(x-o.h.cup.x,y-o.h.cup.y)<o.h.green[2]+25) continue;
+      const grp=vnoise(x*.035,y*.035,77), chance = grp>.64 ? .6 : grp>.52 ? .22 : .04;
+      if(hash2(gx,gy,405)>chance) continue;
+    } else continue;
     const t=makeTree(x,y,r,undefined,hash2(gx,gy,404)); if(t) a.push(t);
   }
   for(const G of GEO){
@@ -875,7 +895,12 @@ const TILE=128, tiles=new Map(); let tileTick=0;
 function buildTile(tx,ty){
   const M=3, N=TILE+2*M, X0=tx*TILE-M, Y0=ty*TILE-M, TX=tx*TILE, TY=ty*TILE;
   const typ=new Uint8Array(N*N);
-  for(let y=0;y<N;y++) for(let x=0;x<N;x++) typ[y*N+x]=worldType((X0+x+.5)/TEX,(Y0+y+.5)/TEX);
+  // Gelände in 2×2-Texel-Blöcken bestimmen (≈ 0,67 m) – viermal schneller, Ränder bleiben fein genug
+  const BW=(N>>1)+3, blk=new Int8Array(BW*BW).fill(-1);
+  for(let y=0;y<N;y++){ const gy=Y0+y, by=((gy>>1)-(Y0>>1)); for(let x=0;x<N;x++){
+    const gx=X0+x, bx=((gx>>1)-(X0>>1)), bi=by*BW+bx;
+    let v=blk[bi]; if(v<0){ v=worldType(((gx>>1)*2+1)/TEX,((gy>>1)*2+1)/TEX); blk[bi]=v; }
+    typ[y*N+x]=v; } }
   const tA=(gx,gy)=>{ const x=gx-X0, y=gy-Y0; return (x<0||y<0||x>=N||y>=N) ? T.FOREST : typ[y*N+x]; };
   const cv=document.createElement('canvas'); cv.width=cv.height=TILE;
   const c2=cv.getContext('2d'), img=c2.createImageData(TILE,TILE), d=img.data;
@@ -889,12 +914,12 @@ function buildTile(tx,ty){
     switch(t){
       case T.FOREST: c = h<.15?C.forD:h>.9?C.forL:C.for; break;
       case T.ROUGH: c = h<.12?C.rouD:h>.9?C.rouL:C.rou; break;
-      case T.FAIRWAY: c = (Math.floor((gx+gy*.6)/12)&1)?C.fw1:C.fw2; break;
+      case T.FAIRWAY: c = (Math.floor((gx+gy*.6)/18)&1)?C.fw1:C.fw2; break;
       case T.GREEN: c = C.gr1; break;                                    // einheitlich hellgrün
       case T.FRINGE: c = h<.2?C.frD:C.fr; break;
-      case T.TEE: c = (Math.floor(gy/3)&1)?C.tee1:C.tee2; break;
+      case T.TEE: c = (Math.floor(gy/4)&1)?C.tee1:C.tee2; break;
       case T.BUNKER: c = (h<.1 || ((gx+gy*2)%9===0 && h<.55))?C.sandD:C.sand; break;
-      case T.WATER: {const ly=gy%6, lx=(gx+Math.floor(gy/6)*5)%13; c=(ly===0&&lx<4)?C.waterL:C.water;
+      case T.WATER: {const ly=gy%8, lx=(gx+Math.floor(gy/8)*7)%19; c=(ly===0&&lx<6)?C.waterL:(ly===1&&lx>0&&lx<4)?C.waterL:C.water;
         if(h<.004 && sparkles.length<10) sparkles.push({x:gx,y:gy,p:h*700}); break;}
       case T.FLOWERS: c = h<.38 ? FLOWER_COLS[Math.floor(hash2(gx,gy,16)*FLOWER_COLS.length)] : (h>.8?C.soilD:C.soil); break;
       case T.DEEP: {const lx=(gx+(Math.floor(gy/4)&1)*2)%5, ly=gy%4; c=((ly===1&&(lx===0||lx===2))||(ly===2&&lx===1))?C.deepD:C.deep; break;}
@@ -903,7 +928,7 @@ function buildTile(tx,ty){
     }
     set(gx,gy,c);
     // leichte Fleckung für mehr Tiefe
-    if(t===T.ROUGH||t===T.FOREST||t===T.FAIRWAY||t===T.DEEP){ const m=vnoise(gx/26,gy/26,3); if(m<.35) dark(gx,gy,.95); else if(m>.68) dark(gx,gy,1.05); }
+    if(t===T.ROUGH||t===T.FOREST||t===T.FAIRWAY||t===T.DEEP){ const m=vnoise(gx/39,gy/39,3); if(m<.35) dark(gx,gy,.95); else if(m>.68) dark(gx,gy,1.05); }
   }
   // Ränder: Uferböschung, Wasserschatten, Bunkerkante (Schattenlippe oben, helle Kante unten), Grün-/Vorgrünkante
   const isB=t=>t===T.BUNKER;
@@ -926,7 +951,7 @@ function buildTile(tx,ty){
   const hs=[];
   for(const G of GEO) if(!((TX+TILE)/TEX<G.x0||TX/TEX>G.x1||(TY+TILE)/TEX<G.y0||TY/TEX>G.y1)) hs.push(holeRT(G.i));
   // Gefälle-Pfeile: kleine 3×2-Texel-Winkel, Abstand etwa eine Figurenhöhe (wie im Vorbild)
-  const SP=12;
+  const SP=18;
   for(const h of hs) for(const [zx,zy,zr,deg] of h.D.slopes){
     const [wx,wy]=toWorld(h.place,zx,zy);
     const ZX=wx*TEX, ZY=wy*TEX, ZR=zr*TEX;
@@ -939,18 +964,21 @@ function buildTile(tx,ty){
       if(!slopeOk(tA(cxp,cyp))) continue;
       if(tA(cxp,cyp)===T.GREEN && (Math.hypot(ox,oy)>ZR*.3 || hash2(cxp,cyp,61)<.35)) continue;   // auf dem Grün nur ein paar Pfeile
       const o=pickAt(cxp/TEX,cyp/TEX); if(!o || o.h.idx!==h.idx) continue;
-      const pts=[[cxp+Math.round(ux),cyp+Math.round(uy)],[cxp+Math.round(px),cyp+Math.round(py)],[cxp-Math.round(px),cyp-Math.round(py)]];
-      for(const [X,Y] of pts) if(slopeOk(tA(X,Y))) dark(X,Y,.74);
+      // Pfeil: Winkel (Spitze + zwei Schenkel) dunkel, dahinter eine helle Kante für Tiefe
+      const P=(a,b)=>[cxp+Math.round(ux*a+px*b), cyp+Math.round(uy*a+py*b)];
+      const pts=[P(2,0),P(1,1),P(1,-1),P(0,2),P(0,-2)], hi=[P(1,0),P(0,1),P(0,-1),P(-1,2),P(-1,-2)];
+      for(const [X,Y] of hi) if(slopeOk(tA(X,Y))) dark(X,Y,1.1);
+      for(const [X,Y] of pts) if(slopeOk(tA(X,Y))) dark(X,Y,.7);
     }
   }
   // Abschlagmarkierungen
   for(const h of hs) for(const [mx,my] of h.teeMarks){
     const x0=Math.round(mx*TEX)-1, y0=Math.round(my*TEX)-1;
-    for(let k=0;k<3;k++){ set(x0+k,y0,C.teeM); set(x0+k,y0+1,C.teeM); set(x0+k,y0+2,C.teeMD); }
+    for(let k=0;k<4;k++){ set(x0+k,y0,C.teeM); set(x0+k,y0+1,k?C.teeM:[255,240,160]); set(x0+k,y0+2,C.teeM); set(x0+k,y0+3,C.teeMD); }
   }
   // Bäume dieser Kachel (mit Rand für überstehende Kronen und Schatten)
   const tr=[];
-  treesIn(TX-24, TY-6, TX+TILE+24, TY+TILE+26, tr);
+  treesIn(TX-36, TY-9, TX+TILE+36, TY+TILE+40, tr);
   tr.sort((a,b)=>a.by-b.by || a.bx-b.bx);
   const sh=new Uint8Array(TILE*TILE);
   for(const t of tr){
@@ -968,7 +996,7 @@ function buildTile(tx,ty){
 // Baum in 3/4-Ansicht: Laubbaum (Krone aus mehreren Blattballen, Licht von links oben) oder Nadelbaum (Stufenkegel)
 function drawTree(t,set){
   const pal=TREE_PALS[t.pal], r=t.r, bx=t.bx, by=t.by;
-  for(let y=by-3;y<=by;y++){ set(bx-1,y,C.trunkD); set(bx,y,C.trunk); set(bx+1,y,C.trunkD); }
+  for(let y=by-4;y<=by;y++){ set(bx-1,y,C.trunkD); set(bx,y,C.trunk); set(bx+1,y,C.trunkD); }
   if(t.con){
     const ht=Math.round(r*2.6), top=by-2-ht;
     for(let k=0;k<ht;k++){
@@ -1112,7 +1140,7 @@ for(const ch of ['m','f']){ SPRITES[ch]={}; for(const p of Object.keys(POSES)) S
 
 /* ---------- Canvas / Ansicht ---------- */
 const app=$('app'), cv=$('game'), ctx=cv.getContext('2d');
-let dpr=1, Z=2;                         // Z = Bildschirmpixel pro Texel
+let dpr=1, Z=2, SZ=2;                         // Z = Bildschirmpixel pro Texel
 const sPM = () => Z*TEX;                // Bildschirmpixel pro Meter (fester Maßstab, auch beim Putten)
 const cam={x:160,y:400};
 const view={ox:0,oy:0,s:4};
@@ -1122,7 +1150,8 @@ function resize(){
   app.style.width=w+'px';
   dpr=Math.min(window.devicePixelRatio||1,3);
   cv.width=Math.round(w*dpr); cv.height=Math.round(vh*dpr);
-  Z=Math.max(2, Math.round(cv.width/TUNE.view));
+  Z=Math.max(2, Math.round(cv.width/(TUNE.view*TEX/2)));   // TUNE.view = Sichtbreite in alten Einheiten (2 Texel/m)
+  SZ=Math.max(2, Math.round(Z*TEX/2));                       // Spielfigur bleibt gleich groß am Schirm
 }
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', ()=>setTimeout(resize,200));
@@ -1133,7 +1162,7 @@ let hole=null, holeIdx=0, scores=new Array(18).fill(null), charKey='m';
 let strokes=0, clubIdx=0, aimAngle=-Math.PI/2, power=0, pose='addr';
 let wind={a:0,s:0,x:0,y:0};
 const ball={x:0,y:0,z:0,vx:0,vy:0,vz:0,sx:0,sy:0,roll:.3,bounces:0,inHole:false,lipT:0,putt:false};
-let lastPos={x:0,y:0}, golfer={x:0,y:0}, treeOpt=null;
+let lastPos={x:0,y:0}, golfer={x:0,y:0};
 let meter={v:0,dir:1}, acc=0, flightT=0, settleT=0, introT=0, introDur=2.4, introFrom={x:0,y:0}, fxT=0, resultText='', resultCls='';
 let dragging=false, splash=null, menuT=0, cardMode='hole', fading=false;
 const OVER=115;          // Schwunganzeige: Überziehen bis 115 %
@@ -1180,7 +1209,7 @@ function newWind(){
 }
 function applyWind(){ wind.x=Math.cos(wind.a)*wind.s; wind.y=Math.sin(wind.a)*wind.s; }
 function loadHole(i){
-  hideScreens(); holeIdx=i; hole=holeRT(i); strokes=0; treeOpt=null;
+  hideScreens(); holeIdx=i; hole=holeRT(i); strokes=0; hz=null; swingMarks=null;
   $('treeDlg').classList.add('hidden');
   ball.x=hole.tee.x+.25; ball.y=hole.tee.y; ball.z=0; ball.vx=ball.vy=ball.vz=0; ball.inHole=false; ball.putt=false;
   lastPos={x:ball.x,y:ball.y};
@@ -1219,16 +1248,31 @@ function prepareShot(first){
 }
 function beginPlay(){ $('banner').classList.add('hidden'); state='aim'; aimT=0; updateHUD(); }
 
-function startSwing(){ if(state!=='aim') return; camFree=false; state='power'; meter.v=0; meter.dir=1; pose='back'; updateHUD(); }
+let swingMarks=null;       // Striche am Bogen: wo Stärke (p) und Treffer (a) getippt wurden (bleiben bis zum nächsten Schwung)
+function startSwing(){ if(state!=='aim') return; camFree=false; swingMarks=null; state='power'; meter.v=0; meter.dir=1; pose='back'; updateHUD(); }
 function swingTap(){
-  if(state==='power'){ power=clamp(meter.v,1,OVER); state='accuracy'; updateHUD(); }
+  if(state==='power'){ power=clamp(meter.v,1,OVER); swingMarks={p:power, a:null}; state='accuracy'; updateHUD(); }
   else if(state==='accuracy'){ hit(meter.v); }
 }
 // Überziehen (>100 %) bringt etwas mehr Weite, macht die grüne Zone aber schmaler und den Schlag unruhiger
 const effPower = p => p<=100 ? p : 100+(p-100)*TUNE.over;
 const overF = p => p>100 ? (p-100)/(OVER-100) : 0;
-function curWin(){ const c=CLUBS[clubIdx]; return c.win*WINF*(1-.5*overF(state==='accuracy'?power:0)); }
+// Hölzer (Driver, Holz 3/5) abseits von Fairway/Abschlag: nur minimale grüne Zone
+function curWin(){
+  const c=CLUBS[clubIdx], t=hole?hole.tAt(ball.x,ball.y):T.TEE;
+  const wood = clubIdx<=2 && t!==T.FAIRWAY && t!==T.TEE;
+  return c.win*WINF*(wood?.2:1)*(1-.5*overF(state==='accuracy'?power:0));
+}
+// Putten: Weite aus der Stärke (bei wenig Kraft feiner dosierbar) und nötiges Anfangstempo auf dem Grün
+const puttLen = p => CLUBS[PUTTER].c*Math.pow(clamp(effPower(p),0,130)/100, TUNE.putExp);
+const puttNeed = d => 100*Math.pow(d/CLUBS[PUTTER].c, 1/TUNE.putExp);
+function puttV0(D){
+  const a=TUNE.gA, k=TUNE.gK, X=v=>v/k-(a/(k*k))*Math.log(1+v*k/a);
+  let lo=0, hi=80; for(let n=0;n<40;n++){ const m=(lo+hi)/2; if(X(m)<D) lo=m; else hi=m; }
+  return (lo+hi)/2;
+}
 function hit(v){
+  if(swingMarks) swingMarks.a=v;
   const c=CLUBS[clubIdx], t=hole.tAt(ball.x,ball.y), lie=LIE[t];
   const win=curWin(), ov=overF(power);
   let e = (Math.abs(v) <= win/2) ? 0 : clamp(v/(c.putt?25:12),-1.4,1.4);
@@ -1238,7 +1282,7 @@ function hit(v){
   ball.bounces=0; ball.lipT=0; ball.putt=!!c.putt; ball.inHole=false;
   const pw=effPower(power);
   if(c.putt){
-    const v0=Math.sqrt(2*LIE[T.GREEN].fr*c.c*pw/100);
+    const v0=puttV0(puttLen(power));
     ball.vx=Math.cos(ang)*v0; ball.vy=Math.sin(ang)*v0; ball.vz=0; ball.z=0; ball.sx=ball.sy=0;
   } else {
     const Dd=Math.max(1, c.c*pw/100*lie.mul), th=c.a*DEG;
@@ -1289,40 +1333,88 @@ function freeSpot(x,y,pad){
   for(const tr of nearTrees(x,y,8)) if(Math.hypot(x-tr.cx,y-tr.cy)<tr.cr+pad) return false;
   return true;
 }
-// Wie im Vorbild: Ball fliegt in einen Baum → Auswahl „Droppen (+1)“ oder „Vom Lie spielen“.
+/* ---------- Hindernisse: Baum, Wald, Wasser ----------
+   Baum/Wald: Wahl zwischen „Droppen (+1)“ und „vom Lie spielen“ (Ball bleibt, wo er liegt – evtl. direkt vor Bäumen).
+   Wasser: nur Droppen (+1) – Bezugspunkt ist die nächste trockene Stelle zum Eintrittspunkt, nicht näher zur Fahne.
+   Droppen: auf der Linie Fahne → Bezugspunkt schrittweise zurück, so weit man will (bis zum Abschlag). */
+let hz=null;   // {kind, lie, ref, cands, i}
+function dropCands(ref){
+  const cx=hole.cup.x, cy=hole.cup.y, dx=ref[0]-cx, dy=ref[1]-cy, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L;
+  const maxD=Math.max(0, Math.hypot(hole.tee.x-cx,hole.tee.y-cy)+25-L);
+  const out=[];
+  for(let d=0; d<=maxD && out.length<60; d+=1){
+    const x=ref[0]+ux*d, y=ref[1]+uy*d, t=hole.tAt(x,y);
+    if(t===T.FOREST||t===T.WATER||!freeSpot(x,y,1)) continue;
+    const pv=out[out.length-1];
+    if(!pv || Math.hypot(x-pv[0],y-pv[1])>=5) out.push([x,y]);
+  }
+  out.push([hole.tee.x+.25, hole.tee.y]);
+  return out;
+}
+function waterRef(ex,ey){
+  const dc=Math.hypot(hole.cup.x-ex,hole.cup.y-ey);
+  for(let r=.5;r<=90;r+=.5){
+    let best=null, bd=1e9;
+    for(let k=0;k<32;k++){
+      const a=k*Math.PI/16, x=ex+Math.cos(a)*r, y=ey+Math.sin(a)*r;
+      if(hole.tAt(x,y)===T.WATER || courseOut(x,y)) continue;
+      const d=Math.hypot(hole.cup.x-x,hole.cup.y-y); if(d<dc-.01) continue;
+      if(d<bd){ bd=d; best=[x,y]; }
+    }
+    if(best) return best;
+  }
+  return [lastPos.x,lastPos.y];
+}
+function enterHazard(kind, lie, ref){
+  hz={kind, lie, ref, cands:null, i:0};
+  ball.vx=ball.vy=ball.vz=0; ball.z=0; ball.sx=ball.sy=0;
+  const p=lie||ref; ball.x=p[0]; ball.y=p[1];
+  golfer={x:lastPos.x, y:lastPos.y};
+  state='hazard';
+  $('hzTitle').textContent = kind==='water' ? 'IM WASSER' : kind==='tree' ? 'IN DEN BÄUMEN' : 'IM WALD';
+  $('hzText').textContent = kind==='water' ? 'Droppen mit 1 Strafschlag – am nächsten Punkt zur Eintrittsstelle, nicht näher zur Fahne.'
+                                            : 'Droppen (+1 Strafschlag) oder den Ball spielen, wie er liegt.';
+  $('btnLie').classList.toggle('hidden', !lie);
+  $('hzMain').classList.remove('hidden'); $('hzDrop').classList.add('hidden');
+  $('treeDlg').classList.remove('hidden');
+  updateHUD();
+}
+function hzChoose(drop){
+  if(state!=='hazard' || !hz) return;
+  if(!drop){ $('treeDlg').classList.add('hidden'); hz=null; state='settle'; settleT=.4; updateHUD(); return; }
+  hz.cands=dropCands(hz.ref); hz.i=0;
+  $('hzMain').classList.add('hidden'); $('hzDrop').classList.remove('hidden');
+  state='drop'; showDropPos();
+}
+function showDropPos(){
+  const p=hz.cands[hz.i], last=hz.i===hz.cands.length-1;
+  ball.x=p[0]; ball.y=p[1]; golfer={x:ball.x, y:ball.y};
+  $('hzPos').textContent = (last ? 'Abschlag · ' : '') + Math.round(Math.hypot(hole.cup.x-ball.x,hole.cup.y-ball.y)) + ' m zur Fahne · ' + LIE[hole.tAt(ball.x,ball.y)].n;
+  $('btnDropBack').disabled = last; $('btnDropFwd').disabled = hz.i===0;
+  updateHUD();
+}
+function dropStep(d){ if(state!=='drop' || !hz) return; hz.i=clamp(hz.i+d,0,hz.cands.length-1); showDropPos(); }
+function dropConfirm(){
+  if(state!=='drop' || !hz) return;
+  strokes++; toast('Drop · +1 Strafschlag',1400);
+  $('treeDlg').classList.add('hidden'); hz=null;
+  state='settle'; settleT=.4; updateHUD();
+}
+function waterHazard(){
+  splash={x:ball.x,y:ball.y,t:0,water:true};
+  toast('Wasser!',1200);
+  enterHazard('water', null, waterRef(ball.x,ball.y));
+}
+// Ball fliegt in einen Baum: er fällt unter den Baum (nächste Stelle außerhalb der Stamm-Zone)
 function treeStick(){
   const ex=ball.x, ey=ball.y;
-  // Lie: der Ball fällt unter den Baum – nächste Stelle außerhalb der Stamm-Zone
   let lie=null;
   for(let r=0; r<=10 && !lie; r+=.5) for(let k=0;k<16;k++){
     const a=k*Math.PI/8, x=ex+Math.cos(a)*r, y=ey+Math.sin(a)*r;
     if(freeSpot(x,y,.2)){ lie=[x,y]; break; }
   }
-  // Drop: mit Abstand zum Eintrittspunkt in Richtung Fahne, außerhalb der Baumkronen
-  const tryDir=(tx,ty,maxD)=>{
-    const L=Math.hypot(tx-ex,ty-ey); if(L<.01) return null;
-    const ux=(tx-ex)/L, uy=(ty-ey)/L;
-    for(let d=3; d<=Math.min(maxD,L); d+=.5){ const x=ex+ux*d, y=ey+uy*d; if(freeSpot(x,y,1.5)) return [x,y]; }
-    return null;
-  };
-  const drop = tryDir(hole.cup.x,hole.cup.y,50) || tryDir(lastPos.x,lastPos.y,100) || [lastPos.x,lastPos.y];
-  if(!lie) lie=drop;
-  treeOpt={lie,drop};
   splash={x:ex,y:ey,t:0,leaf:true};
-  ball.x=lie[0]; ball.y=lie[1]; ball.z=0; ball.vx=ball.vy=ball.vz=0; ball.sx=ball.sy=0;
-  golfer={x:lastPos.x, y:lastPos.y};
-  state='tree';
-  $('treeDlg').classList.remove('hidden');
-  updateHUD();
-}
-function treeChoice(drop){
-  if(state!=='tree' || !treeOpt) return;
-  $('treeDlg').classList.add('hidden');
-  const p = drop ? treeOpt.drop : treeOpt.lie;
-  if(drop){ strokes++; toast('Drop · +1 Strafschlag',1400); }
-  ball.x=p[0]; ball.y=p[1]; treeOpt=null;
-  state='settle'; settleT=.5;
-  updateHUD();
+  enterHazard('tree', lie, [ex,ey]);
 }
 function treeCollide(){
   for(const tr of nearTrees(ball.x,ball.y,5)){
@@ -1331,7 +1423,7 @@ function treeCollide(){
     const d=Math.hypot(dx,dy);
     if(d>=tr.cr || ball.z>=tr.h) continue;
     // Bäume direkt am Abschlagpunkt (Schlag aus dem Wald) blockieren nicht
-    if(Math.hypot(tr.cx-lastPos.x,tr.cy-lastPos.y)<tr.cr+3) continue;
+    if(Math.hypot(tr.cx-lastPos.x,tr.cy-lastPos.y)<tr.cr+.8) continue;
     if(ball.z>0.05 || ball.vz>0){ treeStick(); return true; }
     const nx=d>0?dx/d:1, ny=d>0?dy/d:0;
     const dot=ball.vx*nx+ball.vy*ny;
@@ -1369,7 +1461,7 @@ function stepBall(dt){
     if(ball.z<=0){
       ball.z=0;
       const t=hole.tAt(ball.x,ball.y), lie=LIE[t];
-      if(t===T.WATER) return penalty('Wasser!');
+      if(t===T.WATER) return waterHazard();
       const sp=Math.hypot(ball.vx,ball.vy);
       if(Math.hypot(hole.cup.x-ball.x,hole.cup.y-ball.y)<.8 && sp<14){ ball.inHole=true; finishHole(strokes,false); return; }
       const keep = ball.bounces===0 ? ball.roll*lie.keep : Math.min(.92, lie.keep+.08);
@@ -1381,11 +1473,15 @@ function stepBall(dt){
   }
   // Rollen
   const t=hole.tAt(ball.x,ball.y);
-  if(t===T.WATER) return penalty('Wasser!');
+  if(t===T.WATER) return waterHazard();
   const lie=LIE[t];
   const [slx,sly]=hole.slopeAt(ball.x,ball.y);
   let sp=Math.hypot(ball.vx,ball.vy);
-  if(sp>0){ const ns=Math.max(0,sp-lie.fr*dt); ball.vx*=ns/sp; ball.vy*=ns/sp; }
+  // Grün/Vorgrün: Grundbremse + geschwindigkeitsabhängige Dämpfung → Ball läuft am Ende langsam aus
+  const onG = t===T.GREEN||t===T.FRINGE, gf = t===T.FRINGE ? 2.5 : 1;
+  const dec = onG ? (TUNE.gA*gf + TUNE.gK*gf*sp) : lie.fr;
+  if(sp>0){ const ns=Math.max(0,sp-dec*dt); ball.vx*=ns/sp; ball.vy*=ns/sp; }
+  if(onG && sp<.25 && Math.hypot(slx,sly)*TUNE.slope < TUNE.gA*gf*2.2){ ball.vx=ball.vy=0; sp=0; }
   if(sp>0.02){ ball.vx+=slx*TUNE.slope*dt; ball.vy+=sly*TUNE.slope*dt; }
   ball.x+=ball.vx*dt; ball.y+=ball.vy*dt;
   if(treeCollide()) return;
@@ -1394,7 +1490,9 @@ function stepBall(dt){
   if(cupCheck(sp)) return;
   if(sp<.3 || flightT>30){
     ball.vx=ball.vy=0;
-    if(hole.tAt(ball.x,ball.y)===T.WATER) return penalty('Wasser!');
+    const tEnd=hole.tAt(ball.x,ball.y);
+    if(tEnd===T.WATER) return waterHazard();
+    if(tEnd===T.FOREST) return enterHazard('forest',[ball.x,ball.y],[ball.x,ball.y]);
     state='settle'; settleT=.8;
   }
 }
@@ -1484,13 +1582,14 @@ function updateCamera(dt){
     const f=camTarget(); tx=f.x; ty=f.y; k = state==='aim' ? 2.2 : 5;
   }
   else if(state==='flight'){ tx=ball.x+ball.vx*.25; ty=ball.y+ball.vy*.25-ball.z*.3; k=6; }
+  else if(state==='hazard'||state==='drop'){ tx=ball.x; ty=ball.y+cv.height/sPM()*.18; k=4; }
   else { tx=ball.x; ty=ball.y; }
   cam.x+=(tx-cam.x)*Math.min(1,dt*k); cam.y+=(ty-cam.y)*Math.min(1,dt*k);
   clampCam();
 }
 
 /* ---------- Rendern ---------- */
-const RING=[]; for(let y=-6;y<=6;y++) for(let x=-6;x<=6;x++){ const d=Math.hypot(x,y); if(Math.abs(d-5.2)<.55) RING.push([x,y]); }
+const RING=[]; for(let y=-9;y<=9;y++) for(let x=-9;x<=9;x++){ const d=Math.hypot(x,y); if(Math.abs(d-7.6)<.6) RING.push([x,y]); }
 function render(){
   const cw=cv.width, ch=cv.height;
   ctx.imageSmoothingEnabled=false;
@@ -1514,15 +1613,24 @@ function render(){
   const tp=(x,y,w,h,col)=>{ ctx.fillStyle=col; ctx.fillRect(ox+x*Z, oy+y*Z, w*Z, h*Z); };
 
   // Glitzern auf Wasser
-  for(const [t] of vis) for(const sp of t.sparkles){ if(((time*1.5+sp.p)%3)<.22) tp(sp.x,sp.y,2,1,'rgba(255,255,255,.85)'); }
+  for(const [t] of vis) for(const sp of t.sparkles){ if(((time*1.5+sp.p)%3)<.22) tp(sp.x,sp.y,3,1,"rgba(255,255,255,.85)"); }
 
   // Loch & Fahne
+  // Loch: dunkle Mulde mit hellem Rand unten; Fahnenstange mit Schatten; wehendes Tuch (3 Bilder)
   const hx=Math.floor(hole.cup.x*TEX), hy=Math.floor(hole.cup.y*TEX);
-  tp(hx-1,hy-1,3,2,'#0d0d0d');
-  tp(hx,hy-13,1,12,'#f2f2f2'); tp(hx+1,hy-1,4,1,'rgba(0,0,0,.25)');
-  const fr=Math.floor(time*3)%2;
-  if(fr){ tp(hx+1,hy-13,5,1,'#e8453c'); tp(hx+1,hy-12,5,1,'#e8453c'); tp(hx+1,hy-11,4,1,'#b8302a'); }
-  else { tp(hx+1,hy-13,4,1,'#e8453c'); tp(hx+1,hy-12,5,1,'#e8453c'); tp(hx+1,hy-11,5,1,'#b8302a'); }
+  tp(hx-2,hy-1,5,3,'#1a1a14'); tp(hx-1,hy-2,3,1,'#1a1a14'); tp(hx-1,hy+2,3,1,'#2a2a20');
+  tp(hx-2,hy-1,1,1,'#0b0b08'); tp(hx+2,hy-1,1,1,'#0b0b08'); tp(hx-1,hy,3,1,'#050504');
+  tp(hx-2,hy+2,5,1,'rgba(255,255,255,.35)');
+  tp(hx+1,hy+1,7,1,'rgba(0,0,0,.22)'); tp(hx+4,hy+2,6,1,'rgba(0,0,0,.15)');      // Schatten der Stange
+  tp(hx,hy-22,1,22,'#f4f4f0'); tp(hx+1,hy-22,1,22,'#b9bcc2');                    // Stange
+  tp(hx,hy-23,2,1,'#e0b04a');                                                    // Knauf
+  const fw=Math.floor(time*4)%3, FL=[[0,0,0,0,0],[0,1,1,0,0],[0,0,1,1,0]][fw];
+  for(let r=0;r<6;r++){
+    const w = r<3 ? 9-r%2 : 8-r, off=FL[Math.min(4,Math.floor(r/1.2))]||0;
+    tp(hx+2, hy-22+r+off, w, 1, r===0?'#ff6a5e':r>=4?'#a82a22':'#e8453c');
+    tp(hx+2+w-1, hy-22+r+off, 1, 1, '#a82a22');
+  }
+  tp(hx+5, hy-20+FL[2], 3, 2, '#f4f4f0');                                         // Lochnummer-Feld
 
   // Zielhilfe
   if(state==='aim'||state==='power'||state==='accuracy'){
@@ -1549,21 +1657,24 @@ function render(){
   if(state!=='menu'){
     const spr=SPRITES[charKey][pose];
     // Figur schaut in Schlagrichtung (bei Schlägen nach links gespiegelt)
-    const gx=ox+Math.floor(golfer.x*TEX)*Z, gy=oy+(Math.floor(golfer.y*TEX)-SPR_AY)*Z;
+    // SZ = Pixelgröße der Figur (bleibt bei feinerer Karte gleich groß am Schirm)
+    const gx=ox+Math.floor(golfer.x*TEX)*Z, gy=oy+Math.floor(golfer.y*TEX)*Z-SPR_AY*SZ;
     if(Math.cos(aimAngle)<-.05){
       ctx.save(); ctx.translate(gx+Z,gy); ctx.scale(-1,1);
-      ctx.drawImage(spr, -SPR_AX*Z, 0, SPR_W*Z, SPR_H*Z); ctx.restore();
-    } else ctx.drawImage(spr, gx-SPR_AX*Z, gy, SPR_W*Z, SPR_H*Z);
+      ctx.drawImage(spr, -SPR_AX*SZ, 0, SPR_W*SZ, SPR_H*SZ); ctx.restore();
+    } else ctx.drawImage(spr, gx-SPR_AX*SZ, gy, SPR_W*SZ, SPR_H*SZ);
   }
 
   // Ball
   if(!ball.inHole && state!=='menu'){
     const bx=Math.floor(ball.x*TEX), by=Math.floor(ball.y*TEX);
-    if(ball.z>0.3) tp(bx-1,by,2,1,'rgba(0,0,0,.35)');
+    if(ball.z>0.3) tp(bx-1,by,3,1,'rgba(0,0,0,.35)'); else tp(bx-1,by+1,3,1,'rgba(0,0,0,.25)');
     const bz=Math.floor(by-ball.z*.6*TEX);
     const big = ball.z>10 ? 1 : 0;
-    tp(bx-1-big,bz-1-big,2+big,2+big,'#ffffff');
-    tp(bx,bz,1,1,'#c9ccd2');
+    // runder Ball (3×3) mit Glanzpunkt und Schattenseite, hoch in der Luft etwas größer
+    tp(bx-1-big,bz-1,3+2*big,3,'#ffffff'); tp(bx-big,bz-1-big,1+2*big,5+2*big-2,'#ffffff');
+    tp(bx+1+big,bz,1,2,'#c9ccd2'); tp(bx,bz+1+big,2,1,'#c9ccd2');
+    tp(bx-1-big,bz-1,1,1,'#ffffff');
   }
 
   // Ergebnis-Effekt
@@ -1640,13 +1751,20 @@ function drawMeter(){
   const cl=CLUBS[clubIdx], lie=LIE[hole.tAt(ball.x,ball.y)];
   const dist=Math.hypot(hole.cup.x-ball.x,hole.cup.y-ball.y);
   if((state==='aim'||state==='power'||state==='accuracy')){
-    const need=dist/(cl.c*(cl.putt?1:lie.mul))*100;
+    const need = cl.putt ? puttNeed(dist) : dist/(cl.c*lie.mul)*100;
     if(need<=100){
       const a=mAng(need), r0=R+lw*.5, r1=R+lw*.95;
       c.beginPath(); c.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);
       c.lineTo(cx+Math.cos(a+.07)*r1,cy+Math.sin(a+.07)*r1); c.lineTo(cx+Math.cos(a-.07)*r1,cy+Math.sin(a-.07)*r1);
       c.closePath(); c.fillStyle='#5ce06a'; c.fill(); c.strokeStyle='#0a1810'; c.lineWidth=Math.max(1,W*.01); c.stroke();
     }
+  }
+  // Striche: wo Aufschwung (Stärke) und Schlag (Treffer) getippt wurden
+  if(swingMarks) for(const v of [swingMarks.p, swingMarks.a]){
+    if(v==null) continue;
+    const a=mAng(v);
+    c.beginPath(); c.moveTo(cx+Math.cos(a)*(R-lw*.55),cy+Math.sin(a)*(R-lw*.55)); c.lineTo(cx+Math.cos(a)*(R+lw*.55),cy+Math.sin(a)*(R+lw*.55));
+    c.strokeStyle="#0a1810"; c.lineWidth=W*.032; c.stroke(); c.strokeStyle="#ffe27a"; c.lineWidth=W*.014; c.stroke();
   }
   // Zeiger
   if(state==='power'||state==='accuracy'){
@@ -1657,7 +1775,7 @@ function drawMeter(){
   }
   // Distanz in der Mitte
   const showP = state==='power' ? meter.v : state==='accuracy' ? power : 100;
-  const dm = cl.c*(cl.putt?1:lie.mul)*effPower(showP)/100*UNIT_M;
+  const dm = (cl.putt ? puttLen(showP) : cl.c*lie.mul*effPower(showP)/100)*UNIT_M;
   c.fillStyle='#f4eed6';
   c.font=`bold ${Math.round(W*.15)}px "Lucida Console","Courier New",monospace`;
   c.fillText(dm<100?dm.toFixed(1):String(Math.round(dm)), cx+W*.02, cy-W*.03);
@@ -1847,7 +1965,7 @@ function aimAt(e){
 }
 // Tippen/Klicken = Ziel setzen, Ziehen = Platz verschieben (Scrollen)
 const drag={id:null,x:0,y:0,cx:0,cy:0,moved:false};
-const canPan=()=>state==='aim'||state==='tree';
+const canPan=()=>state==='aim'||state==='hazard'||state==='drop';
 cv.addEventListener('pointerdown',e=>{
   e.preventDefault();
   if(paused) return;
@@ -1888,7 +2006,8 @@ function holdButton(id, fn){
 holdButton('aimL',()=>{ if(state==='aim') aimAngle-=(clubIdx===PUTTER?.4:.5)*DEG; });
 holdButton('aimR',()=>{ if(state==='aim') aimAngle+=(clubIdx===PUTTER?.4:.5)*DEG; });
 // Driver nur vom Abschlag
-function minClub(){ return hole && hole.tAt(ball.x,ball.y)===T.TEE ? 0 : 1; }
+// Driver nur vom Abschlag, Holz 3/5 nur von Abschlag oder Fairway
+function minClub(){ if(!hole) return 0; const t=hole.tAt(ball.x,ball.y); return t===T.TEE ? 0 : t===T.FAIRWAY ? 1 : 3; }
 function changeClub(d){ if(state!=='aim') return; clubIdx=clamp(clubIdx+d,minClub(),PUTTER); updateHUD(); }
 $('clubUp').addEventListener('pointerdown',e=>{e.preventDefault(); changeClub(-1);});
 $('clubDn').addEventListener('pointerdown',e=>{e.preventDefault(); changeClub(1);});
@@ -1896,8 +2015,11 @@ $('btnSwing').addEventListener('pointerdown',e=>{
   e.preventDefault(); if(paused) return;
   if(state==='aim') startSwing(); else if(state==='power'||state==='accuracy') swingTap();
 });
-$('btnDrop').addEventListener('click',()=>treeChoice(true));
-$('btnLie').addEventListener('click',()=>treeChoice(false));
+$('btnDrop').addEventListener('click',()=>hzChoose(true));
+$('btnDropFwd').addEventListener('click',()=>dropStep(-1));
+$('btnDropBack').addEventListener('click',()=>dropStep(1));
+$('btnDropOk').addEventListener('click',dropConfirm);
+$('btnLie').addEventListener('click',()=>hzChoose(false));
 window.addEventListener('keydown',e=>{
   if(document.activeElement && document.activeElement.tagName==='INPUT') return;
   if(e.code==='Space'){ e.preventDefault(); if(paused) return;
@@ -1958,19 +2080,22 @@ const TUNE_DEF = [
   {k:'pwr',    g:'Schwung',    l:'Stärke-Tempo (%/s)',                 min:40,  max:140, step:1,    d:72},
   {k:'acc',                    l:'Rücklauf-Tempo (%/s)',               min:50,  max:180, step:1,    d:100},
   {k:'win',                    l:'Grüne Zone (Breite)',                min:.5,  max:5,   step:.1,   d:2.5},
-  {k:'over',                   l:'Bonus beim Überziehen',              min:0,   max:1.5, step:.05,  d:.7},
+  {k:'over',                   l:'Bonus beim Überziehen',              min:0,   max:1.5, step:.05,  d:.5},
   {k:'curve',                  l:'Hook/Slice-Stärke',                  min:0,   max:2.5, step:.05,  d:1},
-  {k:'g',      g:'Ballflug',   l:'Schwerkraft (kleiner = länger in der Luft)', min:15, max:80, step:1, d:40},
-  {k:'dist',                   l:'Schlagweite aller Schläger (Faktor)', min:.6, max:1.4, step:.01,  d:1},
-  {k:'roll',                   l:'Ausrollen nach der Landung (Faktor)', min:0,  max:2.5, step:.05,  d:1},
+  {k:'g',      g:'Ballflug',   l:'Schwerkraft (kleiner = länger in der Luft)', min:15, max:80, step:1, d:30},
+  {k:'dist',                   l:'Schlagweite aller Schläger (Faktor)', min:.6, max:1.4, step:.01,  d:.95},
+  {k:'roll',                   l:'Ausrollen nach der Landung (Faktor)', min:0,  max:2.5, step:.05,  d:.9},
   {k:'wind',                   l:'Windwirkung (Faktor)',               min:0,   max:3,   step:.05,  d:1},
   {k:'rough',  g:'Untergrund', l:'Rough: Weite (1 = wie Fairway)',     min:.5,  max:1,   step:.01,  d:.88},
-  {k:'bunker',                 l:'Bunker: Weite',                      min:.3,  max:1,   step:.01,  d:.6},
-  {k:'greenFr',g:'Putten',     l:'Grün-Bremse (größer = langsamer)',   min:4,   max:25,  step:.5,   d:10},
-  {k:'slope',                  l:'Gefälle-Wirkung (Faktor)',           min:0,   max:3,   step:.05,  d:1},
-  {k:'cup',                    l:'Loch schluckt bis Tempo (m/s)',      min:2,   max:12,  step:.5,   d:6.5},
-  {k:'view',   g:'Kamera',     l:'Sichtbreite (größer = weiter weg)',  min:110, max:260, step:5,    d:170},
-  {k:'aimHold',                l:'Pause bei der Figur vor Zielschwenk (s)', min:0, max:3, step:.1, d:.9}
+  {k:'bunker',                 l:'Bunker: Weite',                      min:.3,  max:1,   step:.01,  d:.5},
+  {k:'gA',     g:'Putten',     l:'Grün: Grundbremse (größer = rollt kürzer)', min:.2, max:3, step:.05, d:.65},
+  {k:'gK',                     l:'Grün: Auslaufen (größer = wird früher langsam)', min:.1, max:2, step:.05, d:.75},
+  {k:'putMax',                 l:'Putter: maximale Weite (m)',          min:15,  max:60,  step:1,    d:30},
+  {k:'putExp',                 l:'Putter: Feinheit bei wenig Kraft',    min:1,   max:2,   step:.05,  d:1.3},
+  {k:'slope',                  l:'Gefälle-Wirkung (Faktor)',           min:0,   max:3,   step:.05,  d:1.2},
+  {k:'cup',                    l:'Loch schluckt bis Tempo (m/s)',      min:1,   max:12,  step:.5,   d:3.5},
+  {k:'view',   g:'Kamera',     l:'Sichtbreite (größer = weiter weg)',  min:110, max:260, step:5,    d:140},
+  {k:'aimHold',                l:'Pause bei der Figur vor Zielschwenk (s)', min:0, max:3, step:.1, d:1.1}
 ];
 const TUNE = {};
 const CLUB_C0 = CLUBS.map(c=>c.c);
@@ -1978,7 +2103,7 @@ function applyTune(){
   G=TUNE.g; WIND_K=TUNE.wind; WINF=TUNE.win; AIM_HOLD=TUNE.aimHold;
   CLUBS.forEach((c,i)=>{ if(!c.putt) c.c=Math.round(CLUB_C0[i]*TUNE.dist); });
   LIE[T.ROUGH].mul=TUNE.rough; LIE[T.BUNKER].mul=TUNE.bunker;
-  LIE[T.GREEN].fr=TUNE.greenFr; LIE[T.FRINGE].fr=TUNE.greenFr*1.8;
+  CLUBS[PUTTER].c=TUNE.putMax;
   resize(); if(hole) updateHUD();
 }
 function saveTune(){ try{ localStorage.setItem('kpg_tune', JSON.stringify(TUNE)); }catch(e){} }

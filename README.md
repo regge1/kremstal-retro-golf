@@ -80,8 +80,9 @@ Der Ordner `referenz/` enthält nur Kopien der Referenzvideos plus einen kleinen
 (`serve.ps1`, nur localhost; mit `-Root . -Port 8766` liefert er auch das Spiel lokal aus) – für das Spiel wird er nicht gebraucht und kann gelöscht werden.
 
 ## Spielregeln (Sonderfälle)
-- **Wasser / Aus:** +1 Strafschlag, erneut von der letzten Position.
-- **Baum:** Fliegt der Ball in einen Baum, erscheint „In den Bäumen“ mit zwei Möglichkeiten (wie im Vorbild):
-  **Droppen (+1 Strafschlag)** an der ersten freien Stelle mit Abstand zum Eintrittspunkt in Richtung Fahne, oder
-  **vom Lie spielen** direkt unter dem Baum (ohne Strafschlag, aber aus dem Wald).
+- **Aus:** +1 Strafschlag, erneut von der letzten Position.
+- **Baum / Wald:** Bleibt der Ball im Baum hängen oder im Wald liegen, wählt man: **Droppen (+1 Strafschlag)** oder
+  **vom Lie spielen** (ohne Strafschlag, evtl. direkt vor Bäumen).
+- **Wasser:** Droppen mit +1 – Bezugspunkt ist die nächste trockene Stelle zum Eintrittspunkt, nicht näher zur Fahne.
+- **Droppen:** auf der Linie Fahne → Bezugspunkt schrittweise zurück (▲ näher / ▼ zurück), so weit man will – bis zum Abschlag.
 - **Bunker / Waste-Areas** liegen immer komplett im Fairway oder komplett im Rough, nie auf der Kante.
