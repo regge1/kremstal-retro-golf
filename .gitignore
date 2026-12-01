@@ -1,0 +1,12 @@
+# Videos (Referenzaufnahmen des Vorbilds – nicht Teil des Spiels, groß)
+*.mp4
+*.mov
+
+# Hilfsdateien zur Videoanalyse
+referenz/
+
+# Lokale Editor-/Tool-Einstellungen
+.claude/
+.vscode/
+.DS_Store
+Thumbs.db
