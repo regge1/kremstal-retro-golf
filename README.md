@@ -51,7 +51,7 @@ Hinweis: Beide Varianten sind „offene“ Ranglisten (jeder kann Einträge schr
 Schutz gegen manipulierte Scores wäre ein Thema für später.
 
 ## Platz anpassen
-- `COURSE`: echte Scorecard des GC Kremstal (Abschlag **Gelb**): Par, Länge, HCP und welches Bahn-Layout
+- `COURSE`: echte Scorecard des GC Kremstal (Abschlag **Weiß**, 6233 m): Par, Länge, HCP und welches Bahn-Layout
   (`lay`) verwendet wird. Loch 1–9 = A – Bergergutkurs, 10–18 = B – Panoramakurs.
 - `LAYOUTS`: 18 Bahn-Layouts `H01` … `H18`, nachempfunden den Birdiebook-Grafiken der jeweiligen Löcher.
   Koordinaten sind relativ (u = quer 0–1, v = Abschlag 0 → Grün 1); das Spiel skaliert jede Bahn automatisch
