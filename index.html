@@ -1227,6 +1227,75 @@ function loadHole(i){
   state='intro';
   updateHUD();
 }
+/* ---------- Ziel-Logik ----------
+   Vor jedem Schlag (außer Putten) werden für alle erlaubten Schläger mehrere Richtungen „vorgeflogen“
+   (ohne Wind und ohne Fehler). Bewertet wird die Landestelle: Restweite zur Fahne plus Aufschlag für
+   schlechtes Gelände. So zielt das Spiel bei Doglegs aufs Fairway statt über den Wald und legt vor
+   dem Wasser vor. Der Spieler kann Richtung und Schläger danach wie gewohnt ändern. */
+const AIM_PEN = {}; // Aufschlag in Metern je Landegelände
+AIM_PEN[T.FAIRWAY]=0; AIM_PEN[T.GREEN]=0; AIM_PEN[T.FRINGE]=3; AIM_PEN[T.TEE]=0; AIM_PEN[T.ROUGH]=18;
+AIM_PEN[T.DEEP]=35; AIM_PEN[T.FLOWERS]=35; AIM_PEN[T.WASTE]=28; AIM_PEN[T.BUNKER]=40; AIM_PEN[T.FOREST]=130; AIM_PEN[T.PATH]=10;
+function pathWorld(h){
+  if(h.pathW) return h.pathW;
+  const P=h.path, out=[];
+  for(let s=0;s<=P.total;s+=5) for(const g of P.segs) if(s>=g.s0&&s<=g.s0+g.len){ const f=(s-g.s0)/g.len; out.push(toWorld(h.place, g.ax+(g.bx-g.ax)*f, g.ay+(g.by-g.ay)*f)); break; }
+  out.push([h.green[0],h.green[1]]);
+  return h.pathW=out;
+}
+// Flug vorausberechnen (Landepunkt) – ohne Wind, ohne Streuung, ohne Spielzustand zu verändern
+function simLand(k, ang, pw){
+  const c=CLUBS[k], lie=LIE[hole.tAt(ball.x,ball.y)];
+  const Dd=Math.max(1,c.c*effPower(pw)/100*lie.mul), th=c.a*DEG;
+  const v0=Math.sqrt(Dd*G/Math.sin(2*th)), vh=v0*Math.cos(th);
+  let x=ball.x, y=ball.y, z=.01, vz=v0*Math.sin(th);
+  const vx=Math.cos(ang)*vh, vy=Math.sin(ang)*vh, dt=1/60;
+  for(let n=0;n<1200;n++){
+    vz-=G*dt; x+=vx*dt; y+=vy*dt; z+=vz*dt;
+    if(n%3===0 && courseOut(x,y)) return {x,y,res:'out'};
+    if(z<25) for(const tr of nearTrees(x,y,5)){
+      if(Math.hypot(x-tr.cx,y-tr.cy)<tr.cr && z<tr.h && Math.hypot(tr.cx-ball.x,tr.cy-ball.y)>=tr.cr+.8) return {x,y,res:'tree'};
+    }
+    if(z<=0) break;
+  }
+  // grob ausrollen lassen (nur zur Bewertung)
+  const t0=hole.tAt(x,y), roll=Dd*c.roll*TUNE.roll*LIE[t0].keep*.25;
+  const rx=x+Math.cos(ang)*roll, ry=y+Math.sin(ang)*roll;
+  const t1=hole.tAt(rx,ry);
+  if(t0===T.WATER) return {x,y,res:'water'};
+  if(t1===T.WATER) return {x:rx,y:ry,res:'water'};
+  if(courseOut(rx,ry)) return {x:rx,y:ry,res:'out'};
+  return {x:rx, y:ry, res:'land', t:t1};
+}
+function scoreLand(r){
+  const rem=Math.hypot(hole.cup.x-r.x, hole.cup.y-r.y);
+  if(r.res==='out') return 1e4;
+  if(r.res==='water') return rem+200;
+  if(r.res==='tree') return rem+160;
+  return rem*(r.t===T.GREEN?.6:1) + (AIM_PEN[r.t]??20);
+}
+function autoAim(){
+  const lie=LIE[hole.tAt(ball.x,ball.y)], m0=minClub();
+  const toCup=Math.atan2(hole.cup.y-ball.y,hole.cup.x-ball.x), dist=Math.hypot(hole.cup.x-ball.x,hole.cup.y-ball.y);
+  const pts=pathWorld(hole);
+  let best=null;
+  for(let k=m0;k<PUTTER;k++){
+    const carry=CLUBS[k].c*lie.mul, tries=[];
+    if(carry>=dist*.95) tries.push([toCup, clamp(dist*.93/carry*100,5,100)]);   // Fahne erreichbar: genau so viel Kraft
+    else {
+      // Punkt auf der Spiellinie in Schlagweite (nicht hinter dem Ball)
+      let tp=null, bd=1e9;
+      for(const p of pts){ if(Math.hypot(p[0]-hole.cup.x,p[1]-hole.cup.y)>=dist) continue; const e=Math.abs(Math.hypot(p[0]-ball.x,p[1]-ball.y)-carry); if(e<bd){ bd=e; tp=p; } }
+      if(tp) tries.push([Math.atan2(tp[1]-ball.y,tp[0]-ball.x),100]);
+      tries.push([toCup,100]);
+    }
+    for(const [a0,pw] of tries) for(const o of [0,-5,5,-10,10,-16,16]){
+      // kleine Vorlieben: gerade Richtung, möglichst voller Schwung (kürzester passender Schläger)
+      const a=a0+o*DEG, sc=scoreLand(simLand(k,a,pw))+Math.abs(o)*.2+(100-pw)*.12;
+      if(!best || sc<best.sc) best={sc,k,a};
+    }
+  }
+  if(best){ clubIdx=best.k; aimAngle=best.a; } else { clubIdx=m0; aimAngle=toCup; }
+}
 function prepareShot(first){
   camFree=false; aimT=0;
   ball.vx=ball.vy=ball.vz=0; ball.z=0;
@@ -1236,13 +1305,8 @@ function prepareShot(first){
   const dx=hole.cup.x-ball.x, dy=hole.cup.y-ball.y, dist=Math.hypot(dx,dy);
   aimAngle=Math.atan2(dy,dx);
   const t=hole.tAt(ball.x,ball.y), lie=LIE[t];
-  if(t===T.GREEN) clubIdx=PUTTER;
-  else {
-    const m0=minClub();
-    clubIdx=m0;
-    for(let k=PUTTER-1;k>=m0;k--){ if(CLUBS[k].c*lie.mul >= dist*.97){ clubIdx=k; break; } }
-    if(t===T.FRINGE && dist<16) clubIdx=PUTTER;
-  }
+  if(t===T.GREEN || (t===T.FRINGE && dist<16)) clubIdx=PUTTER;
+  else autoAim();          // Ziel-Logik: Schläger + Richtung so wählen, dass der Ball gut liegt
   state='aim';
   updateHUD();
 }
