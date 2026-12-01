@@ -103,6 +103,15 @@ table.card td.cur{outline:2px solid var(--gold);outline-offset:-2px}
 input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:4px;border:2px solid var(--edge);background:#f4eed6;color:#111;
   width:100%;-webkit-user-select:text;user-select:text;touch-action:auto}
 #lbList{max-height:46vh;overflow-y:auto;touch-action:pan-y}
+#scrTune{justify-content:flex-start}
+.tuneHead{color:var(--gold);font-size:11px;letter-spacing:2px;margin:10px 0 4px;font-weight:bold}
+.tuneHead:first-child{margin-top:0}
+.tuneRow{display:block;margin:4px 0 8px}
+.tuneTop{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.tuneTop b{min-width:44px;text-align:right}
+.tuneTop b.changed{color:var(--gold)}
+.tuneRow input[type=range]{width:100%;touch-action:auto;accent-color:#e0b04a;height:26px;margin:2px 0 0}
+#tuneCopyBox{width:100%;font-family:inherit;font-size:12px;-webkit-user-select:text;user-select:text;touch-action:auto}
 </style>
 </head>
 <body>
@@ -220,7 +229,31 @@ input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:4px;b
       <button class="pbtn gold" id="btnResumeGame">WEITERSPIELEN</button>
       <button class="pbtn" id="btnPauseCard">SCORECARD</button>
       <button class="pbtn" id="btnPauseHelp">ANLEITUNG</button>
+      <button class="pbtn" id="btnTune">TESTMODUS</button>
       <button class="pbtn red" id="btnQuit">RUNDE BEENDEN</button>
+    </div>
+  </div>
+
+  <!-- Testmodus -->
+  <div class="screen hidden" id="scrTune">
+    <div class="box">
+      <h2>TESTMODUS</h2>
+      <div class="panel small" style="opacity:1">Regler verändern das Spiel sofort. Die Werte bleiben in diesem Browser gespeichert.</div>
+      <div class="panel" id="tuneList"></div>
+      <div class="panel">
+        <div class="tuneHead">LOCH WÄHLEN</div>
+        <label class="tuneRow"><div class="tuneTop"><span>Loch</span><b id="tuneHoleVal">1</b></div>
+          <input type="range" id="tuneHole" min="1" max="18" step="1" value="1"></label>
+        <div class="row" style="margin-top:6px">
+          <button class="pbtn" id="btnTuneJump" style="flex:1">ZU LOCH SPRINGEN</button>
+          <button class="pbtn" id="btnTuneRetry" style="flex:1">LOCH NEU</button>
+        </div>
+      </div>
+      <button class="pbtn gold" id="btnTuneCopy">WERTE KOPIEREN</button>
+      <textarea id="tuneCopyBox" class="hidden" rows="4" readonly></textarea>
+      <div class="status" id="tuneStatus"></div>
+      <button class="pbtn red" id="btnTuneReset">STANDARDWERTE</button>
+      <button class="pbtn" id="btnTuneBack">ZURÜCK</button>
     </div>
   </div>
 
@@ -282,8 +315,8 @@ const CLOUD = {
 
 /* ---------- Konstanten ---------- */
 const UNIT_M = 1;            // 1 Welt-Einheit (= 1 Grafik-Pixel) = 1 Meter
-const G = 40;                // "Spiel-Schwerkraft": kurze, knackige Flugzeiten (~2 s) wie im Vorbild
-const WIND_K = 1.0;          // Windbeschleunigung pro m/s
+let G = 40;                  // "Spiel-Schwerkraft": kurze, knackige Flugzeiten (~2 s) wie im Vorbild
+let WIND_K = 1.0;            // Windbeschleunigung pro m/s
 const DT = 1 / 120;
 const MAX_STROKES = 9;
 const DEG = Math.PI / 180;
@@ -1089,7 +1122,7 @@ function resize(){
   app.style.width=w+'px';
   dpr=Math.min(window.devicePixelRatio||1,3);
   cv.width=Math.round(w*dpr); cv.height=Math.round(vh*dpr);
-  Z=Math.max(2, Math.round(cv.width/170));
+  Z=Math.max(2, Math.round(cv.width/TUNE.view));
 }
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', ()=>setTimeout(resize,200));
@@ -1104,7 +1137,7 @@ let lastPos={x:0,y:0}, golfer={x:0,y:0}, treeOpt=null;
 let meter={v:0,dir:1}, acc=0, flightT=0, settleT=0, introT=0, introDur=2.4, introFrom={x:0,y:0}, fxT=0, resultText='', resultCls='';
 let dragging=false, splash=null, menuT=0, cardMode='hole', fading=false;
 const OVER=115;          // Schwunganzeige: Überziehen bis 115 %
-const WINF=2.5;          // Breite der grünen Genauigkeitszone (Faktor auf CLUBS.win)
+let WINF=2.5;            // Breite der grünen Genauigkeitszone (Faktor auf CLUBS.win)
 
 function totalToPar(){
   let d=0; scores.forEach((s,i)=>{ if(s!=null) d+=s-HOLES[i].par; }); return d;
@@ -1192,7 +1225,7 @@ function swingTap(){
   else if(state==='accuracy'){ hit(meter.v); }
 }
 // Überziehen (>100 %) bringt etwas mehr Weite, macht die grüne Zone aber schmaler und den Schlag unruhiger
-const effPower = p => p<=100 ? p : 100+(p-100)*.7;
+const effPower = p => p<=100 ? p : 100+(p-100)*TUNE.over;
 const overF = p => p>100 ? (p-100)/(OVER-100) : 0;
 function curWin(){ const c=CLUBS[clubIdx]; return c.win*WINF*(1-.5*overF(state==='accuracy'?power:0)); }
 function hit(v){
@@ -1212,7 +1245,7 @@ function hit(v){
     const v0=Math.sqrt(Dd*G/Math.sin(2*th)), vh=v0*Math.cos(th);
     ball.vx=Math.cos(ang)*vh; ball.vy=Math.sin(ang)*vh; ball.vz=v0*Math.sin(th); ball.z=.01;
     const lx=Math.sin(ang), ly=-Math.cos(ang);
-    ball.sx=lx*e*c.curve; ball.sy=ly*e*c.curve; ball.roll=c.roll;
+    ball.sx=lx*e*c.curve*TUNE.curve; ball.sy=ly*e*c.curve*TUNE.curve; ball.roll=c.roll*TUNE.roll;
   }
   if(e===0) toast(c.putt?'Sauber!':(ov>0?'Voll durchgezogen!':'Perfekt!'), 700);
   else if(Math.abs(e)>.5) toast(e>0?'Hook ↰':'Slice ↱', 900);
@@ -1314,7 +1347,7 @@ function outOfBounds(){ return courseOut(ball.x,ball.y); }
 function cupCheck(speed){
   const dx=hole.cup.x-ball.x, dy=hole.cup.y-ball.y, d=Math.hypot(dx,dy);
   if(d<1.2){
-    if(speed<6.5){ ball.inHole=true; ball.vx=ball.vy=0; finishHole(strokes,false); return true; }
+    if(speed<TUNE.cup){ ball.inHole=true; ball.vx=ball.vy=0; finishHole(strokes,false); return true; }
     if(ball.lipT<=0){
       const a=(rand()-.5)*70*DEG, cs=Math.cos(a), sn=Math.sin(a);
       const vx=ball.vx*cs-ball.vy*sn, vy=ball.vx*sn+ball.vy*cs;
@@ -1353,7 +1386,7 @@ function stepBall(dt){
   const [slx,sly]=hole.slopeAt(ball.x,ball.y);
   let sp=Math.hypot(ball.vx,ball.vy);
   if(sp>0){ const ns=Math.max(0,sp-lie.fr*dt); ball.vx*=ns/sp; ball.vy*=ns/sp; }
-  if(sp>0.02){ ball.vx+=slx*dt; ball.vy+=sly*dt; }
+  if(sp>0.02){ ball.vx+=slx*TUNE.slope*dt; ball.vy+=sly*TUNE.slope*dt; }
   ball.x+=ball.vx*dt; ball.y+=ball.vy*dt;
   if(treeCollide()) return;
   if(outOfBounds()) return penalty('Aus!');
@@ -1392,7 +1425,7 @@ function update(dt){
     }
     case 'power':{
       // Stärke steigt in ca. 1,4 s auf 100 %, danach roter Überzieh-Bereich bis 115 %
-      const spd = clubIdx===PUTTER ? 65 : 72;
+      const spd = TUNE.pwr*(clubIdx===PUTTER ? .9 : 1);
       meter.v+=meter.dir*spd*dt;
       if(meter.v>=OVER){ meter.v=OVER; meter.dir=-1; }
       if(meter.dir<0 && meter.v<=0){ meter.v=0; state='aim'; pose='addr'; updateHUD(); }
@@ -1400,7 +1433,7 @@ function update(dt){
     }
     case 'accuracy':{
       // Zeiger läuft in ca. 1 s zurück zur grünen Zone unten
-      meter.v-=(clubIdx===PUTTER?85:100)*dt;
+      meter.v-=TUNE.acc*(clubIdx===PUTTER?.85:1)*dt;
       if(meter.v<-20){ meter.v=-20; hit(-20); }
       break;
     }
@@ -1429,7 +1462,7 @@ function shotLen(){
 // Kamera-Ablauf vor dem Schlag: erst bei der Spielfigur, nach kurzer Pause Schwenk zum Zielpunkt.
 // Beim Schwung (SCHLAG) schwenkt sie zurück zur Figur, im Flug folgt sie dem Ball.
 let aimT=0;                 // Sekunden seit Beginn des Zielens
-const AIM_HOLD=.9;          // so lange bleibt die Kamera zuerst bei der Figur
+let AIM_HOLD=.9;            // so lange bleibt die Kamera zuerst bei der Figur
 function camTarget(){
   const vw=cv.width/sPM(), vh=cv.height/sPM();
   const L=shotLen(), dx=Math.cos(aimAngle), dy=Math.sin(aimAngle);
@@ -1918,6 +1951,75 @@ for(const [id,ch] of [['charM','m'],['charF','f']]){
   el.addEventListener('click',()=>{ try{localStorage.removeItem('kpg_round');}catch(e){} startRound(ch,null); });
 }
 
+/* ---------- Testmodus: Stellschrauben (Pause → TESTMODUS) ----------
+   Werte werden im Browser gespeichert. „WERTE KOPIEREN“ legt sie als Text in die Zwischenablage,
+   damit sie als neue Standardwerte ins Spiel übernommen werden können. */
+const TUNE_DEF = [
+  {k:'pwr',    g:'Schwung',    l:'Stärke-Tempo (%/s)',                 min:40,  max:140, step:1,    d:72},
+  {k:'acc',                    l:'Rücklauf-Tempo (%/s)',               min:50,  max:180, step:1,    d:100},
+  {k:'win',                    l:'Grüne Zone (Breite)',                min:.5,  max:5,   step:.1,   d:2.5},
+  {k:'over',                   l:'Bonus beim Überziehen',              min:0,   max:1.5, step:.05,  d:.7},
+  {k:'curve',                  l:'Hook/Slice-Stärke',                  min:0,   max:2.5, step:.05,  d:1},
+  {k:'g',      g:'Ballflug',   l:'Schwerkraft (kleiner = länger in der Luft)', min:15, max:80, step:1, d:40},
+  {k:'dist',                   l:'Schlagweite aller Schläger (Faktor)', min:.6, max:1.4, step:.01,  d:1},
+  {k:'roll',                   l:'Ausrollen nach der Landung (Faktor)', min:0,  max:2.5, step:.05,  d:1},
+  {k:'wind',                   l:'Windwirkung (Faktor)',               min:0,   max:3,   step:.05,  d:1},
+  {k:'rough',  g:'Untergrund', l:'Rough: Weite (1 = wie Fairway)',     min:.5,  max:1,   step:.01,  d:.88},
+  {k:'bunker',                 l:'Bunker: Weite',                      min:.3,  max:1,   step:.01,  d:.6},
+  {k:'greenFr',g:'Putten',     l:'Grün-Bremse (größer = langsamer)',   min:4,   max:25,  step:.5,   d:10},
+  {k:'slope',                  l:'Gefälle-Wirkung (Faktor)',           min:0,   max:3,   step:.05,  d:1},
+  {k:'cup',                    l:'Loch schluckt bis Tempo (m/s)',      min:2,   max:12,  step:.5,   d:6.5},
+  {k:'view',   g:'Kamera',     l:'Sichtbreite (größer = weiter weg)',  min:110, max:260, step:5,    d:170},
+  {k:'aimHold',                l:'Pause bei der Figur vor Zielschwenk (s)', min:0, max:3, step:.1, d:.9}
+];
+const TUNE = {};
+const CLUB_C0 = CLUBS.map(c=>c.c);
+function applyTune(){
+  G=TUNE.g; WIND_K=TUNE.wind; WINF=TUNE.win; AIM_HOLD=TUNE.aimHold;
+  CLUBS.forEach((c,i)=>{ if(!c.putt) c.c=Math.round(CLUB_C0[i]*TUNE.dist); });
+  LIE[T.ROUGH].mul=TUNE.rough; LIE[T.BUNKER].mul=TUNE.bunker;
+  LIE[T.GREEN].fr=TUNE.greenFr; LIE[T.FRINGE].fr=TUNE.greenFr*1.8;
+  resize(); if(hole) updateHUD();
+}
+function saveTune(){ try{ localStorage.setItem('kpg_tune', JSON.stringify(TUNE)); }catch(e){} }
+(function loadTune(){
+  let saved={}; try{ saved=JSON.parse(localStorage.getItem('kpg_tune')||'{}')||{}; }catch(e){}
+  for(const d of TUNE_DEF){ const v=+saved[d.k]; TUNE[d.k] = (isFinite(v) && v>=d.min && v<=d.max) ? v : d.d; }
+})();
+function fmtTune(d,v){ const dec=d.step<.1?2:d.step<1?1:0; return v.toFixed(dec); }
+function buildTuneUI(){
+  const box=$('tuneList'); box.innerHTML='';
+  for(const d of TUNE_DEF){
+    if(d.g){ const h=document.createElement('div'); h.className='tuneHead'; h.textContent=d.g.toUpperCase(); box.appendChild(h); }
+    const row=document.createElement('label'); row.className='tuneRow';
+    const top=document.createElement('div'); top.className='tuneTop';
+    const name=document.createElement('span'); name.textContent=d.l;
+    const val=document.createElement('b'); val.textContent=fmtTune(d,TUNE[d.k]);
+    if(TUNE[d.k]!==d.d) val.classList.add('changed');
+    top.append(name,val);
+    const inp=document.createElement('input'); inp.type='range'; inp.min=d.min; inp.max=d.max; inp.step=d.step; inp.value=TUNE[d.k];
+    inp.addEventListener('input',()=>{ TUNE[d.k]=+inp.value; val.textContent=fmtTune(d,TUNE[d.k]); val.classList.toggle('changed',TUNE[d.k]!==d.d); applyTune(); saveTune(); });
+    row.append(top,inp); box.appendChild(row);
+  }
+  $('tuneHole').max=18; $('tuneHole').value=holeIdx+1; $('tuneHoleVal').textContent=holeIdx+1;
+}
+$('tuneHole').addEventListener('input',()=>{ $('tuneHoleVal').textContent=$('tuneHole').value; });
+$('btnTune').addEventListener('click',()=>{ buildTuneUI(); showScreen('scrTune'); });
+$('btnTuneBack').addEventListener('click',()=>showScreen('scrPause'));
+$('btnTuneReset').addEventListener('click',()=>{ for(const d of TUNE_DEF) TUNE[d.k]=d.d; applyTune(); saveTune(); buildTuneUI(); $('tuneStatus').textContent='Standardwerte wiederhergestellt.'; });
+$('btnTuneCopy').addEventListener('click',async ()=>{
+  const txt='Testmodus-Werte: '+TUNE_DEF.filter(d=>TUNE[d.k]!==d.d).map(d=>`${d.l} = ${fmtTune(d,TUNE[d.k])} (Standard ${d.d})`).join('; ');
+  const out = txt.endsWith(': ') ? 'Testmodus-Werte: alle auf Standard.' : txt;
+  try{ await navigator.clipboard.writeText(out); $('tuneStatus').textContent='In die Zwischenablage kopiert – einfach an Claude schicken.'; }
+  catch(e){ $('tuneCopyBox').value=out; $('tuneCopyBox').classList.remove('hidden'); $('tuneCopyBox').select(); $('tuneStatus').textContent='Kopieren nicht erlaubt – Text unten markieren und kopieren.'; }
+});
+// Zu einem Loch springen (nur zum Testen – übersprungene Löcher bleiben ohne Ergebnis)
+$('btnTuneJump').addEventListener('click',()=>{
+  const i=clamp((+$('tuneHole').value|0)-1,0,17);
+  paused=false; hideScreens(); fadeTo(()=>loadHole(i));
+});
+$('btnTuneRetry').addEventListener('click',()=>{ paused=false; hideScreens(); fadeTo(()=>loadHole(holeIdx)); });
+
 /* ---------- Hauptschleife ---------- */
 let last=performance.now();
 function frame(now){
@@ -1928,7 +2030,7 @@ function frame(now){
   prefetch();
   requestAnimationFrame(frame);
 }
-resize();
+applyTune();
 goMenu();
 requestAnimationFrame(frame);
 </script>

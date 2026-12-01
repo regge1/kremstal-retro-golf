@@ -18,6 +18,13 @@ Browser-Golfspiel (Hochformat, Pixel-Look aus der Vogelperspektive), eine einzig
 | Schlag | SCHLAG 3× tippen: Start → Stärke (Bogen, über 100 = roter Überzieh-Bereich) → Genauigkeit (grüne Zone unten) | Leertaste oder Klick |
 | Pause | II | P / Esc |
 
+## Testmodus (Pause → TESTMODUS)
+Regler für Schwung (Tempo, grüne Zone, Überziehen, Hook/Slice), Ballflug (Schwerkraft, Weite, Ausrollen, Wind),
+Untergrund (Rough, Bunker), Putten (Grün-Bremse, Gefälle, Loch) und Kamera (Sichtbreite, Pause vor dem Zielschwenk).
+Änderungen wirken sofort und bleiben im Browser gespeichert. „WERTE KOPIEREN“ liefert die geänderten Werte als Text
+(zum Übernehmen als neue Standardwerte), „STANDARDWERTE“ setzt alles zurück. Außerdem: zu einem beliebigen Loch springen
+oder das aktuelle Loch neu starten (nur zum Testen – übersprungene Löcher bleiben ohne Ergebnis).
+
 ## Cloud-Rangliste einrichten
 Ohne Einrichtung speichert das Spiel die Rangliste **lokal** im Browser. Für eine gemeinsame Cloud-Rangliste
 oben im `<script>` den Block `CLOUD` ausfüllen.
