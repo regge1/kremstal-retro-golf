@@ -11,9 +11,11 @@ Browser-Golfspiel (Hochformat, Pixel-Look aus der Vogelperspektive), eine einzig
 ## Steuerung
 | Aktion | Handy | Desktop |
 |---|---|---|
-| Zielen | auf den Platz tippen / ziehen, ◀ ▶ fein | Klick/Ziehen, ← → (Shift = grob) |
+| Zielen | auf den Platz tippen, ◀ ▶ fein | Klick, ← → (Shift = grob) |
+| Platz ansehen | mit dem Finger über den Platz ziehen | Maus ziehen oder Mausrad |
 | Schläger | ▲ ▼ | ↑ ↓ |
-| Schlag | SCHLAG 3× tippen: Start → Stärke → Genauigkeit (grüne Zone) | Leertaste oder Klick |
+| Hinweis | Driver nur vom Abschlag; Schläger: Driver, Holz 3/5, Eisen 2–9, P-/S-Wedge, Putter | |
+| Schlag | SCHLAG 3× tippen: Start → Stärke (Bogen, über 100 = roter Überzieh-Bereich) → Genauigkeit (grüne Zone unten) | Leertaste oder Klick |
 | Pause | II | P / Esc |
 
 ## Cloud-Rangliste einrichten
@@ -55,16 +57,24 @@ Schutz gegen manipulierte Scores wäre ein Thema für später.
   Koordinaten sind relativ (u = quer 0–1, v = Abschlag 0 → Grün 1); das Spiel skaliert jede Bahn automatisch
   auf die echte Meterlänge.
 
-Maßstab: 1 Grafik-Pixel = 1 m. Die Grüns sind bewusst größer als in echt dargestellt (Faktor `KG`), damit
-das Verhältnis Grün : Spielfigur dem Vorbild entspricht (Grün ≈ 6–8 Figurenhöhen breit). Ein Schlag dauert
-wie im Vorbild nur rund 2 Sekunden Flugzeit.
+Große Platzkarte: Alle 18 Bahnen liegen auf einer gemeinsamen Karte, Lage und Ausrichtung nach dem Übersichtsplan
+(Norden oben; `PLAN` = Abschlag- und Grünposition je Loch in Pixeln des Plans, `PLAN_M` = Meter pro Plan-Pixel).
+Jede Bahn wird am Abschlag angesetzt, Richtung Grün gedreht und auf ihre echte Länge skaliert. Wo Bahnen eng
+beieinander liegen, gewinnt das wichtigere Gelände (Abschlag > Grün > Vorgrün > Wasser > Sand > Fairway > Rough > Wald),
+damit Grüns, Teiche und Bunker nicht abgeschnitten werden (z. B. Doppelgrün 4/6). Die Karte wird in Kacheln erst bei Bedarf
+erzeugt. Die Kamera zeigt nur einen Ausschnitt (≈ 80 m breit), startet bei der Spielfigur, schwenkt dann zum
+Zielpunkt, beim Schwung zurück zur Figur und folgt im Flug dem Ball. Weiter schauen: über den Platz ziehen. Kein Zoom beim Putten.
 
-Der Ordner `referenz/` enthält nur eine Kopie des Referenzvideos plus einen kleinen lokalen Viewer
-(`serve.ps1`, nur localhost) – für das Spiel wird er nicht gebraucht und kann gelöscht werden.
+Maßstab: Physik in Metern, Grafik mit 2 Texeln pro Meter (`TEX`). Die Grüns sind bewusst größer als in echt (Faktor `KG`),
+damit das Verhältnis Grün : Spielfigur dem Vorbild entspricht (Grün ≈ 9 Figurenhöhen breit, Putter-Reichweite 45 m). Ein Schlag dauert wie im
+Vorbild nur rund 2 Sekunden Flugzeit, ein Putt über 10 m rollt gut 1 Sekunde.
+
+Der Ordner `referenz/` enthält nur Kopien der Referenzvideos plus einen kleinen lokalen Viewer
+(`serve.ps1`, nur localhost; mit `-Root . -Port 8766` liefert er auch das Spiel lokal aus) – für das Spiel wird er nicht gebraucht und kann gelöscht werden.
 
 ## Spielregeln (Sonderfälle)
 - **Wasser / Aus:** +1 Strafschlag, erneut von der letzten Position.
-- **Baum:** Fliegt der Ball in einen Baum, bleibt er hängen. Weiter geht es ohne Strafschlag mit etwas
-  Abstand zum Eintrittspunkt in Richtung Fahne (erste freie Stelle außerhalb der Baumkronen). Ist dort
-  dichter Wald oder Wasser, wird der Ball Richtung letzter Position zurückgelegt.
+- **Baum:** Fliegt der Ball in einen Baum, erscheint „In den Bäumen“ mit zwei Möglichkeiten (wie im Vorbild):
+  **Droppen (+1 Strafschlag)** an der ersten freien Stelle mit Abstand zum Eintrittspunkt in Richtung Fahne, oder
+  **vom Lie spielen** direkt unter dem Baum (ohne Strafschlag, aber aus dem Wald).
 - **Bunker / Waste-Areas** liegen immer komplett im Fairway oder komplett im Rough, nie auf der Kante.
