@@ -19,6 +19,10 @@ Browser-Golfspiel (Hochformat, Pixel-Look aus der Vogelperspektive), eine einzig
 | Schlag | SCHLAG 3× tippen: Start → Stärke (Bogen, über 100 = roter Überzieh-Bereich) → Genauigkeit (grüne Zone unten) | Leertaste oder Klick |
 | Pause | II | P / Esc |
 
+## Bäume
+Vier Baumarten in verschiedenen Größen: Laubbaum, Tanne, Pappel und Busch (Busch ist niedrig – der Ball fliegt darüber).
+Obstbäume nur bei den Apfelbaumreihen der Layouts. Bäume stehen wie im Vorbild dicht am Fairway (ab ca. 4 m) und am Grün (ab ca. 7 m).
+
 ## Gefälle
 Gefälle wirkt nur in den Feldern mit Pfeilen (Fairway und Grün). Die Pfeile zeigen die Richtung, ihre Größe die Stärke:
 **kleine Pfeile = starkes Gefälle, große Pfeile = schwaches Gefälle**. Rollt der Ball aus einem Feld heraus, wirkt kein
