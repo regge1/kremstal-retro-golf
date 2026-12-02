@@ -35,6 +35,25 @@ Untergrund (Rough, Bunker), Putten (Grün-Bremse, Gefälle, Loch) und Kamera (Si
 (zum Übernehmen als neue Standardwerte), „STANDARDWERTE“ setzt alles zurück. Außerdem: zu einem beliebigen Loch springen
 oder das aktuelle Loch neu starten (nur zum Testen – übersprungene Löcher bleiben ohne Ergebnis).
 
+## Werkzeug „Bahnen prüfen“ (Laptop)
+Pause → TESTMODUS → **BAHNEN PRÜFEN (LAPTOP)**. Das Spiel nutzt dann die volle Fensterbreite, rechts ist das Werkzeug-Panel.
+- **Übersichtsplan einblenden** (halbtransparent, Deckkraft per Regler). Der Plan liegt nur lokal in `referenz/` –
+  das Overlay funktioniert daher nur, wenn das Spiel lokal gestartet wird (nicht auf GitHub Pages).
+- **Auswählen / Ziehen:** Abschlag (gelb), Fairway-Punkte (weiß), Grün (grün, Größe im Panel), Fahne (rot),
+  Bunker, Wasser, Gefälle-Felder (Größe, Richtung, stark/schwach), Aus-Linien-Punkte. Leere Fläche ziehen = verschieben,
+  Mausrad = Zoom, Entf = Auswahl löschen. Ohne Auswahl: Fairway- und Rough-Breite der Bahn.
+- **Gefälle + / Bunker + / Wasser +:** neues Element an der Klickstelle. **Baum + / Baum −:** Bäume setzen (Art, Größe) bzw. entfernen.
+- **Aus-Linie:** Punkte nacheinander anklicken, „Linie fertig“. Aus-Linien gelten für das gewählte Loch und werden im Spiel
+  mit weißen Pfählen gezeigt; fliegt oder rollt der Ball darüber, ist er im Aus (+1, nochmal von der alten Stelle).
+- Änderungen werden sofort im Browser gespeichert und gelten im Spiel. **EXPORT** speichert `kremstal-bahnen.json` im
+  Download-Ordner – die Datei nach `referenz/` legen, dann werden die Änderungen fest ins Spiel übernommen (`COURSE_EDITS`).
+
+Lokal starten (im Projektordner):
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File referenz/serve.ps1 -Root . -Port 8766
+```
+Dann http://localhost:8766 öffnen.
+
 ## Cloud-Rangliste einrichten
 Ohne Einrichtung speichert das Spiel die Rangliste **lokal** im Browser. Für eine gemeinsame Cloud-Rangliste
 oben im `<script>` den Block `CLOUD` ausfüllen.
