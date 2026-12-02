@@ -19,6 +19,11 @@ Browser-Golfspiel (Hochformat, Pixel-Look aus der Vogelperspektive), eine einzig
 | Schlag | SCHLAG 3× tippen: Start → Stärke (Bogen, über 100 = roter Überzieh-Bereich) → Genauigkeit (grüne Zone unten) | Leertaste oder Klick |
 | Pause | II | P / Esc |
 
+## Gefälle
+Gefälle wirkt nur in den Feldern mit Pfeilen (Fairway und Grün). Die Pfeile zeigen die Richtung, ihre Größe die Stärke:
+**kleine Pfeile = starkes Gefälle, große Pfeile = schwaches Gefälle**. Rollt der Ball aus einem Feld heraus, wirkt kein
+Gefälle mehr. Auf jedem Grün gibt es mehrere Felder mit unterschiedlicher Richtung und Stärke.
+
 ## Testmodus (Pause → TESTMODUS)
 Regler für Schwung (Tempo, grüne Zone, Überziehen, Hook/Slice), Ballflug (Schwerkraft, Weite, Ausrollen, Wind),
 Untergrund (Rough, Bunker), Putten (Grün-Bremse, Gefälle, Loch) und Kamera (Sichtbreite, Pause vor dem Zielschwenk).

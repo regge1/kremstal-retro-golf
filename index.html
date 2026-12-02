@@ -345,7 +345,7 @@ const LIE = [
   {n:'Wasser',      mul:1,   dev:0,   fr:500, keep:0,   bnc:0,   sk:0},
   {n:'Blumenbeet',  mul:.6,  dev:5,   fr:110, keep:.25, bnc:.3,  sk:0},
   {n:'Tiefes Gras', mul:.7,  dev:3,   fr:80,  keep:.30, bnc:.3,  sk:0},
-  {n:'Vorgrün',     mul:.95, dev:0,   fr:18,  keep:.85, bnc:1,   sk:5},
+  {n:'Vorgrün',     mul:.95, dev:0,   fr:18,  keep:.85, bnc:1,   sk:.7},
   {n:'Waste-Area',  mul:.78, dev:2,   fr:120, keep:.15, bnc:.15, sk:0},
   {n:'Weg',         mul:.95, dev:1,   fr:25,  keep:.70, bnc:.8,  sk:0}
 ];
@@ -775,16 +775,38 @@ function holeRT(i){
   };
   const W=(x,y)=>{ const [a,b]=toWorld(PL,x,y); return {x:a,y:b}; };
   const tee=W(teeL.x,teeL.y), cup=W(cupL.x,cupL.y), gw=W(g[0],g[1]);
+  // Gefälle-Felder (Welt): Gefälle wirkt nur dort, wo Pfeile sind. Richtung auf 8 Richtungen gerastert,
+  // damit die Pfeile scharf gezeichnet werden. str: kleine Pfeile = starkes, große = schwaches Gefälle.
+  const patches=[];
+  { const prnd=mulberry32(i*7919+555), gr=Math.max(g[2],g[3]);
+    const addP=(lx,ly,r,deg,str)=>{
+      const q=Math.round((deg*DEG+PL.th)/(Math.PI/4)), dx=Math.round(Math.cos(q*Math.PI/4)), dy=Math.round(Math.sin(q*Math.PI/4));
+      const n=Math.hypot(dx,dy), p=W(lx,ly);
+      patches.push({x:p.x, y:p.y, r, dx, dy, ux:dx/n, uy:dy/n, str});
+    };
+    for(const [zx,zy,zr,deg,str] of D.slopes){
+      const onGreen=Math.hypot(zx-g[0],zy-g[1])<gr;
+      addP(zx,zy, onGreen?zr*.5:zr, deg, str);
+    }
+    // zusätzliche Hangstücke auf dem Grün (verschieden stark)
+    for(let k=0;k<3;k++){
+      // Stelle suchen, die sich nicht mit anderen Feldern überschneidet
+      for(let tries=0;tries<14;tries++){
+        const a=prnd()*6.283, f=.25+prnd()*.5, r=6+prnd()*6, [wx,wy]=toWorld(PL,g[0]+Math.cos(a)*g[2]*f, g[1]+Math.sin(a)*g[3]*f);
+        if(patches.some(P=>Math.hypot(P.x-wx,P.y-wy)<P.r+r+1)) continue;
+        addP(g[0]+Math.cos(a)*g[2]*f, g[1]+Math.sin(a)*g[3]*f, r, prnd()*360, [.65,.95,1.35][k]); break;
+      }
+    }
+  }
   const slopeAt=(x,y)=>{
     const t=tAtWorld(x,y); if(!slopeOk(t)) return [0,0];
     const o=pickAt(x,y); if(!o || o.h.idx!==i) return o ? o.h.slopeAt(x,y) : [0,0];
-    const [lx,ly]=toLocal(PL,x,y);
     let sx=0, sy=0; const sk=LIE[t].sk;
-    for(const [zx,zy,zr,deg,str] of D.slopes){
-      if(Math.hypot(lx-zx,ly-zy)>zr) continue;
-      sx+=Math.cos(deg*DEG)*str*sk; sy+=Math.sin(deg*DEG)*str*sk;
-    }
-    return [PL.c*sx-PL.s*sy, PL.s*sx+PL.c*sy];
+    // bei Überschneidung zählt nur das Feld, in dessen Mitte man am ehesten ist (wie bei den Pfeilen)
+    let best=null, bq=1;
+    for(const P of patches){ const q=Math.hypot(x-P.x,y-P.y)/P.r; if(q<bq){ bq=q; best=P; } }
+    if(best){ sx=best.ux*best.str*sk; sy=best.uy*best.str*sk; }
+    return [sx,sy];
   };
   // Abschlagmarkierungen quer zur Spielrichtung
   const ux=Math.cos(PL.dir), uy=Math.sin(PL.dir);
@@ -805,7 +827,7 @@ function holeRT(i){
     }
   }
   RT[i]={idx:i, D, place:PL, par:D.par, length:D.len, hcp:D.hcp, tee, cup, green:[gw.x,gw.y,g[2],g[3]], path:P,
-         classifyL, slopeAt, teeMarks, feat, tAt:tAtWorld};
+         classifyL, slopeAt, patches, teeMarks, feat, tAt:tAtWorld};
   return RT[i];
 }
 // Gelände an einem Punkt: alle Bahnen in Reichweite werden gefragt, das „wichtigere“ Gelände gewinnt
@@ -950,25 +972,27 @@ function buildTile(tx,ty){
   }
   const hs=[];
   for(const G of GEO) if(!((TX+TILE)/TEX<G.x0||TX/TEX>G.x1||(TY+TILE)/TEX<G.y0||TY/TEX>G.y1)) hs.push(holeRT(G.i));
-  // Gefälle-Pfeile: kleine 3×2-Texel-Winkel, Abstand etwa eine Figurenhöhe (wie im Vorbild)
-  const SP=18;
-  for(const h of hs) for(const [zx,zy,zr,deg] of h.D.slopes){
-    const [wx,wy]=toWorld(h.place,zx,zy);
-    const ZX=wx*TEX, ZY=wy*TEX, ZR=zr*TEX;
-    if(ZX+ZR<TX-2||ZX-ZR>TX+TILE+2||ZY+ZR<TY-2||ZY-ZR>TY+TILE+2) continue;
-    const a=deg*DEG+h.place.th, ux=Math.cos(a), uy=Math.sin(a), px=-uy, py=ux;
+  // Gefälle-Pfeile: scharfe Winkel in 8 Richtungen, dicht gesetzt – nur innerhalb der Gefälle-Felder.
+  // Kleine Pfeile = starkes Gefälle, große Pfeile = schwaches Gefälle (wie im Vorbild).
+  const SP=12;
+  const ARW_G=[78,140,58], ARW_F=[60,118,44];
+  for(const h of hs) for(const P of h.patches){
+    const ZX=P.x*TEX, ZY=P.y*TEX, ZR=P.r*TEX;
+    if(ZX+ZR<TX-4||ZX-ZR>TX+TILE+4||ZY+ZR<TY-4||ZY-ZR>TY+TILE+4) continue;
+    const a = P.str>=1.15 ? 1 : P.str>=.85 ? 2 : 3;              // Schenkellänge
+    const ux=P.dx, uy=P.dy, px=-uy, py=ux;
     for(let oy=-ZR;oy<=ZR;oy+=SP) for(let ox=-ZR;ox<=ZR;ox+=SP){
-      if(Math.hypot(ox,oy)>ZR-4) continue;
+      if(Math.hypot(ox,oy)>ZR-2) continue;
       const cxp=Math.round(ZX+ox), cyp=Math.round(ZY+oy);
-      if(cxp<TX-2||cxp>TX+TILE+1||cyp<TY-2||cyp>TY+TILE+1) continue;
-      if(!slopeOk(tA(cxp,cyp))) continue;
-      if(tA(cxp,cyp)===T.GREEN && (Math.hypot(ox,oy)>ZR*.3 || hash2(cxp,cyp,61)<.35)) continue;   // auf dem Grün nur ein paar Pfeile
+      if(cxp<TX-4||cxp>TX+TILE+3||cyp<TY-4||cyp>TY+TILE+3) continue;
+      const t0=tA(cxp,cyp); if(!slopeOk(t0)) continue;
       const o=pickAt(cxp/TEX,cyp/TEX); if(!o || o.h.idx!==h.idx) continue;
-      // Pfeil: Winkel (Spitze + zwei Schenkel) dunkel, dahinter eine helle Kante für Tiefe
-      const P=(a,b)=>[cxp+Math.round(ux*a+px*b), cyp+Math.round(uy*a+py*b)];
-      const pts=[P(2,0),P(1,1),P(1,-1),P(0,2),P(0,-2)], hi=[P(1,0),P(0,1),P(0,-1),P(-1,2),P(-1,-2)];
-      for(const [X,Y] of hi) if(slopeOk(tA(X,Y))) dark(X,Y,1.1);
-      for(const [X,Y] of pts) if(slopeOk(tA(X,Y))) dark(X,Y,.7);
+      { const q=Math.hypot(cxp/TEX-P.x,cyp/TEX-P.y)/P.r; if(h.patches.some(Q=>Q!==P && Math.hypot(cxp/TEX-Q.x,cyp/TEX-Q.y)/Q.r<q)) continue; }
+      const col = t0===T.FAIRWAY ? ARW_F : ARW_G;
+      const tx=cxp+ux*a, ty=cyp+uy*a, pts=[[tx,ty]];
+      if(ux&&uy){ for(let k=1;k<=a+1;k++){ pts.push([tx-ux*k,ty]); pts.push([tx,ty-uy*k]); } }        // schräg: Winkel aus waagrechtem + senkrechtem Schenkel
+      else for(let k=1;k<=a;k++){ pts.push([tx-ux*k+px*k, ty-uy*k+py*k]); pts.push([tx-ux*k-px*k, ty-uy*k-py*k]); }
+      for(const [X,Y] of pts) if(slopeOk(tA(X,Y))) set(X,Y,col);
     }
   }
   // Abschlagmarkierungen
@@ -1297,7 +1321,7 @@ function autoAim(){
   if(best){ clubIdx=best.k; aimAngle=best.a; } else { clubIdx=m0; aimAngle=toCup; }
 }
 function prepareShot(first){
-  camFree=false; aimT=0;
+  camFree=false; aimT=0; swingMarks=null;   // Striche vom letzten Schlag weg
   ball.vx=ball.vy=ball.vz=0; ball.z=0;
   golfer={x:ball.x, y:ball.y};
   pose='addr';
@@ -1502,15 +1526,15 @@ function treeCollide(){
 function outOfBounds(){ return courseOut(ball.x,ball.y); }
 function cupCheck(speed){
   const dx=hole.cup.x-ball.x, dy=hole.cup.y-ball.y, d=Math.hypot(dx,dy);
-  if(d<1.2){
+  if(d<.62){                                  // genauer: Ball muss das Loch wirklich treffen
     if(speed<TUNE.cup){ ball.inHole=true; ball.vx=ball.vy=0; finishHole(strokes,false); return true; }
     if(ball.lipT<=0){
       const a=(rand()-.5)*70*DEG, cs=Math.cos(a), sn=Math.sin(a);
       const vx=ball.vx*cs-ball.vy*sn, vy=ball.vx*sn+ball.vy*cs;
       ball.vx=vx*.7; ball.vy=vy*.7; ball.lipT=.3;
     }
-  } else if(d<2.5 && speed<6 && ball.z===0){
-    ball.vx+=dx/d*6*DT; ball.vy+=dy/d*6*DT;
+  } else if(d<.9 && speed<1.2 && ball.z===0){   // ganz leichter Sog nur unmittelbar an der Lochkante
+    ball.vx+=dx/d*2*DT; ball.vy+=dy/d*2*DT;
   }
   return false;
 }
@@ -1527,7 +1551,7 @@ function stepBall(dt){
       const t=hole.tAt(ball.x,ball.y), lie=LIE[t];
       if(t===T.WATER) return waterHazard();
       const sp=Math.hypot(ball.vx,ball.vy);
-      if(Math.hypot(hole.cup.x-ball.x,hole.cup.y-ball.y)<.8 && sp<14){ ball.inHole=true; finishHole(strokes,false); return; }
+      if(Math.hypot(hole.cup.x-ball.x,hole.cup.y-ball.y)<.5 && sp<14){ ball.inHole=true; finishHole(strokes,false); return; }
       const keep = ball.bounces===0 ? ball.roll*lie.keep : Math.min(.92, lie.keep+.08);
       ball.vx*=keep; ball.vy*=keep;
       ball.vz=-ball.vz*.28*lie.bnc; if(ball.vz<2.5) ball.vz=0;
@@ -1680,21 +1704,19 @@ function render(){
   for(const [t] of vis) for(const sp of t.sparkles){ if(((time*1.5+sp.p)%3)<.22) tp(sp.x,sp.y,3,1,"rgba(255,255,255,.85)"); }
 
   // Loch & Fahne
-  // Loch: dunkle Mulde mit hellem Rand unten; Fahnenstange mit Schatten; wehendes Tuch (3 Bilder)
+  // Loch: kleine dunkle Mulde mit hellem Rand unten. Der Fahnenstock wird herausgenommen,
+  // sobald der Ball auf dem Grün liegt (Putten). Fahne statisch.
   const hx=Math.floor(hole.cup.x*TEX), hy=Math.floor(hole.cup.y*TEX);
-  tp(hx-2,hy-1,5,3,'#1a1a14'); tp(hx-1,hy-2,3,1,'#1a1a14'); tp(hx-1,hy+2,3,1,'#2a2a20');
-  tp(hx-2,hy-1,1,1,'#0b0b08'); tp(hx+2,hy-1,1,1,'#0b0b08'); tp(hx-1,hy,3,1,'#050504');
-  tp(hx-2,hy+2,5,1,'rgba(255,255,255,.35)');
-  tp(hx+1,hy+1,7,1,'rgba(0,0,0,.22)'); tp(hx+4,hy+2,6,1,'rgba(0,0,0,.15)');      // Schatten der Stange
-  tp(hx,hy-22,1,22,'#f4f4f0'); tp(hx+1,hy-22,1,22,'#b9bcc2');                    // Stange
-  tp(hx,hy-23,2,1,'#e0b04a');                                                    // Knauf
-  const fw=Math.floor(time*4)%3, FL=[[0,0,0,0,0],[0,1,1,0,0],[0,0,1,1,0]][fw];
-  for(let r=0;r<6;r++){
-    const w = r<3 ? 9-r%2 : 8-r, off=FL[Math.min(4,Math.floor(r/1.2))]||0;
-    tp(hx+2, hy-22+r+off, w, 1, r===0?'#ff6a5e':r>=4?'#a82a22':'#e8453c');
-    tp(hx+2+w-1, hy-22+r+off, 1, 1, '#a82a22');
+  tp(hx-1,hy-1,3,2,'#14140f'); tp(hx-2,hy,1,1,'#1e1e17'); tp(hx+2,hy,1,1,'#1e1e17'); tp(hx-1,hy,3,1,'#050504');
+  tp(hx-1,hy+1,3,1,'rgba(255,255,255,.4)');
+  const flagOut = ball.putt && state!=='holed' || ((state==='aim'||state==='power'||state==='accuracy'||state==='settle') && hole.tAt(ball.x,ball.y)===T.GREEN);
+  if(!flagOut){
+    tp(hx+1,hy+1,7,1,'rgba(0,0,0,.22)'); tp(hx+4,hy+2,6,1,'rgba(0,0,0,.15)');      // Schatten der Stange
+    tp(hx,hy-22,1,22,'#f4f4f0'); tp(hx+1,hy-22,1,22,'#b9bcc2');                    // Stange
+    tp(hx,hy-23,2,1,'#e0b04a');                                                    // Knauf
+    for(let r=0;r<6;r++){ const w=r<3?9:9-(r-2); tp(hx+2,hy-22+r,w,1,r===0?'#ff6a5e':r>=4?'#a82a22':'#e8453c'); tp(hx+1+w,hy-22+r,1,1,'#a82a22'); }
+    tp(hx+5,hy-20,3,2,'#f4f4f0');                                                  // Lochnummer-Feld
   }
-  tp(hx+5, hy-20+FL[2], 3, 2, '#f4f4f0');                                         // Lochnummer-Feld
 
   // Zielhilfe
   if(state==='aim'||state==='power'||state==='accuracy'){
@@ -1799,9 +1821,6 @@ function drawMeter(){
   arc(-20,-9,'#b8352a'); arc(-9,-win,'#df8a2a'); arc(-win,win,'#46c450'); arc(win,9,'#df8a2a'); arc(9,14,'#b8352a');
   // Überzieh-Bereich
   arc(100,OVER,'#c8362a');
-  // Stärke
-  const pv = state==='power' ? meter.v : state==='accuracy' ? power : 0;
-  if(pv>0) arc(0,Math.min(pv,OVER),'#e0b04a',lw*.5,R-lw*.08);
   // Skala
   c.fillStyle='#f4eed6'; c.font=`bold ${Math.round(W*.085)}px "Lucida Console","Courier New",monospace`;
   c.textAlign='center'; c.textBaseline='middle';
@@ -1834,8 +1853,8 @@ function drawMeter(){
   if(state==='power'||state==='accuracy'){
     const a=mAng(meter.v);
     c.beginPath(); c.moveTo(cx+Math.cos(a)*(R-lw*.9),cy+Math.sin(a)*(R-lw*.9)); c.lineTo(cx+Math.cos(a)*(R+lw*.7),cy+Math.sin(a)*(R+lw*.7));
-    c.strokeStyle='#0a1810'; c.lineWidth=W*.05; c.stroke();
-    c.strokeStyle='#ffffff'; c.lineWidth=W*.025; c.stroke();
+    c.strokeStyle='#0a1810'; c.lineWidth=W*.026; c.stroke();     // feiner Zeiger
+    c.strokeStyle='#ffffff'; c.lineWidth=W*.011; c.stroke();
   }
   // Distanz in der Mitte
   const showP = state==='power' ? meter.v : state==='accuracy' ? power : 100;
@@ -2141,23 +2160,23 @@ for(const [id,ch] of [['charM','m'],['charF','f']]){
    Werte werden im Browser gespeichert. „WERTE KOPIEREN“ legt sie als Text in die Zwischenablage,
    damit sie als neue Standardwerte ins Spiel übernommen werden können. */
 const TUNE_DEF = [
-  {k:'pwr',    g:'Schwung',    l:'Stärke-Tempo (%/s)',                 min:40,  max:140, step:1,    d:72},
-  {k:'acc',                    l:'Rücklauf-Tempo (%/s)',               min:50,  max:180, step:1,    d:100},
-  {k:'win',                    l:'Grüne Zone (Breite)',                min:.5,  max:5,   step:.1,   d:2.5},
+  {k:'pwr',    g:'Schwung',    l:'Stärke-Tempo (%/s)',                 min:40,  max:140, step:1,    d:64},
+  {k:'acc',                    l:'Rücklauf-Tempo (%/s)',               min:50,  max:180, step:1,    d:85},
+  {k:'win',                    l:'Grüne Zone (Breite)',                min:.5,  max:5,   step:.1,   d:3.5},
   {k:'over',                   l:'Bonus beim Überziehen',              min:0,   max:1.5, step:.05,  d:.5},
   {k:'curve',                  l:'Hook/Slice-Stärke',                  min:0,   max:2.5, step:.05,  d:1},
-  {k:'g',      g:'Ballflug',   l:'Schwerkraft (kleiner = länger in der Luft)', min:15, max:80, step:1, d:30},
+  {k:'g',      g:'Ballflug',   l:'Schwerkraft (kleiner = länger in der Luft)', min:10, max:80, step:1, d:20},
   {k:'dist',                   l:'Schlagweite aller Schläger (Faktor)', min:.6, max:1.4, step:.01,  d:.95},
   {k:'roll',                   l:'Ausrollen nach der Landung (Faktor)', min:0,  max:2.5, step:.05,  d:.9},
-  {k:'wind',                   l:'Windwirkung (Faktor)',               min:0,   max:3,   step:.05,  d:1},
+  {k:'wind',                   l:'Windwirkung (Faktor)',               min:0,   max:3,   step:.05,  d:.8},
   {k:'rough',  g:'Untergrund', l:'Rough: Weite (1 = wie Fairway)',     min:.5,  max:1,   step:.01,  d:.88},
   {k:'bunker',                 l:'Bunker: Weite',                      min:.3,  max:1,   step:.01,  d:.5},
   {k:'gA',     g:'Putten',     l:'Grün: Grundbremse (größer = rollt kürzer)', min:.2, max:3, step:.05, d:.65},
   {k:'gK',                     l:'Grün: Auslaufen (größer = wird früher langsam)', min:.1, max:2, step:.05, d:.75},
-  {k:'putMax',                 l:'Putter: maximale Weite (m)',          min:15,  max:60,  step:1,    d:30},
-  {k:'putExp',                 l:'Putter: Feinheit bei wenig Kraft',    min:1,   max:2,   step:.05,  d:1.3},
-  {k:'slope',                  l:'Gefälle-Wirkung (Faktor)',           min:0,   max:3,   step:.05,  d:1.2},
-  {k:'cup',                    l:'Loch schluckt bis Tempo (m/s)',      min:1,   max:12,  step:.5,   d:3.5},
+  {k:'putMax',                 l:'Putter: maximale Weite (m)',          min:15,  max:60,  step:1,    d:40},
+  {k:'putExp',                 l:'Putter: Feinheit bei wenig Kraft',    min:1,   max:2.5, step:.05,  d:1.5},
+  {k:'slope',                  l:'Gefälle-Wirkung (Faktor)',           min:0,   max:4,   step:.05,  d:2.45},
+  {k:'cup',                    l:'Loch schluckt bis Tempo (m/s)',      min:1,   max:12,  step:.5,   d:4.5},
   {k:'view',   g:'Kamera',     l:'Sichtbreite (größer = weiter weg)',  min:110, max:260, step:5,    d:140},
   {k:'aimHold',                l:'Pause bei der Figur vor Zielschwenk (s)', min:0, max:3, step:.1, d:1.1}
 ];
