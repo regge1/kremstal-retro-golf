@@ -42,7 +42,7 @@ Pause → TESTMODUS → **BAHNEN PRÜFEN (LAPTOP)**. Das Spiel nutzt dann die vo
 - **Auswählen / Ziehen:** Abschlag (gelb), Fairway-Punkte (weiß), Grün (grün, Größe im Panel), Fahne (rot),
   Bunker, Wasser, Gefälle-Felder (Größe, Richtung, stark/schwach), Aus-Linien-Punkte. Leere Fläche ziehen = verschieben,
   Mausrad = Zoom, Entf = Auswahl löschen. Ohne Auswahl: Fairway- und Rough-Breite der Bahn.
-- **Gefälle + / Bunker + / Wasser +:** neues Element an der Klickstelle. **Baum + / Baum −:** Bäume setzen (Art, Größe) bzw. entfernen.
+- **Gefälle + / Bunker + / Wasser + / Tiefes Rough +:** neues Element an der Klickstelle. **Baum + / Baum −:** Bäume setzen (Art, Größe) bzw. entfernen.
 - **Aus-Linie:** Punkte nacheinander anklicken, „Linie fertig“. Aus-Linien gelten für das gewählte Loch und werden im Spiel
   mit weißen Pfählen gezeigt; fliegt oder rollt der Ball darüber, ist er im Aus (+1, nochmal von der alten Stelle).
 - Änderungen werden sofort im Browser gespeichert und gelten im Spiel. **EXPORT** speichert `kremstal-bahnen.json` im
@@ -109,7 +109,8 @@ Der Ordner `referenz/` enthält nur Kopien der Referenzvideos plus einen kleinen
 (`serve.ps1`, nur localhost; mit `-Root . -Port 8766` liefert er auch das Spiel lokal aus) – für das Spiel wird er nicht gebraucht und kann gelöscht werden.
 
 ## Spielregeln (Sonderfälle)
-- **Aus:** +1 Strafschlag, erneut von der letzten Position.
+- **Aus:** +1 Strafschlag, erneut von der letzten Position (Hinweis „AUS – 1 Strafschlag“ in der Bildmitte).
+- **Tiefes Rough (dunkelgrün):** nur P- oder S-Wedge wählbar, weniger Weite, mehr Streuung.
 - **Baum / Wald:** Bleibt der Ball im Baum hängen oder im Wald liegen, wählt man: **Droppen (+1 Strafschlag)** oder
   **vom Lie spielen** (ohne Strafschlag, evtl. direkt vor Bäumen).
 - **Wasser:** Droppen mit +1 – Bezugspunkt ist die nächste trockene Stelle zum Eintrittspunkt, nicht näher zur Fahne.
