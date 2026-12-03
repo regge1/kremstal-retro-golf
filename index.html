@@ -1051,6 +1051,29 @@ function drawTree(t,set){
     set(bx+dx,cyT+dy,c);
   }
 }
+// Einzelner Baum als eigenes Bild – damit Bäume vor Figur und Ball noch einmal darübergezeichnet werden können
+const treeSpr=new WeakMap();
+function treeSprite(t){
+  let o=treeSpr.get(t); if(o) return o;
+  const R=Math.ceil(t.r*2)+6, x0=t.bx-R, y0=t.by-Math.ceil(t.r*4.5)-8, w=2*R+1, h=t.by-y0+2;
+  const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+  const c=cv.getContext('2d'), img=c.createImageData(w,h), d=img.data;
+  drawTree(t,(gx,gy,col)=>{ const x=gx-x0, y=gy-y0; if(x<0||y<0||x>=w||y>=h) return; const i=(y*w+x)*4; d[i]=col[0]; d[i+1]=col[1]; d[i+2]=col[2]; d[i+3]=255; });
+  c.putImageData(img,0,0);
+  o={cv,x0,y0,w,h}; treeSpr.set(t,o); return o;
+}
+// Bäume, deren Stamm VOR dem Fußpunkt steht (weiter unten im Bild), über ein Bildschirm-Rechteck zeichnen.
+// footY = Fußpunkt in Texeln, z = Höhe über Boden (m) – Bäume, die niedriger sind, verdecken nicht (z. B. Ball über einem Busch).
+function coverTrees(ox,oy,Z,sx,sy,sw,sh,footY,z){
+  const x0=(sx-ox)/Z, x1=(sx+sw-ox)/Z, y0=(sy-oy)/Z, y1=(sy+sh-oy)/Z;
+  const tr=treesIn(Math.floor(x0)-40, Math.floor(footY)+1, Math.ceil(x1)+40, Math.max(Math.ceil(y1),Math.floor(footY))+90, [])
+    .filter(t=>{ if(t.h<=z) return false; const p=treeSprite(t); return p.x0<x1 && p.x0+p.w>x0 && p.y0<y1 && p.y0+p.h>y0; });
+  if(!tr.length) return;
+  tr.sort((a,b)=>a.by-b.by||a.bx-b.bx);
+  ctx.save(); ctx.beginPath(); ctx.rect(sx,sy,sw,sh); ctx.clip();
+  for(const t of tr){ const p=treeSprite(t); ctx.drawImage(p.cv, ox+p.x0*Z, oy+p.y0*Z, p.w*Z, p.h*Z); }
+  ctx.restore();
+}
 function getTile(tx,ty,build){
   const k=tx+','+ty; let t=tiles.get(k);
   if(t){ t.used=tileTick; return t; }
@@ -1786,7 +1809,11 @@ function render(){
     if(Math.cos(aimAngle)<-.05){
       ctx.save(); ctx.translate(gx+Z,gy); ctx.scale(-1,1);
       ctx.drawImage(spr, -SPR_AX*SZ, 0, SPR_W*SZ, SPR_H*SZ); ctx.restore();
-    } else ctx.drawImage(spr, gx-SPR_AX*SZ, gy, SPR_W*SZ, SPR_H*SZ);
+      coverTrees(ox,oy,Z, gx+Z-(SPR_W-SPR_AX)*SZ, gy, SPR_W*SZ, SPR_H*SZ, Math.floor(golfer.y*TEX), 0);
+    } else {
+      ctx.drawImage(spr, gx-SPR_AX*SZ, gy, SPR_W*SZ, SPR_H*SZ);
+      coverTrees(ox,oy,Z, gx-SPR_AX*SZ, gy, SPR_W*SZ, SPR_H*SZ, Math.floor(golfer.y*TEX), 0);
+    }
   }
 
   // Ball
@@ -1799,6 +1826,7 @@ function render(){
     tp(bx-1-big,bz-1,3+2*big,3,'#ffffff'); tp(bx-big,bz-1-big,1+2*big,5+2*big-2,'#ffffff');
     tp(bx+1+big,bz,1,2,'#c9ccd2'); tp(bx,bz+1+big,2,1,'#c9ccd2');
     tp(bx-1-big,bz-1,1,1,'#ffffff');
+    coverTrees(ox,oy,Z, ox+(bx-3)*Z, oy+(bz-3)*Z, 7*Z, (by-bz+6)*Z, by, ball.z);   // Ball unter Baumkronen / hinter Büschen
   }
 
   if(state==='edit') drawEditor(ox,oy,s,Z);
