@@ -31,7 +31,7 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
 - Scorecard: Abschlag **WEISS** (Längen und Par aus der echten Scorecard, `COURSE`). Scorecard ohne HCP und ohne IN/OUT.
 - Platz = **eine große Karte** nach dem Übersichtsplan des Clubs (Norden oben, `PLAN`), Länge aus der Scorecard.
 - Kamera: vor jedem Schlag bei der Figur → Schwenk zum Zielpunkt → bei SCHLAG zurück zur Figur → im Flug dem Ball folgen.
-  Scrollen per Ziehen/Mausrad. Sichtbreite Standard 200 (Mittelweg); Figur im selben Pixelraster wie die Karte (`SZ=Z`).
+  Scrollen per Ziehen/Mausrad. Sichtbreite Standard 175; Figur im selben Pixelraster wie die Karte (`SZ=Z`).
 - Grüns ≈ 9 Figurenhöhen (`KG = 2.3`), einheitlich hellgrün; Gefälle-Pfeile nur dezent.
 - Schläger: Driver (nur vom Abschlag), Holz 3/5 (nur Abschlag/Fairway), Eisen 2–9, P-/S-Wedge, Putter. Kein Hybrid.
 - Abschlag-Richtung immer entlang des Fairways (außer das Grün ist erreichbar).

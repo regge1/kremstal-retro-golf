@@ -106,11 +106,11 @@ Große Platzkarte: Alle 18 Bahnen liegen auf einer gemeinsamen Karte, Lage und A
 Jede Bahn wird am Abschlag angesetzt, Richtung Grün gedreht und auf ihre echte Länge skaliert. Wo Bahnen eng
 beieinander liegen, gewinnt das wichtigere Gelände (Abschlag > Grün > Vorgrün > Wasser > Sand > Fairway > Rough > Wald),
 damit Grüns, Teiche und Bunker nicht abgeschnitten werden (z. B. Doppelgrün 4/6). Die Karte wird in Kacheln erst bei Bedarf
-erzeugt. Die Kamera zeigt nur einen Ausschnitt (≈ 100 m breit, Sichtbreite 200 im Testmodus), startet bei der Spielfigur, schwenkt dann zum
+erzeugt. Die Kamera zeigt nur einen Ausschnitt (≈ 90 m breit, Sichtbreite 175 im Testmodus), startet bei der Spielfigur, schwenkt dann zum
 Zielpunkt, beim Schwung zurück zur Figur und folgt im Flug dem Ball. Weiter schauen: über den Platz ziehen. Kein Zoom beim Putten.
 
 Maßstab: Physik in Metern, Grafik mit 3 Texeln pro Meter (`TEX`). Die Grüns sind bewusst größer als in echt (Faktor `KG`),
-damit das Verhältnis Grün : Spielfigur dem Vorbild entspricht (Grün ≈ 9 Figurenhöhen breit, Putter-Reichweite 45 m). Ein Schlag dauert wie im
+damit das Verhältnis Grün : Spielfigur dem Vorbild entspricht (Grün ≈ 9 Figurenhöhen breit, Putter-Reichweite 40 m). Ein Schlag dauert wie im
 Vorbild nur rund 2 Sekunden Flugzeit, ein Putt über 10 m rollt gut 1 Sekunde.
 
 Der Ordner `referenz/` enthält nur Kopien der Referenzvideos plus einen kleinen lokalen Viewer
