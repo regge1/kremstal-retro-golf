@@ -1149,34 +1149,159 @@ const CHARS = {
     pal:{V:'#f4f4f4',H:'#e3b850',S:'#f0c39a',A:'#d9a47c',E:'#2a1a10',P:'#c8475a',Q:'#9c3242',W:'#f4f1e6',
          K:'#f1ebda',N:'#cfc6ad',B:'#f4f4f4',G:'#f4f4f4'}}
 };
-// Schlägerhaltung: [Hände, Schlägerkopf] im Sprite-Raster
-const POSES = {addr:[[11,15],[16,20]], back:[[9,12],[3,3]], fin:[[12,12],[18,3]]};
-const SPR_W=20, SPR_H=22, SPR_AX=16, SPR_AY=20;   // Ankerpunkt = Ball (Schlägerkopf in Ansprechhaltung)
-function buildSprite(ch, pose){
-  const def=CHARS[ch], grid=new Array(SPR_W*SPR_H).fill(null), ox=5, oy=4;
-  def.rows.forEach((r,ry)=>[...r].forEach((c,rx)=>{ if(c!=='.') grid[(oy+ry)*SPR_W+ox+rx]=def.pal[c]; }));
-  const [[ax,ay],[bx,by]]=POSES[pose];
-  const n=Math.max(Math.abs(bx-ax),Math.abs(by-ay));
-  for(let i=0;i<=n;i++){
-    const x=Math.round(ax+(bx-ax)*i/n), y=Math.round(ay+(by-ay)*i/n);
-    if(x>=0&&y>=0&&x<SPR_W&&y<SPR_H) grid[y*SPR_W+x] = i>=n-1 ? '#55585e' : '#c9ccd2';
-  }
-  grid[ay*SPR_W+ax]=def.pal.G; grid[ay*SPR_W+ax-1]=def.pal.S;
+// Weitere Ansichten derselben Figur (gleiche Farben): von vorn und von hinten. Die Seitenansicht steht oben in CHARS.
+const VIEW_ROWS = {
+  m:{front:[
+    "...CCCC...",
+    "..CCCCCC..",
+    "..VVVVVV..",
+    "..HSSSSH..",
+    "..SESSES..",
+    "...SAAS...",
+    "....SS....",
+    "..PWWWWP..",
+    ".PPPWWPPP.",
+    ".QPPPPPPQ.",
+    ".QPPPPPPQ.",
+    "..PPPPPP..",
+    "..BBYYBB..",
+    "..LLLLLL..",
+    "..LM..ML..",
+    "..LM..ML..",
+    "..KK..KK.."],
+  back:[
+    "...CCCC...",
+    "..CCCCCC..",
+    "..CCVVCC..",
+    "..HHHHHH..",
+    "..HHHHHH..",
+    "...HHHH...",
+    "....SS....",
+    "..PWWWWP..",
+    ".PPPPPPPP.",
+    ".QPPQQPPQ.",
+    ".QPPPPPPQ.",
+    "..PPPPPP..",
+    "..BBBBBB..",
+    "..LLLLLL..",
+    "..LL..LL..",
+    "..LL..LL..",
+    "..KK..KK.."]},
+  f:{front:[
+    "...VVVV...",
+    "..VVVVVV..",
+    "..HHHHHH..",
+    ".HHSSSSHH.",
+    ".HSESSESH.",
+    ".H.SAAS.H.",
+    "....SS....",
+    "..PWWWWP..",
+    ".PPPWWPPP.",
+    ".QPPPPPPQ.",
+    ".QPPPPPPQ.",
+    "..PPPPPP..",
+    "..KKKKKK..",
+    ".KKKKKKKN.",
+    "..SS..SS..",
+    "..SS..SS..",
+    "..BB..BB.."],
+  back:[
+    "...VVVV...",
+    "..VVVVVV..",
+    "..HHHHHH..",
+    ".HHHHHHHH.",
+    ".HHHHHHHH.",
+    "..HHHHHH..",
+    "...HHHH...",
+    "..PPHHPP..",
+    ".PPPHPPPP.",
+    ".QPPPPPPQ.",
+    ".QPPPPPPQ.",
+    "..PPPPPP..",
+    "..KKKKKK..",
+    ".KKKKKKKN.",
+    "..SS..SS..",
+    "..SS..SS..",
+    "..BB..BB.."]}
+};
+/* Schwung-Bilder je Ansicht: h = Hände, c = Schlägerkopf (relativ zur Körper-Ecke), sh = Schultern,
+   b = Schläger hinter dem Körper zeichnen. Ansichten: side = von der Seite (Blick nach rechts),
+   front = von vorn, back = von hinten; nach links schauend = gespiegelte Seitenansicht.
+   Voller Schlag: addr → half → top (Ausholen), dann half → imp → fol → fin. Putten: paddr → pback → pfol. */
+const SWING = {
+  side:{sh:[[5,8]], anc:[11,16], f:{
+    addr:{h:[6,11],c:[11,16]}, half:{h:[3,10],c:[-2,8]}, top:{h:[2,3],c:[-5,-2]},
+    imp:{h:[7,11],c:[11,16]},  fol:{h:[9,7],c:[14,2]},   fin:{h:[8,2],c:[12,-4]},
+    paddr:{h:[7,12],c:[11,16],p:1}, pback:{h:[6,12],c:[9,16],p:1}, pfol:{h:[8,12],c:[13,16],p:1}}},
+  front:{sh:[[1,8],[8,8]], anc:[6,18], f:{
+    addr:{h:[5,12],c:[6,18]},  half:{h:[2,10],c:[-3,7]}, top:{h:[0,5],c:[-3,-2]},
+    imp:{h:[6,12],c:[6,18]},   fol:{h:[8,8],c:[14,4]},   fin:{h:[9,4],c:[13,-2]},
+    paddr:{h:[5,13],c:[6,18],p:1}, pback:{h:[4,13],c:[3,18],p:1}, pfol:{h:[6,13],c:[9,18],p:1}}},
+  back:{sh:[[1,8],[8,8]], anc:[5,14], f:{
+    addr:{h:[4,11],c:[5,14]},  half:{h:[7,10],c:[12,7]}, top:{h:[9,5],c:[12,-2]},
+    imp:{h:[3,11],c:[5,14]},   fol:{h:[1,8],c:[-5,4]},   fin:{h:[0,4],c:[-4,-2]},
+    paddr:{h:[4,12],c:[5,14],p:1}, pback:{h:[5,12],c:[7,14],p:1}, pfol:{h:[3,12],c:[3,14],p:1}}}
+};
+const SPR_W=30, SPR_H=28, SPR_OX=10, SPR_OY=7;   // Sprite-Raster; Körper-Ecke bei (SPR_OX, SPR_OY), Füße in Zeile SPR_OY+16
+function buildSprite(ch, view, frame){
+  const def=CHARS[ch], V=SWING[view], F=V.f[frame], W=SPR_W, H=SPR_H, ox=SPR_OX, oy=SPR_OY;
+  const rows = view==='side' ? def.rows : VIEW_ROWS[ch][view];
+  const grid=new Array(W*H).fill(null);
+  const put=(x,y,col)=>{ x=Math.round(x); y=Math.round(y); if(x>=0&&y>=0&&x<W&&y<H) grid[y*W+x]=col; };
+  const line=(ax,ay,bx,by,colAt)=>{ const n=Math.max(Math.abs(bx-ax),Math.abs(by-ay),1); for(let i=0;i<=n;i++) put(ax+(bx-ax)*i/n, ay+(by-ay)*i/n, colAt(i,n)); };
+  const hx=ox+F.h[0], hy=oy+F.h[1], cx=ox+F.c[0], cy=oy+F.c[1];
+  const club=()=>{
+    if(F.p){ line(hx,hy,cx,cy-1,()=> '#c9ccd2'); put(cx-1,cy,'#55585e'); put(cx,cy,'#55585e'); put(cx+1,cy,'#55585e'); }   // Putter: kurzer Schaft, breiter Kopf
+    else line(hx,hy,cx,cy,(i,n)=> i>=n-1 ? '#55585e' : '#c9ccd2');
+  };
+  if(F.b) club();
+  rows.forEach((r,ry)=>[...r].forEach((c,rx)=>{ if(c!=='.') grid[(oy+ry)*W+ox+rx]=def.pal[c]; }));
+  for(const [sx,sy] of V.sh) line(ox+sx,oy+sy,hx,hy,(i,n)=> i<2 ? def.pal.Q||def.pal.P : def.pal.S);   // Arme: Ärmel, dann Haut
+  if(!F.b) club();
+  put(hx,hy,def.pal.G);
   const out=grid.slice();
-  for(let y=0;y<SPR_H;y++) for(let x=0;x<SPR_W;x++){
-    if(grid[y*SPR_W+x]) continue;
-    const nb=(xx,yy)=>xx>=0&&yy>=0&&xx<SPR_W&&yy<SPR_H&&grid[yy*SPR_W+xx];
-    if(nb(x+1,y)||nb(x-1,y)||nb(x,y+1)||nb(x,y-1)) out[y*SPR_W+x]='#14140f';
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+    if(grid[y*W+x]) continue;
+    const nb=(xx,yy)=>xx>=0&&yy>=0&&xx<W&&yy<H&&grid[yy*W+xx];
+    if(nb(x+1,y)||nb(x-1,y)||nb(x,y+1)||nb(x,y-1)) out[y*W+x]='#14140f';
   }
-  const cv=document.createElement('canvas'); cv.width=SPR_W; cv.height=SPR_H;
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
   const c=cv.getContext('2d');
-  // kleiner Schatten unter den Füßen
-  c.fillStyle='rgba(0,0,0,.28)'; c.fillRect(ox+1,oy+17,8,1); c.fillRect(ox+2,oy+18-0,6,1);
-  out.forEach((col,i)=>{ if(col){ c.fillStyle=col; c.fillRect(i%SPR_W,Math.floor(i/SPR_W),1,1);} });
+  c.fillStyle='rgba(0,0,0,.28)'; c.fillRect(ox+1,oy+17,8,1); c.fillRect(ox+2,oy+18,6,1);   // kleiner Schatten unter den Füßen
+  out.forEach((col,i)=>{ if(col){ c.fillStyle=col; c.fillRect(i%W,Math.floor(i/W),1,1);} });
+  return {cv, ax:ox+V.anc[0], ay:oy+V.anc[1], foot:oy+16-(oy+V.anc[1])};
+}
+function mirrorSprite(o){
+  const cv=document.createElement('canvas'); cv.width=SPR_W; cv.height=SPR_H;
+  const c=cv.getContext('2d'); c.translate(SPR_W,0); c.scale(-1,1); c.drawImage(o.cv,0,0);
+  return {cv, ax:SPR_W-1-o.ax, ay:o.ay, foot:o.foot};
+}
+// SPRITES[figur][ansicht][bild]; ansicht: side (nach rechts), sideL (nach links), front, back
+const SPRITES={};
+for(const ch of ['m','f']){
+  SPRITES[ch]={side:{},sideL:{},front:{},back:{}};
+  for(const v of ['side','front','back']) for(const fr of Object.keys(SWING[v].f)) SPRITES[ch][v][fr]=buildSprite(ch,v,fr);
+  for(const fr of Object.keys(SWING.side.f)) SPRITES[ch].sideL[fr]=mirrorSprite(SPRITES[ch].side[fr]);
+}
+// Kleines Standbild (20×22, Seitenansicht) für Scorecard und Auswahl
+function spriteThumb(ch, frame){
+  const cv=document.createElement('canvas'); cv.width=20; cv.height=22;
+  cv.getContext('2d').drawImage(SPRITES[ch].side[frame].cv, -(SPR_OX-5), -(SPR_OY-4));
   return cv;
 }
-const SPRITES={};
-for(const ch of ['m','f']){ SPRITES[ch]={}; for(const p of Object.keys(POSES)) SPRITES[ch][p]=buildSprite(ch,p); }
+// Rechtshänder: Ziel liegt links von der Figur – die Figur steht seitlich zum Ball und schaut quer zur Schlagrichtung
+function viewFor(a){
+  const fx=-Math.sin(a), fy=Math.cos(a);         // Blickrichtung der Figur
+  return Math.abs(fx)>=Math.abs(fy) ? (fx>0?'side':'sideL') : (fy>0?'front':'back');
+}
+// Schwung-Bild aus Haltung (addr/back/fin) und vergangener Zeit – feste Abfolge
+function swingFrame(p, el, putt){
+  if(putt) return p==='back' ? (el<.1?'paddr':'pback') : p==='fin' ? (el<.05?'paddr':'pfol') : 'paddr';
+  if(p==='back') return el<.07?'addr': el<.16?'half':'top';
+  if(p==='fin')  return el<.03?'half': el<.07?'imp': el<.14?'fol':'fin';
+  return 'addr';
+}
+let poseShown='', poseT=0;
 
 /* ---------- Canvas / Ansicht ---------- */
 const app=$('app'), cv=$('game'), ctx=cv.getContext('2d');
@@ -1802,18 +1927,14 @@ function render(){
 
   // Spielfigur
   if(state!=='menu' && state!=='edit'){
-    const spr=SPRITES[charKey][pose];
-    // Figur schaut in Schlagrichtung (bei Schlägen nach links gespiegelt)
-    // SZ = Pixelgröße der Figur (bleibt bei feinerer Karte gleich groß am Schirm)
-    const gx=ox+Math.floor(golfer.x*TEX)*Z, gy=oy+Math.floor(golfer.y*TEX)*Z-SPR_AY*SZ;
-    if(Math.cos(aimAngle)<-.05){
-      ctx.save(); ctx.translate(gx+Z,gy); ctx.scale(-1,1);
-      ctx.drawImage(spr, -SPR_AX*SZ, 0, SPR_W*SZ, SPR_H*SZ); ctx.restore();
-      coverTrees(ox,oy,Z, gx+Z-(SPR_W-SPR_AX)*SZ, gy, SPR_W*SZ, SPR_H*SZ, Math.floor(golfer.y*TEX), 0);
-    } else {
-      ctx.drawImage(spr, gx-SPR_AX*SZ, gy, SPR_W*SZ, SPR_H*SZ);
-      coverTrees(ox,oy,Z, gx-SPR_AX*SZ, gy, SPR_W*SZ, SPR_H*SZ, Math.floor(golfer.y*TEX), 0);
-    }
+    // Ansicht je nach Stand zum Ball (4 Richtungen), Schwung als feste Bildfolge
+    if(pose!==poseShown){ poseShown=pose; poseT=performance.now(); }
+    const fr=swingFrame(pose, (performance.now()-poseT)/1000, !!CLUBS[clubIdx].putt);
+    const spr=SPRITES[charKey][viewFor(aimAngle)][fr];
+    // SZ = Pixelgröße der Figur (gleiches Raster wie die Karte); Ankerpunkt = Schlägerkopf am Ball
+    const gx=ox+Math.floor(golfer.x*TEX)*Z-spr.ax*SZ, gy=oy+Math.floor(golfer.y*TEX)*Z-spr.ay*SZ;
+    ctx.drawImage(spr.cv, gx, gy, SPR_W*SZ, SPR_H*SZ);
+    coverTrees(ox,oy,Z, gx, gy, SPR_W*SZ, SPR_H*SZ, Math.floor(golfer.y*TEX)+spr.foot, 0);
   }
 
   // Ball
@@ -2037,7 +2158,7 @@ function cardHTML(sc, cur){
 function showCard(mode){
   cardMode=mode;
   const s=scores[holeIdx];
-  const fig=`<img class="cardFig" alt="" src="${SPRITES[charKey][mode==='hole'?'fin':'addr'].toDataURL()}">`;
+  const fig=`<img class="cardFig" alt="" src="${spriteThumb(charKey, mode==='hole'?'fin':'addr').toDataURL()}">`;
   if(mode==='hole'){
     const [name,cls]=resultName(s,hole.par);
     $('cardTitle').innerHTML=`${fig}<div><div class="small">LOCH ${holeIdx+1} &middot; PAR ${hole.par}</div><div class="big ${cls}" style="display:inline-block;padding:2px 10px;margin-top:4px;border-radius:3px">${resultText||name}</div><div class="small" style="margin-top:4px">Gesamt ${fmtPar(totalToPar())}</div></div>`;
@@ -2271,7 +2392,7 @@ $('btnBoardNew').addEventListener('click',()=>showScreen('scrChar'));
 $('btnBoardBack').addEventListener('click',goMenu);
 for(const [id,ch] of [['charM','m'],['charF','f']]){
   const el=$(id), c=el.querySelector('canvas').getContext('2d');
-  c.drawImage(SPRITES[ch].addr,0,0);
+  c.drawImage(spriteThumb(ch,'addr'),0,0);
   el.addEventListener('click',()=>{ try{localStorage.removeItem('kpg_round');}catch(e){} startRound(ch,null); });
 }
 

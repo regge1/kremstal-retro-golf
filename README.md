@@ -25,6 +25,12 @@ Browser-Golfspiel (Hochformat, Pixel-Look aus der Vogelperspektive), Canvas + Va
 | Schlag | SCHLAG 3× tippen: Start → Stärke (Bogen, über 100 = roter Überzieh-Bereich) → Genauigkeit (grüne Zone unten) | Leertaste oder Klick |
 | Pause | II | P / Esc |
 
+## Spielfigur
+Die Figur (Rechtshänder) steht immer seitlich zum Ball und schaut quer zur Schlagrichtung – je nach Richtung von der Seite
+(nach rechts oder gespiegelt nach links), von vorn oder von hinten. Der Schwung läuft als feste Bildfolge ab: Ausholen
+(Ansprechen → halb → oben), beim Schlag Durchschwung (halb → Treffmoment → Ausschwung → Finish). Beim Putten nur ein kurzes
+Pendel mit eigenem Putter. Bilder und Schlägerhaltungen: `SWING` und `VIEW_ROWS` in `index.html`.
+
 ## Bäume
 Vier Baumarten in verschiedenen Größen: Laubbaum, Tanne, Pappel und Busch (Busch ist niedrig – der Ball fliegt darüber).
 Obstbäume nur bei den Apfelbaumreihen der Layouts.
