@@ -1,10 +1,16 @@
 # Kremstal Pixel Golf – Version 1
 
-Browser-Golfspiel (Hochformat, Pixel-Look aus der Vogelperspektive), eine einzige Datei: `index.html`
-(Canvas + Vanilla JS, keine externen Bibliotheken). Alle Grafiken werden im Code erzeugt.
+Browser-Golfspiel (Hochformat, Pixel-Look aus der Vogelperspektive), Canvas + Vanilla JS, keine externen Bibliotheken, kein Build. Alle Grafiken werden im Code erzeugt.
+
+| Datei | Inhalt |
+|---|---|
+| `index.html` | das ganze Spiel (Code, Oberfläche, Testmodus, Werkzeug) |
+| `bahnen.js` | Platzdaten, von Hand gepflegt: Scorecard (`COURSE`), Bahn-Layouts (`LAYOUTS`), Lage im Übersichtsplan (`PLAN`) |
+| `bahnen-edits.js` | Bahn-Anpassungen aus dem Werkzeug (`COURSE_EDITS`) – **automatisch erzeugt**, nicht von Hand bearbeiten |
+| `werkzeug/bahnen-uebernehmen.py` | übernimmt einen Werkzeug-Export in `bahnen-edits.js` |
 
 ## Starten
-- Lokal: `index.html` im Browser öffnen.
+- Lokal: `index.html` im Browser öffnen (`bahnen.js` und `bahnen-edits.js` müssen daneben liegen).
 - iPhone: Datei auf einen beliebigen Webserver/Hosting legen (z. B. GitHub Pages, Netlify) und in Safari öffnen.
   Tipp: „Zum Home-Bildschirm“ → läuft dann im Vollbild.
 
@@ -46,7 +52,8 @@ Pause → TESTMODUS → **BAHNEN PRÜFEN (LAPTOP)**. Das Spiel nutzt dann die vo
 - **Aus-Linie:** Punkte nacheinander anklicken, „Linie fertig“. Aus-Linien gelten für das gewählte Loch und werden im Spiel
   mit weißen Pfählen gezeigt; fliegt oder rollt der Ball darüber, ist er im Aus (+1, nochmal von der alten Stelle).
 - Änderungen werden sofort im Browser gespeichert und gelten im Spiel. **EXPORT** speichert `kremstal-bahnen.json` im
-  Download-Ordner – die Datei nach `referenz/` legen, dann werden die Änderungen fest ins Spiel übernommen (`COURSE_EDITS`).
+  Download-Ordner – die Datei nach `referenz/` legen, dann werden die Änderungen fest ins Spiel übernommen:
+  `python werkzeug/bahnen-uebernehmen.py` schreibt `bahnen-edits.js` neu (danach in `index.html` die Version `?v=` erhöhen).
 
 Lokal starten (im Projektordner):
 ```powershell
@@ -87,6 +94,7 @@ Hinweis: Beide Varianten sind „offene“ Ranglisten (jeder kann Einträge schr
 Schutz gegen manipulierte Scores wäre ein Thema für später.
 
 ## Platz anpassen
+Alle Platzdaten stehen in `bahnen.js`.
 - `COURSE`: echte Scorecard des GC Kremstal (Abschlag **Weiß**, 6233 m): Par, Länge, HCP und welches Bahn-Layout
   (`lay`) verwendet wird. Loch 1–9 = A – Bergergutkurs, 10–18 = B – Panoramakurs.
 - `LAYOUTS`: 18 Bahn-Layouts `H01` … `H18`, nachempfunden den Birdiebook-Grafiken der jeweiligen Löcher.
@@ -98,10 +106,10 @@ Große Platzkarte: Alle 18 Bahnen liegen auf einer gemeinsamen Karte, Lage und A
 Jede Bahn wird am Abschlag angesetzt, Richtung Grün gedreht und auf ihre echte Länge skaliert. Wo Bahnen eng
 beieinander liegen, gewinnt das wichtigere Gelände (Abschlag > Grün > Vorgrün > Wasser > Sand > Fairway > Rough > Wald),
 damit Grüns, Teiche und Bunker nicht abgeschnitten werden (z. B. Doppelgrün 4/6). Die Karte wird in Kacheln erst bei Bedarf
-erzeugt. Die Kamera zeigt nur einen Ausschnitt (≈ 80 m breit), startet bei der Spielfigur, schwenkt dann zum
+erzeugt. Die Kamera zeigt nur einen Ausschnitt (≈ 100 m breit, Sichtbreite 200 im Testmodus), startet bei der Spielfigur, schwenkt dann zum
 Zielpunkt, beim Schwung zurück zur Figur und folgt im Flug dem Ball. Weiter schauen: über den Platz ziehen. Kein Zoom beim Putten.
 
-Maßstab: Physik in Metern, Grafik mit 2 Texeln pro Meter (`TEX`). Die Grüns sind bewusst größer als in echt (Faktor `KG`),
+Maßstab: Physik in Metern, Grafik mit 3 Texeln pro Meter (`TEX`). Die Grüns sind bewusst größer als in echt (Faktor `KG`),
 damit das Verhältnis Grün : Spielfigur dem Vorbild entspricht (Grün ≈ 9 Figurenhöhen breit, Putter-Reichweite 45 m). Ein Schlag dauert wie im
 Vorbild nur rund 2 Sekunden Flugzeit, ein Putt über 10 m rollt gut 1 Sekunde.
 

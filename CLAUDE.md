@@ -1,7 +1,15 @@
 # Kremstal Pixel Golf – Hinweise für Claude
 
-Browser-Golfspiel für den realen Golfclub Kremstal (18 Loch, Par 72). Das ganze Spiel steckt in **einer Datei**:
-`index.html` (Canvas + Vanilla JS, kein Build). Live über GitHub Pages: https://regge1.github.io/kremstal-retro-golf/
+Browser-Golfspiel für den realen Golfclub Kremstal (18 Loch, Par 72). Canvas + Vanilla JS, kein Build.
+Live über GitHub Pages (Stand von `main`): https://regge1.github.io/kremstal-retro-golf/
+
+## Dateien
+- `index.html` – das ganze Spiel (Code, Oberfläche, Testmodus mit `TUNE_DEF`, Werkzeug „Bahnen prüfen“).
+- `bahnen.js` – Platzdaten, von Hand gepflegt: `COURSE`, `NINE_NAMES`, `LAYOUTS`, `PLAN`, `PLAN_M`, `PLAN_X0/Y0`.
+- `bahnen-edits.js` – `COURSE_EDITS`, **automatisch erzeugt** (nie von Hand bearbeiten, nur bei Bedarf gezielt mit grep lesen – groß).
+- `werkzeug/bahnen-uebernehmen.py` – schreibt `bahnen-edits.js` aus einem Werkzeug-Export.
+- Nach jeder Änderung an `bahnen.js` oder `bahnen-edits.js` in `index.html` die Version `?v=` der beiden
+  `<script src>` erhöhen (sonst lädt das Handy alte Daten aus dem Cache).
 Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachrichten auf Deutsch.
 
 ## Arbeitsweise (vom Nutzer so gewünscht)
@@ -10,6 +18,11 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
 - **Nur committen und pushen, wenn der Nutzer zustimmt** (meist mit „Ja, hochladen“). Jede Zustimmung gilt nur für diesen einen Upload.
 - **Die E-Mail-Adresse des Nutzers nie sichtbar machen** – nicht in Commits, Dateien oder Texten. Commits nur mit
   `regge1@users.noreply.github.com` als Autor-Adresse (vor dem Commit `git config user.email` prüfen).
+- Hochladen = Commit auf `main` pushen (GitHub Pages). Den Sitzungs-Branch danach auf denselben Stand bringen.
+- **Ein Thema pro Commit** – keine Sammel-Commits, damit sich einzelne Änderungen gezielt zurücknehmen lassen.
+- README.md und diese Datei bei jeder Änderung mitpflegen, wenn sich Werte, Dateien oder Abläufe ändern.
+- Kurztest vor jedem Upload (Handy-Format): Startbild → Neue Runde → Loch 1 abschlagen, keine Fehler in der Konsole;
+  bei Regel-/Physik-Änderungen zusätzlich den betroffenen Fall (Wasser-Drop, Aus, Baum, Putt, Scorecard).
 - Getestet wird am Handy (GitHub Pages) und am Laptop (lokal). Spielwerte schickt der Nutzer aus dem Testmodus –
   diese als neue Standardwerte in `TUNE_DEF` eintragen.
 
@@ -30,8 +43,9 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
 
 ## Bahn-Anpassungen
 - Der Nutzer bearbeitet Bahnen am Laptop im Werkzeug „Bahnen prüfen“ (Pause → Testmodus) und exportiert
-  `referenz/kremstal-bahnen.json`. Dieser Export wird **minifiziert** (Zahlen auf 2 Nachkommastellen) als `COURSE_EDITS`
-  in `index.html` übernommen. Lokale Browser-Änderungen (`kpg_edits`) haben Vorrang.
+  `referenz/kremstal-bahnen.json`. Übernehmen mit `python werkzeug/bahnen-uebernehmen.py` (rundet auf
+  2 Nachkommastellen, eine Zeile pro Loch, schreibt `bahnen-edits.js`), danach `?v=` erhöhen.
+  Lokale Browser-Änderungen (`kpg_edits`) haben Vorrang.
 - Der Ordner `referenz/` (Videos, Übersichtsplan, Scorecard, Export, lokaler Server `serve.ps1`) ist **nicht** im
   Repository (gitignored) – in einer Cloud-Sitzung fehlt er. Neue Exporte gibt es nur vom Laptop.
 
