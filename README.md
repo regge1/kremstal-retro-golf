@@ -30,6 +30,8 @@ Die Figur (Rechtshänder) steht immer seitlich zum Ball und schaut quer zur Schl
 (nach rechts oder gespiegelt nach links), von vorn oder von hinten. Der Schwung läuft als feste Bildfolge ab: Ausholen
 (Ansprechen → halb → oben), beim Schlag Durchschwung (halb → Treffmoment → Ausschwung → Finish). Beim Putten nur ein kurzes
 Pendel mit eigenem Putter. Bilder und Schlägerhaltungen: `SWING` und `VIEW_ROWS` in `index.html`.
+In der Figurenauswahl erscheinen große, feiner gezeichnete Pixel-Porträts (`buildPortrait`, 40 × 60 Pixel) mit kleiner
+Leerlauf-Animation (atmen, Schläger antippen). Auf der Spielbahn bleibt die kleine Figur.
 
 ## Bäume
 Vier Baumarten in verschiedenen Größen: Laubbaum, Tanne, Pappel und Busch (Busch ist niedrig – der Ball fliegt darüber).

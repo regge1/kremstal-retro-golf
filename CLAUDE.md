@@ -40,6 +40,9 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
   tiefes Rough (dunkelgrün) = nur P- oder S-Wedge.
 - Farben gedeckt (Fairway hell/gelbgrün, Rough oliv, Wald dunkel), Übergänge gepixelt, lange Schatten nach links unten.
 - Keine Cartwege; Bunker nie auf der Fairway/Rough-Kante.
+- Figur: Rechtshänder, 4 Ansichten je nach Stand zum Ball (Seite rechts/links, vorn, hinten), Schwung als feste Bildfolge,
+  Putten mit eigenem kurzen Pendel. Auf der Bahn kleine Figur (so lassen), in der Auswahl große Porträts mit Animation.
+- Bäume/Büsche, deren Stamm weiter unten im Bild steht, verdecken Figur und Ball ganz (gewünscht, nicht durchscheinend).
 
 ## Bahn-Anpassungen
 - Der Nutzer bearbeitet Bahnen am Laptop im Werkzeug „Bahnen prüfen“ (Pause → Testmodus) und exportiert
@@ -50,4 +53,4 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
   Repository (gitignored) – in einer Cloud-Sitzung fehlt er. Neue Exporte gibt es nur vom Laptop.
 
 ## Offen / später
-- Figuren detaillierter (zurückgestellt), Cloud-Rangliste noch nicht eingerichtet, echter iPhone-Test.
+- Cloud-Rangliste noch nicht eingerichtet, echter iPhone-Test.

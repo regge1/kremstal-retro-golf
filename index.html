@@ -83,7 +83,7 @@ button{font-family:inherit;touch-action:manipulation}
 h2{margin:0;text-align:center;color:var(--gold);font-size:20px;letter-spacing:2px}
 .chars{display:flex;gap:10px}
 .char{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;cursor:pointer}
-.char canvas{width:110px;height:121px;image-rendering:pixelated;background:#5f9c43;border:2px solid var(--edge)}
+.char canvas{width:120px;height:180px;image-rendering:pixelated;background:#5f9c43;border:2px solid var(--edge)}
 .char:active{transform:translateY(2px)}
 .help{font-size:12px;line-height:1.5}
 .help b{color:var(--gold)}
@@ -211,8 +211,8 @@ input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:4px;b
     <div class="box">
       <h2>WÄHLE DEINE SPIELFIGUR</h2>
       <div class="chars">
-        <div class="panel char" id="charM"><canvas width="20" height="22"></canvas><b>HERR</b></div>
-        <div class="panel char" id="charF"><canvas width="20" height="22"></canvas><b>DAME</b></div>
+        <div class="panel char" id="charM"><canvas width="40" height="60"></canvas><b>HERR</b></div>
+        <div class="panel char" id="charF"><canvas width="40" height="60"></canvas><b>DAME</b></div>
       </div>
       <button class="pbtn" data-back>ZURÜCK</button>
     </div>
@@ -1289,6 +1289,96 @@ function spriteThumb(ch, frame){
   cv.getContext('2d').drawImage(SPRITES[ch].side[frame].cv, -(SPR_OX-5), -(SPR_OY-4));
   return cv;
 }
+/* ---------- Große Porträts für die Figurenauswahl (40 × 60 Pixel, ca. 3× so fein wie im Spiel) ----------
+   Mit einfachen Formen gezeichnet, danach dunkler Umriss. Bild 0 = Grundstellung, 1 = einatmen (Oberkörper 1 px höher),
+   2 = Schläger antippen (Schlägerkopf angehoben). */
+const PORTRAIT_W=40, PORTRAIT_H=60;
+const PORTRAIT_PAL={
+  m:{cap:'#f4f1e6',capD:'#cfc8b0',visor:'#8f8a78',hair:'#5a3a22',hairD:'#3e2716',skin:'#f0c39a',skinD:'#d9a47c',skinL:'#f8d6b4',
+     eye:'#2a1a10',mouth:'#b5644e',top:'#2d5d9a',topL:'#3f74b4',topD:'#1f4473',collar:'#f4f1e6',collarD:'#c9c2a8',
+     belt:'#3a2a1a',buckle:'#e0b04a',low:'#d8cfae',lowL:'#e6dfc4',lowD:'#b5aa86',shoe:'#2a2a2a',shoeL:'#4a4a4a',glove:'#f8f8f4'},
+  f:{cap:'#f4f4f4',capD:'#cfcfcf',visor:'#9a9a9a',hair:'#e3b850',hairD:'#b88f2e',skin:'#f0c39a',skinD:'#d9a47c',skinL:'#f8d6b4',
+     eye:'#2a1a10',mouth:'#c8475a',top:'#c8475a',topL:'#dc6274',topD:'#9c3242',collar:'#f4f1e6',collarD:'#c9c2a8',
+     belt:'#f1ebda',buckle:'#cfc6ad',low:'#f1ebda',lowL:'#fbf8ee',lowD:'#cfc6ad',shoe:'#f4f4f4',shoeL:'#ffffff',sock:'#ffffff',glove:'#f8f8f4'}
+};
+function buildPortrait(ch, frame){
+  const P=PORTRAIT_PAL[ch], W=PORTRAIT_W, H=PORTRAIT_H, g=new Array(W*H).fill(null);
+  const up = frame===1 ? 1 : 0;                        // einatmen: Oberkörper 1 px höher
+  const pix=(x,y,c)=>{ x=Math.round(x); y=Math.round(y); if(x>=0&&y>=0&&x<W&&y<H) g[y*W+x]=c; };
+  const rect=(x,y,w,h,c)=>{ for(let j=0;j<h;j++) for(let i=0;i<w;i++) pix(x+i,y+j,c); };
+  const ell=(cx,cy,rx,ry,c,f)=>{ for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++) for(let x=Math.floor(cx-rx);x<=Math.ceil(cx+rx);x++){
+    const q=((x-cx)/rx)**2+((y-cy)/ry)**2; if(q>1) continue; const col=f?f(x,y,q):c; if(col) pix(x,y,col); } };
+  const thick=(ax,ay,bx,by,w,c)=>{ const n=Math.max(Math.abs(bx-ax),Math.abs(by-ay),1)*2; for(let i=0;i<=n;i++){ const x=ax+(bx-ax)*i/n, y=ay+(by-ay)*i/n; ell(x,y,w/2,w/2,c); } };
+  const U=y=>y-up;                                     // Oberkörper-Koordinate
+  // --- Beine / Rock ---
+  if(ch==='m'){
+    rect(13,40,7,15,P.low); rect(21,40,7,15,P.low);
+    rect(13,41,2,14,P.lowL); rect(26,41,2,14,P.lowD); rect(19,45,1,10,P.lowD); rect(21,45,1,10,P.lowD);
+    rect(16,44,1,10,P.lowD); rect(24,44,1,10,P.lowD);  // Bügelfalten
+    for(let y=45;y<55;y++) g[y*W+20]=null;               // Spalt zwischen den Beinen
+    rect(12,55,8,3,P.shoe); rect(21,55,8,3,P.shoe); rect(12,55,4,1,P.shoeL); rect(21,55,4,1,P.shoeL);
+  } else {
+    rect(15,46,4,8,P.skin); rect(22,46,4,8,P.skin); rect(15,46,1,8,P.skinL); rect(25,46,1,8,P.skinD);
+    rect(15,52,4,2,P.sock); rect(22,52,4,2,P.sock);
+    rect(14,54,6,3,P.shoe); rect(21,54,6,3,P.shoe); rect(14,56,6,1,P.capD); rect(21,56,6,1,P.capD);
+    for(let y=U(39);y<=46;y++){ const w=7+Math.floor((y-U(39))*.6); for(let x=20-w;x<=20+w-1;x++) pix(x,y, x<20-w+2?P.lowL: x>20+w-3?P.lowD:P.low); }   // Rock bleibt unten am Boden der Beine
+    for(let x=13;x<=27;x+=3) pix(x,46,P.lowD);           // Faltenkante
+  }
+  // --- Gürtel ---
+  rect(13,U(39),15,2,P.belt); rect(19,U(39),3,2,P.buckle);
+  // --- Oberkörper (Polo) ---
+  for(let y=23;y<=38;y++){ const half= y<26 ? 6+(y-23)*1.2 : 9.5-(y-26)*.18; const x0=Math.round(20-half), x1=Math.round(20+half)-1;
+    for(let x=x0;x<=x1;x++) pix(x,U(y), x<=x0+1?P.topL: x>=x1-2?P.topD: (y===31&&x%4===0)?P.topD:P.top); }
+  // Kragen + Knopfleiste
+  thick(15,U(23),19,U(26),2,P.collar); thick(25,U(23),21,U(26),2,P.collar); pix(20,U(26),P.collarD);
+  rect(20,U(26),1,5,P.topD); pix(20,U(28),P.collar); pix(20,U(30),P.collar);
+  // --- Arme (kurze Ärmel), Hände am Griff vor dem Körper ---
+  thick(12,U(25),10,U(31),4,P.top); thick(28,U(25),30,U(31),4,P.topD);
+  pix(9,U(31),P.topL); pix(31,U(31),P.topD);
+  thick(10,U(33),18,U(38),3,P.skin); thick(30,U(33),22,U(38),3,P.skinD);
+  pix(10,U(33),P.skinL);
+  // --- Hals und Kopf ---
+  rect(18,U(20),5,4,P.skinD);
+  ell(20,U(14),6.5,7.2,null,(x,y)=> x<16?P.skinL: x>24?P.skinD: P.skin);
+  ell(13.6,U(15),1.4,2,P.skinD); ell(26.4,U(15),1.4,2,P.skinD);              // Ohren
+  if(ch==='m'){
+    rect(14,U(10),2,5,P.hair); rect(25,U(10),2,5,P.hair); rect(14,U(13),1,3,P.hairD); rect(26,U(13),1,3,P.hairD);   // Koteletten
+    ell(20,U(8),7.6,5.2,null,(x,y)=> y>U(9)?null: x<17?P.cap: x>24?P.capD:P.cap);   // Kappe
+    for(let x=12;x<=29;x++) pix(x,U(9),P.capD); for(let x=13;x<=31;x++) pix(x,U(10),P.visor); for(let x=21;x<=32;x++) pix(x,U(11),P.visor);   // Schild
+    pix(20,U(3),P.capD);
+  } else {
+    ell(20,U(9),7.2,5.6,null,(x,y)=> y>U(11)?null: x<18?P.hair: x>24?P.hairD:P.hair);   // Haar oben
+    for(let x=13;x<=27;x++){ pix(x,U(8),P.cap); pix(x,U(9),P.cap); } for(let x=13;x<=31;x++) pix(x,U(10),P.visor); for(let x=22;x<=32;x++) pix(x,U(11),P.visor);   // Visor
+    rect(13,U(11),2,7,P.hair); rect(26,U(11),2,6,P.hairD);
+    thick(28,U(10),31,U(22),3,P.hair); thick(30,U(14),32,U(24),2,P.hairD); pix(28,U(10),P.capD);                // Pferdeschwanz
+  }
+  // Gesicht
+  rect(16,U(13),2,1,ch==='m'?P.hair:P.hairD); rect(22,U(13),2,1,ch==='m'?P.hair:P.hairD);    // Augenbrauen
+  rect(16,U(14),2,2,P.eye); rect(22,U(14),2,2,P.eye); pix(16,U(14),'#ffffff'); pix(22,U(14),'#ffffff');
+  pix(20,U(16),P.skinD); pix(19,U(17),P.skinD);
+  rect(18,U(18),4,1,P.mouth); pix(17,U(17),P.mouth); pix(22,U(17),P.mouth);
+  pix(15,U(17),'#f2a79a'); pix(24,U(17),'#f2a79a');                                    // Wangen
+  // --- Schläger (Driver), Kopf rechts am Boden ---
+  const lift = frame===2 ? 2 : 0;
+  const hx=20, hy=U(38), cx=31, cy=55-lift;
+  thick(hx,hy,cx,cy,1,'#c9ccd2'); for(let i=0;i<6;i++) pix(hx+(cx-hx)*i/14,hy+(cy-hy)*i/14,'#2a2a2a');   // Griff
+  ell(cx+2,cy+1,3,1.8,'#3a3d44'); pix(cx+1,cy,'#6a6e78'); pix(cx+2,cy,'#6a6e78');
+  // Handschuh (linke Hand oben) und rechte Hand
+  ell(19,U(37),1.6,1.6,P.glove); ell(21,U(39),1.5,1.5,P.skin);
+  // --- Umriss ---
+  const out=g.slice();
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+    if(g[y*W+x]) continue;
+    const nb=(xx,yy)=>xx>=0&&yy>=0&&xx<W&&yy<H&&g[yy*W+xx];
+    if(nb(x+1,y)||nb(x-1,y)||nb(x,y+1)||nb(x,y-1)) out[y*W+x]='#14140f';
+  }
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const c=cv.getContext('2d');
+  c.fillStyle='rgba(0,0,0,.25)'; for(let x=9;x<=33;x++) c.fillRect(x,58,1,1); for(let x=12;x<=30;x++) c.fillRect(x,59,1,1);   // Bodenschatten
+  out.forEach((col,i)=>{ if(col){ c.fillStyle=col; c.fillRect(i%W,Math.floor(i/W),1,1);} });
+  return cv;
+}
+const PORTRAITS={ m:[0,1,2].map(f=>buildPortrait('m',f)), f:[0,1,2].map(f=>buildPortrait('f',f)) };
 // Rechtshänder: Ziel liegt links von der Figur – die Figur steht seitlich zum Ball und schaut quer zur Schlagrichtung
 function viewFor(a){
   const fx=-Math.sin(a), fy=Math.cos(a);         // Blickrichtung der Figur
@@ -2392,9 +2482,21 @@ $('btnBoardNew').addEventListener('click',()=>showScreen('scrChar'));
 $('btnBoardBack').addEventListener('click',goMenu);
 for(const [id,ch] of [['charM','m'],['charF','f']]){
   const el=$(id), c=el.querySelector('canvas').getContext('2d');
-  c.drawImage(spriteThumb(ch,'addr'),0,0);
+  c.drawImage(PORTRAITS[ch][0],0,0);
+  el._ctx=c;
   el.addEventListener('click',()=>{ try{localStorage.removeItem('kpg_round');}catch(e){} startRound(ch,null); });
 }
+
+// Leerlauf-Animation der Porträts: ruhig atmen, ab und zu den Schläger antippen (nur solange die Auswahl sichtbar ist)
+setInterval(()=>{
+  if($('scrChar').classList.contains('hidden')) return;
+  const t=performance.now()/1000;
+  for(const [id,ch,ph] of [['charM','m',0],['charF','f',1.3]]){
+    const u=t+ph, f = (u%5)<.35 ? 2 : (u%1.8)>.9 ? 1 : 0, el=$(id);
+    if(el._f===f) continue; el._f=f;
+    el._ctx.clearRect(0,0,PORTRAIT_W,PORTRAIT_H); el._ctx.drawImage(PORTRAITS[ch][f],0,0);
+  }
+},80);
 
 /* ---------- Testmodus: Stellschrauben (Pause → TESTMODUS) ----------
    Werte werden im Browser gespeichert. „WERTE KOPIEREN“ legt sie als Text in die Zwischenablage,
