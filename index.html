@@ -1497,12 +1497,14 @@ function pathWorld(h){
   out.push([h.green[0],h.green[1]]);
   return h.pathW=out;
 }
-// Abflugwinkel (Bogenmaß): Eisen 2–9 fliegen um den Testmodus-Faktor „Eisen: Flughöhe“ steiler (max. 70°)
-const launchA = k => Math.min(70, CLUBS[k].a*(CLUBS[k].n.startsWith('Eisen')?TUNE.ironH:1))*DEG;
+// Abflugwinkel (Bogenmaß): Eisen 2–9 fliegen um den Testmodus-Faktor „Eisen: Flughöhe“ steiler (max. 72°)
+const BOUNCE1 = .75;          // Anteil des Tempos beim ersten Aufsprung (zusätzlich zu c.roll × Ausrollen)
+const launchA = (k, pw=100) => { const c=CLUBS[k]; let a=c.a*(c.n.startsWith('Eisen')?TUNE.ironH:1);
+  return Math.min(72, a)*DEG; };
 // Flug vorausberechnen (Landepunkt) – ohne Wind, ohne Streuung, ohne Spielzustand zu verändern
 function simLand(k, ang, pw){
   const c=CLUBS[k], lie=LIE[hole.tAt(ball.x,ball.y)];
-  const Dd=Math.max(1,c.c*effPower(pw)/100*lie.mul), th=launchA(k);
+  const Dd=Math.max(1,c.c*effPower(pw)/100*lie.mul), th=launchA(k, effPower(pw));
   const v0=Math.sqrt(Dd*G/Math.sin(2*th)), vh=v0*Math.cos(th);
   let x=ball.x, y=ball.y, z=.01, vz=v0*Math.sin(th);
   const vx=Math.cos(ang)*vh, vy=Math.sin(ang)*vh, dt=1/60;
@@ -1608,7 +1610,7 @@ function hit(v){
     const v0=puttV0(puttLen(power));
     ball.vx=Math.cos(ang)*v0; ball.vy=Math.sin(ang)*v0; ball.vz=0; ball.z=0; ball.sx=ball.sy=0;
   } else {
-    const Dd=Math.max(1, c.c*pw/100*lie.mul), th=launchA(clubIdx);
+    const Dd=Math.max(1, c.c*pw/100*lie.mul), th=launchA(clubIdx, pw);
     const v0=Math.sqrt(Dd*G/Math.sin(2*th)), vh=v0*Math.cos(th);
     ball.vx=Math.cos(ang)*vh; ball.vy=Math.sin(ang)*vh; ball.vz=v0*Math.sin(th); ball.z=.01;
     const lx=Math.sin(ang), ly=-Math.cos(ang);
@@ -1815,9 +1817,11 @@ function stepBall(dt){
       if(t===T.WATER) return waterHazard();
       const sp=Math.hypot(ball.vx,ball.vy);
       if(Math.hypot(hole.cup.x-ball.x,hole.cup.y-ball.y)<.5 && sp<14){ ball.inHole=true; finishHole(strokes,false); return; }
-      const keep = ball.bounces===0 ? ball.roll*lie.keep : Math.min(.92, lie.keep+.08);
+      // Aufsprung: beim ersten Bodenkontakt bleibt je nach Schläger ein Teil des Tempos (c.roll × Ausrollen),
+      // jeder weitere Sprung bremst deutlich; der Ball springt nur flach wieder ab (kein „Wegziehen“ wie mit Drall)
+      const keep = ball.bounces===0 ? ball.roll*lie.keep*BOUNCE1 : lie.keep*.8;
       ball.vx*=keep; ball.vy*=keep;
-      ball.vz=-ball.vz*.28*lie.bnc; if(ball.vz<2.5) ball.vz=0;
+      ball.vz=-ball.vz*(ball.bounces===0?.16:.3)*lie.bnc; if(ball.vz<1.5) ball.vz=0;
       ball.sx=ball.sy=0; ball.bounces++;
     }
     return;
@@ -1830,7 +1834,8 @@ function stepBall(dt){
   let sp=Math.hypot(ball.vx,ball.vy);
   // Grün/Vorgrün: Grundbremse + geschwindigkeitsabhängige Dämpfung → Ball läuft am Ende langsam aus
   const onG = t===T.GREEN||t===T.FRINGE, gf = t===T.FRINGE ? 2.5 : 1;
-  const dec = onG ? (TUNE.gA*gf + TUNE.gK*gf*sp) : lie.fr;
+  // abseits vom Grün: Grundreibung je Lage + Bremse mit dem Tempo → schnell langsamer, dann sanftes Auslaufen
+  const dec = onG ? (TUNE.gA*gf + TUNE.gK*gf*sp) : lie.fr*.1 + .3*sp;
   if(sp>0){ const ns=Math.max(0,sp-dec*dt); ball.vx*=ns/sp; ball.vy*=ns/sp; }
   if(onG && sp<.05 && Math.hypot(slx,sly)*TUNE.slope < TUNE.gA*gf*2.2){ ball.vx=ball.vy=0; sp=0; }   // erst kurz vor dem Stillstand anhalten
   if(sp>0.02){ ball.vx+=slx*TUNE.slope*dt; ball.vy+=sly*TUNE.slope*dt; }
