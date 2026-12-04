@@ -38,6 +38,7 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
 - Regeln: Aus (Ball ruht hinter einer Aus-Linie) = +1 und Wiederholung mit Hinweis in der Bildmitte; Baum/Wald = Dialog
   „Droppen (+1)“ oder „vom Lie spielen“; Wasser = Drop am nächsten trockenen Punkt, nicht näher zur Fahne;
   tiefes Rough (dunkelgrün) = nur P- oder S-Wedge.
+  Putter nur auf Fairway/Vorgrün/Grün.
 - Farben gedeckt (Fairway hell/gelbgrün, Rough oliv, Wald dunkel), Übergänge gepixelt, lange Schatten nach links unten.
 - Keine Cartwege; Bunker nie auf der Fairway/Rough-Kante.
 - Figur: Rechtshänder, 4 Ansichten je nach Stand zum Ball (Seite rechts/links, vorn, hinten), Schwung als feste Bildfolge,

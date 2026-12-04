@@ -2432,7 +2432,8 @@ holdButton('aimR',()=>{ if(state==='aim') aimAngle+=(clubIdx===PUTTER?.4:.5)*DEG
 // Driver nur vom Abschlag
 // Driver nur vom Abschlag, Holz 3/5 nur von Abschlag oder Fairway
 function minClub(){ if(!hole) return 0; const t=hole.tAt(ball.x,ball.y); return t===T.TEE ? 0 : t===T.FAIRWAY ? 1 : t===T.DEEP ? PUTTER-2 : 3; }
-function maxClub(){ return hole && hole.tAt(ball.x,ball.y)===T.DEEP ? PUTTER-1 : PUTTER; }   // tiefes Rough: nur P- oder S-Wedge
+// Putter nur auf Fairway, Vorgrün oder Grün; tiefes Rough: nur P- oder S-Wedge
+function maxClub(){ if(!hole) return PUTTER; const t=hole.tAt(ball.x,ball.y); return t===T.FAIRWAY||t===T.GREEN||t===T.FRINGE ? PUTTER : PUTTER-1; }
 function changeClub(d){ if(state!=='aim') return; clubIdx=clamp(clubIdx+d,minClub(),maxClub()); updateHUD(); }
 $('clubUp').addEventListener('pointerdown',e=>{e.preventDefault(); changeClub(-1);});
 $('clubDn').addEventListener('pointerdown',e=>{e.preventDefault(); changeClub(1);});

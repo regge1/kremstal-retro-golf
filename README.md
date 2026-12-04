@@ -136,6 +136,7 @@ Der Ordner `referenz/` enthält nur Kopien der Referenzvideos plus einen kleinen
 
 ## Spielregeln (Sonderfälle)
 - **Aus:** +1 Strafschlag, erneut von der letzten Position (Hinweis „AUS – 1 Strafschlag“ in der Bildmitte).
+- **Putter:** nur auf Fairway, Vorgrün oder Grün wählbar.
 - **Tiefes Rough (dunkelgrün):** nur P- oder S-Wedge wählbar, weniger Weite, mehr Streuung.
 - **Baum / Wald:** Bleibt der Ball im Baum hängen oder im Wald liegen, wählt man: **Droppen (+1 Strafschlag)** oder
   **vom Lie spielen** (ohne Strafschlag, evtl. direkt vor Bäumen).
