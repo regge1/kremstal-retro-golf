@@ -40,8 +40,8 @@ Steht ein Baum oder Busch vor Ball oder Figur (Stamm weiter unten im Bild), verd
 Krone, ist er nicht zu sehen. Fliegt der Ball höher als der Baum, bleibt er sichtbar. Bäume stehen wie im Vorbild dicht am Fairway (ab ca. 4 m) und am Grün (ab ca. 7 m).
 
 ## Ballflug und Rollen
-Eisen 2–9 starten steiler als in der Schlägertabelle (`CLUBS`): Faktor „Eisen: Flughöhe“ im Testmodus (Standard 1,25,
-z. B. Eisen 7 mit 46° statt 37°). Die Weite bleibt gleich, der Ball steigt höher und ist länger in der Luft (Wind wirkt
+Eisen 2–9 starten steiler als in der Schlägertabelle (`CLUBS`): Faktor „Eisen: Flughöhe“ im Testmodus (Standard 1,4,
+z. B. Eisen 7 mit 52° statt 37°). Die Weite bleibt gleich, der Ball steigt höher und ist länger in der Luft (Wind wirkt
 dadurch etwas stärker). Der Ball wird auf ganze Bildschirmpixel gezeichnet (nicht aufs Kartenraster), damit er beim
 langsamen Rollen nicht springt; auf dem Grün läuft er bis fast zum Stillstand aus.
 
