@@ -42,8 +42,8 @@ Krone, ist er nicht zu sehen. Fliegt der Ball höher als der Baum, bleibt er sic
 ## Ballflug und Rollen
 Eisen 2–9 starten steiler als in der Schlägertabelle (`CLUBS`): Faktor „Eisen: Flughöhe“ im Testmodus (Standard 1,4,
 z. B. Eisen 7 mit 52° statt 37°). Die Weite bleibt gleich, der Ball steigt höher und ist länger in der Luft (Wind wirkt
-dadurch etwas stärker). P- und S-Wedge starten bei kurzen Schlägen steiler: bis zu „Wedges: Extra-Höhe“ Grad mehr
-(Standard 20° bei 0 % Stärke, anteilig, max. 72°). Nach der Landung springt der Ball nur flach ab, jeder weitere Aufsprung
+dadurch etwas stärker). P- und S-Wedge starten steiler: Grundwinkel × „Wedges: Flughöhe“ (Standard 1,15) und bei kurzen Schlägen bis zu
+„Wedges: Extra-Höhe“ Grad mehr (Standard 25° bei 0 % Stärke, anteilig, max. 75°). Nach der Landung springt der Ball nur flach ab, jeder weitere Aufsprung
 bremst deutlich, danach läuft er sanft aus (Reibung je Lage + Bremse mit dem Tempo). Der Ball wird auf ganze Bildschirmpixel gezeichnet (nicht aufs Kartenraster), damit er beim
 langsamen Rollen nicht springt; auf dem Grün läuft er bis fast zum Stillstand aus.
 

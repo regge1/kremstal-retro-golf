@@ -1498,11 +1498,13 @@ function pathWorld(h){
   return h.pathW=out;
 }
 // Abflugwinkel (Bogenmaß): Eisen 2–9 fliegen um den Testmodus-Faktor „Eisen: Flughöhe“ steiler (max. 72°)
-// Wedges: je kürzer der Schlag (Stärke unter 100 %), desto steiler – bis „Wedges: Extra-Höhe“ Grad bei 0 % (max. 72°)
+// Wedges: Grundwinkel × „Wedges: Flughöhe“, dazu je kürzer der Schlag desto steiler – bis „Wedges: Extra-Höhe“ Grad bei 0 % (max. 75°)
 const BOUNCE1 = .75;          // Anteil des Tempos beim ersten Aufsprung (zusätzlich zu c.roll × Ausrollen)
-const launchA = (k, pw=100) => { const c=CLUBS[k]; let a=c.a*(c.n.startsWith('Eisen')?TUNE.ironH:1);
-  if(c.n.endsWith('Wedge')) a=Math.min(72, a+TUNE.wedgeLob*(1-clamp(pw,0,100)/100));
-  return Math.min(72, a)*DEG; };
+const WEDGE_MAX = 75;        // steilster Abflugwinkel für Wedges (Grad)
+const launchA = (k, pw=100) => { const c=CLUBS[k], wedge=c.n.endsWith('Wedge');
+  let a=c.a*(c.n.startsWith('Eisen')?TUNE.ironH : wedge?TUNE.wedgeH : 1);
+  if(wedge) a+=TUNE.wedgeLob*(1-clamp(pw,0,100)/100);
+  return Math.min(wedge?WEDGE_MAX:72, a)*DEG; };
 // Flug vorausberechnen (Landepunkt) – ohne Wind, ohne Streuung, ohne Spielzustand zu verändern
 function simLand(k, ang, pw){
   const c=CLUBS[k], lie=LIE[hole.tAt(ball.x,ball.y)];
@@ -2521,7 +2523,8 @@ const TUNE_DEF = [
   {k:'g',      g:'Ballflug',   l:'Schwerkraft (kleiner = länger in der Luft)', min:10, max:80, step:1, d:20},
   {k:'dist',                   l:'Schlagweite aller Schläger (Faktor)', min:.6, max:1.4, step:.01,  d:1},
   {k:'ironH',                  l:'Eisen: Flughöhe (Faktor für Abflugwinkel)', min:.8, max:1.6, step:.05, d:1.4},
-  {k:'wedgeLob',                l:'Wedges: Extra-Höhe bei kurzen Schlägen (° bei 0 %)', min:0, max:35, step:1, d:20},
+  {k:'wedgeH',                  l:'Wedges: Flughöhe (Faktor für Abflugwinkel)', min:.8, max:1.4, step:.05, d:1.15},
+  {k:'wedgeLob',                l:'Wedges: Extra-Höhe bei kurzen Schlägen (° bei 0 %)', min:0, max:35, step:1, d:25},
   {k:'roll',                   l:'Ausrollen nach der Landung (Faktor)', min:0,  max:2.5, step:.05,  d:.95},
   {k:'wind',                   l:'Windwirkung (Faktor)',               min:0,   max:3,   step:.05,  d:.4},
   {k:'rough',  g:'Untergrund', l:'Rough: Weite (1 = wie Fairway)',     min:.5,  max:1,   step:.01,  d:.88},
