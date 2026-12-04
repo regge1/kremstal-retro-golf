@@ -1608,7 +1608,7 @@ function hit(v){
   strokes++;
   lastPos={x:ball.x,y:ball.y};
   const ang = aimAngle - e*c.dev*DEG + (rand()*2-1)*lie.dev*DEG*(c.putt?0:1) + (rand()*2-1)*ov*3*DEG;
-  ball.bounces=0; ball.lipT=0; ball.putt=!!c.putt; ball.inHole=false;
+  ball.bounces=0; ball.lipT=0; ball.putt=!!c.putt; ball.puttG=!!c.putt && t===T.GREEN; ball.inHole=false;   // puttG: vom Grün geputtet → Fahne draußen
   const pw=effPower(power);
   if(c.putt){
     const v0=puttV0(puttLen(power));
@@ -1792,11 +1792,40 @@ function isOB(x,y){
   return crossesOB(x,y,rx,ry);
 }
 function outOfBounds(){ return courseOut(ball.x,ball.y); }
+/* Fahnenstange: steckt im Loch, außer es wird vom Grün geputtet (dann herausgenommen).
+   Wirkt wie eine echte Stange: Ball prallt nur leicht ab (Tempo quer zur Stange bleibt größtenteils, frontal nur ¼ zurück) –
+   bei frontalem Treffer ist er danach so langsam, dass er ins Loch fällt. */
+const PIN_R = .18, PIN_H = 2.3;   // Abstand Ballmitte–Stangenmitte beim Berühren (m, wie das Loch vergrößert), Stangenhöhe (m)
+function flagIsOut(){
+  if(ball.putt && ball.puttG && state!=='holed') return true;
+  const t=hole.tAt(ball.x,ball.y);
+  if(state==='aim'||state==='power'||state==='accuracy') return t===T.GREEN && clubIdx===PUTTER;
+  return state==='settle' && t===T.GREEN;
+}
+function pinHit(px,py){
+  if((ball.putt && ball.puttG) || ball.z>PIN_H || ball.inHole) return false;
+  const cx=hole.cup.x, cy=hole.cup.y, dx=ball.x-px, dy=ball.y-py, L2=dx*dx+dy*dy;
+  const u = L2>0 ? clamp(((cx-px)*dx+(cy-py)*dy)/L2,0,1) : 1;            // nächster Punkt der Bahn dieses Schritts
+  let nx=px+dx*u-cx, ny=py+dy*u-cy, d=Math.hypot(nx,ny);
+  if(d>=PIN_R) return false;
+  if(d<1e-6){ nx=-dx; ny=-dy; d=Math.hypot(nx,ny)||1; }
+  nx/=d; ny/=d;
+  const vn=ball.vx*nx+ball.vy*ny; if(vn>=0) return false;                // fliegt schon weg
+  const tx=ball.vx-vn*nx, ty=ball.vy-vn*ny;
+  ball.x=cx+nx*PIN_R; ball.y=cy+ny*PIN_R;
+  ball.vx=tx*.75-vn*.25*nx; ball.vy=ty*.75-vn*.25*ny;                     // leichter Abprall
+  ball.sx=ball.sy=0;
+  // Ball ist jetzt direkt über dem Loch: ist er nach dem Abprall langsam genug und tief genug, fällt er hinein
+  if(ball.z<.3 && Math.hypot(ball.vx,ball.vy)<TUNE.cup*1.5){ ball.inHole=true; ball.vx=ball.vy=0; ball.z=0; toast('An die Stange – und drin!',1200); finishHole(strokes,false); return true; }
+  toast('Fahnenstange!',800);
+  return true;
+}
 function cupCheck(speed){
   const dx=hole.cup.x-ball.x, dy=hole.cup.y-ball.y, d=Math.hypot(dx,dy);
   if(d<.62){                                  // genauer: Ball muss das Loch wirklich treffen
     if(speed<TUNE.cup){ ball.inHole=true; ball.vx=ball.vy=0; finishHole(strokes,false); return true; }
-    if(ball.lipT<=0){
+    const toPin = !(ball.putt && ball.puttG) && speed>0 && Math.abs(dx*ball.vy-dy*ball.vx)/speed<PIN_R && dx*ball.vx+dy*ball.vy>0;
+    if(ball.lipT<=0 && !toPin){                 // Fahne steckt und Ball läuft auf die Stange zu: kein Auslippen, die Stange bremst ihn
       const a=(rand()-.5)*70*DEG, cs=Math.cos(a), sn=Math.sin(a);
       const vx=ball.vx*cs-ball.vy*sn, vy=ball.vx*sn+ball.vy*cs;
       ball.vx=vx*.7; ball.vy=vy*.7; ball.lipT=.3;
@@ -1814,6 +1843,7 @@ function stepBall(dt){
     const px=ball.x, py=ball.y;
     ball.x+=ball.vx*dt; ball.y+=ball.vy*dt; ball.z+=ball.vz*dt;
     if(treeCollide()) return;
+    if(pinHit(px,py) && ball.inHole) return;
     if(outOfBounds(px,py)) return penalty('Aus!');
     if(ball.z<=0){
       ball.z=0;
@@ -1846,6 +1876,7 @@ function stepBall(dt){
   const px=ball.x, py=ball.y;
   ball.x+=ball.vx*dt; ball.y+=ball.vy*dt;
   if(treeCollide()) return;
+  if(pinHit(px,py) && ball.inHole) return;
   if(outOfBounds(px,py)) return penalty('Aus!');
   sp=Math.hypot(ball.vx,ball.vy);
   if(cupCheck(sp)) return;
@@ -1996,7 +2027,7 @@ function render(){
   // ovale Mulde: oben tiefer Schatten, Rand etwas heller, darunter helle Lochkante
   for(let y=-2;y<=2;y++) for(let x=-3;x<=3;x++){ const d=Math.hypot(x/2.7,y/2.35); if(d<1) tp(hx+x,hy+y,1,1, y<=-1?'#050504':d>.72?'#3a3a2c':'#1a1a14'); }
   tp(hx-1,hy+3,3,1,"rgba(255,255,255,.45)"); tp(hx-2,hy+2,1,1,"rgba(255,255,255,.3)"); tp(hx+2,hy+2,1,1,"rgba(255,255,255,.3)");
-  const flagOut = ball.putt && state!=='holed' || ((state==='aim'||state==='power'||state==='accuracy'||state==='settle') && hole.tAt(ball.x,ball.y)===T.GREEN);
+  const flagOut = flagIsOut();
   if(!flagOut){
     tp(hx+1,hy+1,7,1,'rgba(0,0,0,.22)'); tp(hx+4,hy+2,6,1,'rgba(0,0,0,.15)');      // Schatten der Stange
     tp(hx,hy-22,1,22,'#f4f4f0'); tp(hx+1,hy-22,1,22,'#b9bcc2');                    // Stange
