@@ -128,7 +128,7 @@ erzeugt. Die Kamera zeigt nur einen Ausschnitt (≈ 90 m breit, Sichtbreite 175 
 Zielpunkt, beim Schwung zurück zur Figur und folgt im Flug dem Ball. Weiter schauen: über den Platz ziehen. Kein Zoom beim Putten.
 
 Maßstab: Physik in Metern, Grafik mit 3 Texeln pro Meter (`TEX`). Die Grüns sind bewusst größer als in echt (Faktor `KG`),
-damit das Verhältnis Grün : Spielfigur dem Vorbild entspricht (Grün ≈ 9 Figurenhöhen breit, Putter-Reichweite 40 m). Ein Schlag dauert wie im
+damit das Verhältnis Grün : Spielfigur dem Vorbild entspricht (Grün ≈ 9 Figurenhöhen breit, Putter-Reichweite 50 m). Ein Schlag dauert wie im
 Vorbild nur rund 2 Sekunden Flugzeit, ein Putt über 10 m rollt gut 1 Sekunde.
 
 Der Ordner `referenz/` enthält nur Kopien der Referenzvideos plus einen kleinen lokalen Viewer
