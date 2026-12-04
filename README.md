@@ -39,13 +39,19 @@ Obstbäume nur bei den Apfelbaumreihen der Layouts.
 Steht ein Baum oder Busch vor Ball oder Figur (Stamm weiter unten im Bild), verdeckt er sie ganz – liegt der Ball unter einer
 Krone, ist er nicht zu sehen. Fliegt der Ball höher als der Baum, bleibt er sichtbar. Bäume stehen wie im Vorbild dicht am Fairway (ab ca. 4 m) und am Grün (ab ca. 7 m).
 
+## Ballflug und Rollen
+Eisen 2–9 starten steiler als in der Schlägertabelle (`CLUBS`): Faktor „Eisen: Flughöhe“ im Testmodus (Standard 1,25,
+z. B. Eisen 7 mit 46° statt 37°). Die Weite bleibt gleich, der Ball steigt höher und ist länger in der Luft (Wind wirkt
+dadurch etwas stärker). Der Ball wird auf ganze Bildschirmpixel gezeichnet (nicht aufs Kartenraster), damit er beim
+langsamen Rollen nicht springt; auf dem Grün läuft er bis fast zum Stillstand aus.
+
 ## Gefälle
 Gefälle wirkt nur in den Feldern mit Pfeilen (Fairway und Grün). Die Pfeile zeigen die Richtung, ihre Größe die Stärke:
 **kleine Pfeile = starkes Gefälle, große Pfeile = schwaches Gefälle**. Rollt der Ball aus einem Feld heraus, wirkt kein
 Gefälle mehr. Auf jedem Grün gibt es mehrere Felder mit unterschiedlicher Richtung und Stärke.
 
 ## Testmodus (Pause → TESTMODUS)
-Regler für Schwung (Tempo, grüne Zone, Überziehen, Hook/Slice), Ballflug (Schwerkraft, Weite, Ausrollen, Wind),
+Regler für Schwung (Tempo, grüne Zone, Überziehen, Hook/Slice), Ballflug (Schwerkraft, Weite, Eisen-Flughöhe, Ausrollen, Wind),
 Untergrund (Rough, Bunker), Putten (Grün-Bremse, Gefälle, Loch) und Kamera (Sichtbreite, Pause vor dem Zielschwenk).
 Änderungen wirken sofort und bleiben im Browser gespeichert. „WERTE KOPIEREN“ liefert die geänderten Werte als Text
 (zum Übernehmen als neue Standardwerte), „STANDARDWERTE“ setzt alles zurück. Außerdem: zu einem beliebigen Loch springen
