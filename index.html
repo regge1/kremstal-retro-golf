@@ -995,15 +995,33 @@ function buildTile(tx,ty){
   tr.sort((a,b)=>a.by-b.by || a.bx-b.bx);
   // Lange Schatten bei tiefer Sonne (Sonne rechts oben → Schatten nach links unten, ca. 1,3× Baumhöhe)
   const sh=new Uint8Array(TILE*TILE), SDX=-.866, SDY=.5;
+  // Form des Schattens je Baumart (u = Abstand in Schattenrichtung, v = quer dazu; Höhe h über dem Boden → u = h × 1,3):
+  //   Laubbaum/Busch: rundliche Krone → Ellipse; Pappel: hohe, schmale Säule → lange, schmale Ellipse;
+  //   Tanne: Kegel aus Stufen → spitzes Dreieck mit gezackten Rändern (wie die Astetagen).
+  const SK=1.3;
   for(const t of tr){
-    const r=t.r, hpx = t.ty==='busch' ? r*1.2 : t.ty==='pappel' ? 3*r+4 : t.ty==='tanne' ? 2.6*r+2 : 2*r+5;
-    const L=hpx*1.3, b = t.ty==='pappel' ? r*.8 : t.ty==='busch' ? r*1.1 : r*.95, a=Math.max(r*.9, L*.32), uc=L*.68;
+    const r=t.r; let L, wMax, inCrown;
+    if(t.ty==='tanne'){
+      const ht=Math.round(r*2.6), h0=2; L=(h0+ht+1)*SK; wMax=r*.95;
+      inCrown=(u,v)=>{ const hgt=u/SK-h0; if(hgt<0||hgt>ht) return false;
+        const k=ht-1-Math.floor(hgt), f=(k+1)/ht, tier=(((k%5)+5)%5)/4;
+        return Math.abs(v) < r*.95*f*(.7+.3*tier)+.5; };
+    } else if(t.ty==='pappel'){
+      const ry=r*1.5, rx=r*.77, uc=(3+ry)*SK, a=ry*SK; L=uc+a; wMax=rx;
+      inCrown=(u,v)=>((u-uc)/a)**2+(v/rx)**2<1;
+    } else {
+      const hpx = t.ty==='busch' ? r*1.2 : 2*r+5;
+      L=hpx*SK; wMax = t.ty==='busch' ? r*1.1 : r*.95;
+      const a=Math.max(r*.9, L*.32), uc=L*.68;
+      inCrown=(u,v)=>((u-uc)/a)**2+(v/wMax)**2<1;
+    }
+    const b=wMax+1;
     const x0=Math.floor(t.bx-L-b), x1=Math.ceil(t.bx+b), y0=Math.floor(t.by-b), y1=Math.ceil(t.by+L*.5+b);
     for(let y=Math.max(y0,TY);y<=Math.min(y1,TY+TILE-1);y++) for(let x=Math.max(x0,TX);x<=Math.min(x1,TX+TILE-1);x++){
       const li=(y-TY)*TILE+(x-TX); if(sh[li]) continue;
       const dx=x+.5-t.bx, dy=y+.5-t.by, u=dx*SDX+dy*SDY, v=-dx*SDY+dy*SDX;
-      const inCrown=((u-uc)/a)**2+(v/b)**2<1, inTrunk=t.ty!=='busch' && u>0 && u<L*.6 && Math.abs(v)<1.3;
-      if(inCrown||inTrunk){ sh[li]=1; dark(x,y,tA(x,y)===T.WATER?.8:.66); }
+      const inTrunk=t.ty!=='busch' && u>0 && u<L*.6 && Math.abs(v)<1.3;
+      if(inCrown(u,v)||inTrunk){ sh[li]=1; dark(x,y,tA(x,y)===T.WATER?.8:.66); }
     }
   }
   for(const t of tr) drawTree(t,set);
