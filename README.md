@@ -147,6 +147,8 @@ Der Ordner `referenz/` enthält nur Kopien der Referenzvideos plus einen kleinen
   nur leicht ab – quer zur Stange bleibt sein Tempo größtenteils, frontal kommt nur ¼ zurück. Ist er danach langsam genug,
   fällt er direkt ins Loch („An die Stange – und drin!“); zu schnell oder seitlich gestreift springt er weg.
 - **Tiefes Rough (dunkelgrün):** nur P- oder S-Wedge wählbar, weniger Weite, mehr Streuung.
+- **Ball im tiefen Rough / tiefen Bunker:** bleibt bei der Landung sofort stecken und ist auf der Bahn nicht zu sehen
+  (nur in der Lage-Anzeige oben).
 - **Tiefer Bunker (Topfbunker):** dunklerer Sand mit breiter Schattenkante; wie tiefes Rough nur P- oder S-Wedge,
   gleiche Weite und Streuung. Wird im Werkzeug mit „Tiefer Bunker +“ gesetzt.
 - **Baum / Wald:** Bleibt der Ball im Baum hängen oder im Wald liegen, wählt man: **Droppen (+1 Strafschlag)** oder

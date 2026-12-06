@@ -1869,6 +1869,8 @@ function stepBall(dt){
       ball.z=0;
       const t=hole.tAt(ball.x,ball.y), lie=LIE[t];
       if(t===T.WATER) return waterHazard();
+      // tiefes Rough / tiefer Bunker: der Ball bleibt sofort stecken (verschwindet im Gras bzw. Sand)
+      if(t===T.DEEP||t===T.POT){ ball.vx=ball.vy=ball.vz=0; ball.sx=ball.sy=0; ball.bounces++; return; }
       const sp=Math.hypot(ball.vx,ball.vy);
       if(Math.hypot(hole.cup.x-ball.x,hole.cup.y-ball.y)<.5 && sp<14){ ball.inHole=true; finishHole(strokes,false); return; }
       // Aufsprung wie in der Vorlage (aus Videos vermessen).
@@ -2103,7 +2105,9 @@ function render(){
   }
 
   // Ball
-  if(!ball.inHole && state!=='menu' && state!=='edit'){
+  // im tiefen Rough / tiefen Bunker ist der liegende Ball nicht zu sehen
+  const ballHidden = ball.z<.05 && hole && (hole.tAt(ball.x,ball.y)===T.DEEP||hole.tAt(ball.x,ball.y)===T.POT);
+  if(!ball.inHole && !ballHidden && state!=='menu' && state!=='edit'){
     // Ball auf ganze Bildschirmpixel statt aufs Kartenraster setzen – sonst springt er beim langsamen Rollen
     // von Texel zu Texel (wirkt ruckartig, weil die Kamera fließend mitfährt). Form bleibt in Texel-Größe.
     const by=Math.floor(ball.y*TEX), gX=Math.round(ox+ball.x*s-Z/2), gY=Math.round(oy+ball.y*s-Z/2), aY=Math.round(gY-ball.z*.6*s);
