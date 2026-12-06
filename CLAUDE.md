@@ -37,7 +37,8 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
 - Abschlag-Richtung immer entlang des Fairways (außer das Grün ist erreichbar).
 - Regeln: Aus (Ball ruht hinter einer Aus-Linie) = +1 und Wiederholung mit Hinweis in der Bildmitte; Baum/Wald = Dialog
   „Droppen (+1)“ oder „vom Lie spielen“; Wasser = Drop am nächsten trockenen Punkt, nicht näher zur Fahne;
-  tiefes Rough (dunkelgrün) = nur P- oder S-Wedge.
+  tiefes Rough (dunkelgrün) und tiefer Bunker (Topfbunker, dunklerer Sand, breite Schattenkante; `pots`) = nur P- oder S-Wedge,
+  Weite wie tiefes Rough.
   Putter nur auf Fairway/Vorgrün/Grün. Fahne nur beim Putten vom Grün draußen, sonst echte Stange (Ball prallt leicht ab, kann einfallen).
 - Farben gedeckt (Fairway hell/gelbgrün, Rough oliv, Wald dunkel), Übergänge gepixelt, lange Schatten nach links unten.
 - Keine Cartwege; Bunker nie auf der Fairway/Rough-Kante.
