@@ -1871,8 +1871,9 @@ function stepBall(dt){
   // abseits vom Grün: Grundreibung je Lage + Bremse mit dem Tempo → schnell langsamer, dann sanftes Auslaufen
   const dec = onG ? (TUNE.gA*gf + TUNE.gK*gf*sp) : lie.fr*.1 + .3*sp;
   if(sp>0){ const ns=Math.max(0,sp-dec*dt); ball.vx*=ns/sp; ball.vy*=ns/sp; }
-  if(onG && sp<.05 && Math.hypot(slx,sly)*TUNE.slope < TUNE.gA*gf*2.2){ ball.vx=ball.vy=0; sp=0; }   // erst kurz vor dem Stillstand anhalten
-  if(sp>0.02){ ball.vx+=slx*TUNE.slope*dt; ball.vy+=sly*TUNE.slope*dt; }
+  const sf = onG ? TUNE.slopeGr : TUNE.slopeFw;                // Gefälle-Wirkung getrennt: Fairway bzw. Grün + Vorgrün
+  if(onG && sp<.05 && Math.hypot(slx,sly)*sf < TUNE.gA*gf*2.2){ ball.vx=ball.vy=0; sp=0; }   // erst kurz vor dem Stillstand anhalten
+  if(sp>0.02){ ball.vx+=slx*sf*dt; ball.vy+=sly*sf*dt; }
   const px=ball.x, py=ball.y;
   ball.x+=ball.vx*dt; ball.y+=ball.vy*dt;
   if(treeCollide()) return;
@@ -2565,7 +2566,8 @@ const TUNE_DEF = [
   {k:'gK',                     l:'Grün: Auslaufen (größer = wird früher langsam)', min:.1, max:2, step:.05, d:.7},
   {k:'putMax',                 l:'Putter: maximale Weite (m)',          min:15,  max:60,  step:1,    d:50},
   {k:'putExp',                 l:'Putter: Feinheit bei wenig Kraft',    min:1,   max:2.5, step:.05,  d:1.5},
-  {k:'slope',                  l:'Gefälle-Wirkung (Faktor)',           min:0,   max:5,   step:.05,  d:.95},
+  {k:'slopeFw',                l:'Gefälle Fairway (Faktor)',           min:0,   max:5,   step:.05,  d:.95},
+  {k:'slopeGr',                l:'Gefälle Grün + Vorgrün (Faktor)',    min:0,   max:5,   step:.05,  d:.95},
   {k:'cup',                    l:'Loch schluckt bis Tempo (m/s)',      min:1,   max:12,  step:.5,   d:3},
   {k:'view',   g:'Kamera',     l:'Sichtbreite (größer = weiter weg)',  min:110, max:320, step:5,    d:175},
   {k:'aimHold',                l:'Pause bei der Figur vor Zielschwenk (s)', min:0, max:3, step:.1, d:1.6}
