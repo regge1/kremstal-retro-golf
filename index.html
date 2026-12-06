@@ -292,6 +292,7 @@ input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:4px;b
       <button class="pbtn" data-tool="pot">Tiefer Bunker +</button>
       <button class="pbtn" data-tool="water">Wasser +</button>
       <button class="pbtn" data-tool="deep">Tiefes Rough +</button>
+      <button class="pbtn" data-tool="flower">Blumenbeet +</button>
       <button class="pbtn" data-tool="tree">Baum +</button>
       <button class="pbtn" data-tool="treeDel">Baum −</button>
       <button class="pbtn" data-tool="ob">Aus-Linie</button>
@@ -488,10 +489,10 @@ migrateGreens(COURSE_EDITS);
 let EDITS = (()=>{ try{ const s=localStorage.getItem('kpg_edits'); if(s) return migrateGreens(JSON.parse(s)); }catch(e){} return JSON.parse(JSON.stringify(COURSE_EDITS)); })();
 EDITS.holes=EDITS.holes||{}; EDITS.trees=EDITS.trees||{add:[],del:[]}; EDITS.ob=EDITS.ob||{};
 let WSX=0, WSY=0;          // Verschiebung Plan → Welt (wird einmal beim Start bestimmt)
-const EDIT_KEYS=['pts','fw','rw','green','pin','bunkers','pots','water','deep','tee'];
+const EDIT_KEYS=['pts','fw','rw','green','pin','bunkers','pots','water','deep','flowers','tee'];
 // Abschlag einer Bahn (lokal): [x, y, halbe Breite, halbe Tiefe, Drehung °] – ohne eigene Angabe am Fairway-Start
 const teeOf = D => D.tee || [D.pts[0][0], D.pts[0][1], 8.5, 5.5, 0];
-const EARR={bunker:'bunkers', pot:'pots', water:'water', deep:'deep'}, ENAME={bunker:'BUNKER', pot:'TIEFER BUNKER', water:'WASSER', deep:'TIEFES ROUGH'};   // Ellipsen-Elemente im Werkzeug
+const EARR={bunker:'bunkers', pot:'pots', water:'water', deep:'deep', flower:'flowers'}, ENAME={bunker:'BUNKER', pot:'TIEFER BUNKER', water:'WASSER', deep:'TIEFES ROUGH', flower:'BLUMENBEET'};   // Ellipsen-Elemente im Werkzeug
 function applyEdits(D,i){ const E=EDITS.holes[i]; if(!E) return D; for(const k of EDIT_KEYS) if(E[k]!=null) D[k]=JSON.parse(JSON.stringify(E[k])); return D; }
 const HOLES = COURSE.map((_,i)=>applyEdits(resolveHole(i),i));
 const toWorld=(p,lx,ly)=>{ const dx=lx-p.tx, dy=ly-p.ty; return [p.wx+p.c*dx-p.s*dy, p.wy+p.s*dx+p.c*dy]; };
@@ -2681,6 +2682,7 @@ function edHandles(){
   D.pots.forEach((e,k)=>{ const [x,y]=W2(i,e[0],e[1]); H.push({kind:'pot', k, x, y}); });
   D.water.forEach((e,k)=>{ const [x,y]=W2(i,e[0],e[1]); H.push({kind:'water', k, x, y}); });
   D.deep.forEach((e,k)=>{ const [x,y]=W2(i,e[0],e[1]); H.push({kind:'deep', k, x, y}); });
+  D.flowers.forEach((e,k)=>{ const [x,y]=W2(i,e[0],e[1]); H.push({kind:'flower', k, x, y}); });
   holeRT(i).patches.forEach((p,k)=>H.push({kind:'patch', k, x:p.x, y:p.y}));
   (EDITS.ob[i]||[]).forEach((line,li)=>line.forEach((p,k)=>H.push({kind:'ob', li, k, x:p[0], y:p[1]})));
   return H;
@@ -2706,11 +2708,11 @@ function drawEditor(ox,oy,s,Z){
   { const TD=teeOf(D), c=Math.cos(TD[4]*DEG), sn=Math.sin(TD[4]*DEG); ctx.beginPath();
     [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b],k)=>{ const u=a*TD[2], v=b*TD[3], [X,Y]=P(...W2(i,TD[0]+u*c-v*sn,TD[1]+u*sn+v*c)); k?ctx.lineTo(X,Y):ctx.moveTo(X,Y); });
     ctx.closePath(); ctx.strokeStyle='#f2d14b'; ctx.lineWidth=2*dpr; ctx.stroke(); }
-  ell(D.green,'#2f6b1f'); D.bunkers.forEach(e=>ell(e,'#b08a3a')); D.pots.forEach(e=>ell(e,'#5a4a26')); D.water.forEach(e=>ell(e,'#1d5fa8')); D.deep.forEach(e=>ell(e,'#16340f'));
+  ell(D.green,'#2f6b1f'); D.bunkers.forEach(e=>ell(e,'#b08a3a')); D.pots.forEach(e=>ell(e,'#5a4a26')); D.water.forEach(e=>ell(e,'#1d5fa8')); D.deep.forEach(e=>ell(e,'#16340f')); D.flowers.forEach(e=>ell(e,'#c2408a'));
   holeRT(i).patches.forEach(p=>{ const [X,Y]=P(p.x,p.y); ctx.beginPath(); ctx.arc(X,Y,p.r*s,0,6.3); ctx.strokeStyle='rgba(40,90,30,.8)'; ctx.lineWidth=1.5*dpr; ctx.stroke();
     ctx.beginPath(); ctx.moveTo(X,Y); ctx.lineTo(X+p.ux*Math.min(p.r*s,30*dpr),Y+p.uy*Math.min(p.r*s,30*dpr)); ctx.strokeStyle='#14320f'; ctx.lineWidth=2*dpr; ctx.stroke(); });
   (EDITS.ob[i]||[]).forEach(line=>{ ctx.beginPath(); line.forEach((p,k)=>{ const [X,Y]=P(p[0],p[1]); k?ctx.lineTo(X,Y):ctx.moveTo(X,Y); }); ctx.strokeStyle='#ffffff'; ctx.lineWidth=2.5*dpr; ctx.stroke(); });
-  const col={tee:'#f2d14b', pt:'#ffffff', green:'#46c450', pin:'#e8453c', bunker:'#eadba6', pot:'#8a7442', water:'#6ba9e2', deep:'#2c4a1c', patch:'#9ddc6c', ob:'#ffffff'};
+  const col={tee:'#f2d14b', pt:'#ffffff', green:'#46c450', pin:'#e8453c', bunker:'#eadba6', pot:'#8a7442', water:'#6ba9e2', deep:'#2c4a1c', flower:'#e06ab0', patch:'#9ddc6c', ob:'#ffffff'};
   for(const h of edHandles()){
     const [X,Y]=P(h.x,h.y), r=(h.kind==='pin'?4:6)*dpr, sel=ED.sel && ED.sel.kind===h.kind && ED.sel.k===h.k && ED.sel.li===h.li;
     ctx.beginPath(); if(h.kind==='pt'||h.kind==='tee'||h.kind==='ob') ctx.rect(X-r,Y-r,2*r,2*r); else ctx.arc(X,Y,r,0,6.3);
@@ -2797,7 +2799,7 @@ function edDown(e){
     return;
   }
   if(ED.tool==='slope'){ const E=edRec(i); E.patches.push({x:w.x, y:w.y, r:8, deg:0, str:1.2}); ED.sel={kind:'patch',k:E.patches.length-1}; edCommit(false); edProps(); return; }
-  if(EARR[ED.tool]){ const E=edRec(i), [lx,ly]=L2(i,w.x,w.y), arr=E[EARR[ED.tool]], sz={bunker:[6,4],pot:[3.5,3],water:[12,8],deep:[10,6]}[ED.tool]; arr.push([lx,ly,sz[0],sz[1]]); ED.sel={kind:ED.tool,k:arr.length-1}; edCommit(true); edProps(); return; }
+  if(EARR[ED.tool]){ const E=edRec(i), [lx,ly]=L2(i,w.x,w.y), arr=E[EARR[ED.tool]], sz={bunker:[6,4],pot:[3.5,3],water:[12,8],deep:[10,6],flower:[5,3]}[ED.tool]; arr.push([lx,ly,sz[0],sz[1]]); ED.sel={kind:ED.tool,k:arr.length-1}; edCommit(true); edProps(); return; }
   if(ED.tool==='ob'){
     const L=EDITS.ob[i]=EDITS.ob[i]||[];
     if(ED.obLine==null || !L[ED.obLine]){ L.push([]); ED.obLine=L.length-1; }
