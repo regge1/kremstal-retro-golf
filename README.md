@@ -46,7 +46,8 @@ dadurch etwas stärker). P- und S-Wedge starten steiler: Grundwinkel × „Wedge
 „Wedges: Extra-Höhe“ Grad mehr (Standard 25° bei 0 % Stärke, anteilig, max. 75°). Nach der Landung springt der Ball wie in der Vorlage
 einmal deutlich wieder hoch („Aufsprung-Höhe“ im Testmodus, Standard 0,28 des Aufpralltempos; Driver auf dem Fairway: ≈ 2 m hoch,
 ≈ 13 m weit), danach kaum noch, und läuft sanft aus (Reibung je Lage + Bremse mit dem Tempo). Auf Grün und Vorgrün springt er
-weiterhin nur flach ab. Der Ball wird auf ganze Bildschirmpixel gezeichnet (nicht aufs Kartenraster), damit er beim
+ebenfalls wie in der Vorlage hoch ab („Aufsprung-Höhe Grün“, Standard 0,35) und springt weiter, auch nach steilem Aufprall
+(„Grün: Weiterspringen“, Faktor 1): ein S-Wedge-Lob über ≈ 48 m springt ≈ 4,5 m hoch und 11 m weit, rollt dann ≈ 4 m aus. Der Ball wird auf ganze Bildschirmpixel gezeichnet (nicht aufs Kartenraster), damit er beim
 langsamen Rollen nicht springt; auf dem Grün läuft er bis fast zum Stillstand aus.
 
 ## Gefälle
