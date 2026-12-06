@@ -40,6 +40,7 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
   tiefes Rough (dunkelgrün) und tiefer Bunker (Topfbunker, dunklerer Sand, breite Schattenkante; `pots`) = nur P- oder S-Wedge,
   Weite wie tiefes Rough.
   Putter nur auf Fairway/Vorgrün/Grün. Fahne nur beim Putten vom Grün draußen, sonst echte Stange (Ball prallt leicht ab, kann einfallen).
+- Aufsprung: auf Fairway/Rough wie in der Vorlage einmal deutlich hoch (`TUNE.bounce`), auf Grün/Vorgrün flach (bisherige Werte).
 - Farben gedeckt (Fairway hell/gelbgrün, Rough oliv, Wald dunkel), Übergänge gepixelt, lange Schatten nach links unten.
 - Keine Cartwege; Bunker nie auf der Fairway/Rough-Kante.
 - Figur: Rechtshänder, 4 Ansichten je nach Stand zum Ball (Seite rechts/links, vorn, hinten), Schwung als feste Bildfolge,

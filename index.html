@@ -1519,7 +1519,7 @@ function pathWorld(h){
 }
 // Abflugwinkel (Bogenmaß): Eisen 2–9 fliegen um den Testmodus-Faktor „Eisen: Flughöhe“ steiler (max. 72°)
 // Wedges: Grundwinkel × „Wedges: Flughöhe“, dazu je kürzer der Schlag desto steiler – bis „Wedges: Extra-Höhe“ Grad bei 0 % (max. 75°)
-const BOUNCE1 = .75;          // Anteil des Tempos beim ersten Aufsprung (zusätzlich zu c.roll × Ausrollen)
+const BOUNCE1 = .62, BOUNCE1_G = .75;   // Grün/Vorgrün: Werte wie bisher (dort nicht höher springen)          // Anteil des Tempos beim ersten Aufsprung (zusätzlich zu c.roll × Ausrollen)
 const WEDGE_MAX = 75;        // steilster Abflugwinkel für Wedges (Grad)
 const launchA = (k, pw=100) => { const c=CLUBS[k], wedge=c.n.endsWith('Wedge');
   let a=c.a*(c.n.startsWith('Eisen')?TUNE.ironH : wedge?TUNE.wedgeH : 1);
@@ -1871,11 +1871,13 @@ function stepBall(dt){
       if(t===T.WATER) return waterHazard();
       const sp=Math.hypot(ball.vx,ball.vy);
       if(Math.hypot(hole.cup.x-ball.x,hole.cup.y-ball.y)<.5 && sp<14){ ball.inHole=true; finishHole(strokes,false); return; }
-      // Aufsprung: beim ersten Bodenkontakt bleibt je nach Schläger ein Teil des Tempos (c.roll × Ausrollen),
-      // jeder weitere Sprung bremst deutlich; der Ball springt nur flach wieder ab (kein „Wegziehen“ wie mit Drall)
-      const keep = ball.bounces===0 ? ball.roll*lie.keep*BOUNCE1 : lie.keep*.8;
+      // Aufsprung wie in der Vorlage: beim ersten Bodenkontakt ein deutlicher Sprung (Höhe = TUNE.bounce × Aufpralltempo),
+      // dabei bleibt je nach Schläger ein Teil des Tempos (c.roll × Ausrollen); danach kaum noch Sprünge, nur Ausrollen.
+      // Auf Grün und Vorgrün gelten die bisherigen, flacheren Werte.
+      const gr = t===T.GREEN||t===T.FRINGE;
+      const keep = ball.bounces===0 ? ball.roll*lie.keep*(gr?BOUNCE1_G:BOUNCE1) : lie.keep*(gr?.8:.75);
       ball.vx*=keep; ball.vy*=keep;
-      ball.vz=-ball.vz*(ball.bounces===0?.16:.3)*lie.bnc; if(ball.vz<1.5) ball.vz=0;
+      ball.vz=-ball.vz*(ball.bounces===0?(gr?.16:TUNE.bounce):.3)*lie.bnc; if(ball.vz<1.5) ball.vz=0;
       ball.sx=ball.sy=0; ball.bounces++;
     }
     return;
@@ -2583,6 +2585,7 @@ const TUNE_DEF = [
   {k:'wedgeH',                  l:'Wedges: Flughöhe (Faktor für Abflugwinkel)', min:.8, max:1.4, step:.05, d:1.15},
   {k:'wedgeLob',                l:'Wedges: Extra-Höhe bei kurzen Schlägen (° bei 0 %)', min:0, max:35, step:1, d:25},
   {k:'roll',                   l:'Ausrollen nach der Landung (Faktor)', min:0,  max:2.5, step:.05,  d:.95},
+  {k:'bounce',                 l:'Aufsprung-Höhe (Anteil des Aufpralltempos)', min:0, max:.6, step:.01, d:.28},
   {k:'wind',                   l:'Windwirkung (Faktor)',               min:0,   max:3,   step:.05,  d:.4},
   {k:'rough',  g:'Untergrund', l:'Rough: Weite (1 = wie Fairway)',     min:.5,  max:1,   step:.01,  d:.88},
   {k:'bunker',                 l:'Bunker: Weite',                      min:.3,  max:1,   step:.01,  d:.5},
