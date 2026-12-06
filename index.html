@@ -456,6 +456,7 @@ function resolveHole(i){
     green:[gx,gy,gU[2]*KG,gU[3]*KG], pin:[L.pin[0]*KG,L.pin[1]*KG],
     bunkers:E(L.bunkers,KB), water:E(L.water), waste:E(L.waste), flowers:E(L.flowers),
     deep:E(L.deep), land:E(L.land), roughs:E(L.roughs),
+    tee:null,                              // eigener Abschlag (Werkzeug): [x, y, halbe Breite, halbe Tiefe, Drehung °]; null = am Fairway-Start
     creeks:(L.creeks||[]).map(([p,w])=>[p.map(q=>P2(q[0],q[1])),w*K]),
     slopes:(L.slopes||[]).map(s=>{ const x=X(s[0]), y=Y(s[1]), n=nearP(x,y), p=P2(s[0],s[1]); return [p[0],p[1],s[2]*(n?KG:K),s[3],s[4]]; }),
     clusters:(L.clusters||[]).map(c=>{ const p=P2(c[0],c[1]); return [p[0],p[1],c[2]*K,c[3]]; }),
@@ -485,7 +486,9 @@ migrateGreens(COURSE_EDITS);
 let EDITS = (()=>{ try{ const s=localStorage.getItem('kpg_edits'); if(s) return migrateGreens(JSON.parse(s)); }catch(e){} return JSON.parse(JSON.stringify(COURSE_EDITS)); })();
 EDITS.holes=EDITS.holes||{}; EDITS.trees=EDITS.trees||{add:[],del:[]}; EDITS.ob=EDITS.ob||{};
 let WSX=0, WSY=0;          // Verschiebung Plan → Welt (wird einmal beim Start bestimmt)
-const EDIT_KEYS=['pts','fw','rw','green','pin','bunkers','water','deep'];
+const EDIT_KEYS=['pts','fw','rw','green','pin','bunkers','water','deep','tee'];
+// Abschlag einer Bahn (lokal): [x, y, halbe Breite, halbe Tiefe, Drehung °] – ohne eigene Angabe am Fairway-Start
+const teeOf = D => D.tee || [D.pts[0][0], D.pts[0][1], 8.5, 5.5, 0];
 const EARR={bunker:'bunkers', water:'water', deep:'deep'}, ENAME={bunker:'BUNKER', water:'WASSER', deep:'TIEFES ROUGH'};   // Ellipsen-Elemente im Werkzeug
 function applyEdits(D,i){ const E=EDITS.holes[i]; if(!E) return D; for(const k of EDIT_KEYS) if(E[k]!=null) D[k]=JSON.parse(JSON.stringify(E[k])); return D; }
 const HOLES = COURSE.map((_,i)=>applyEdits(resolveHole(i),i));
@@ -587,13 +590,16 @@ function geoOf(D,i){
   let reach=D.fw+D.rw+22;
   for(const e of [...D.bunkers,...D.water,...D.waste,...D.flowers,...D.deep,...D.land,...D.roughs]) reach=Math.max(reach, pathDist(P,e[0],e[1]).d+Math.max(e[2],e[3])*1.5+4);
   for(const [pts,w] of D.creeks) for(const q of pts) reach=Math.max(reach, pathDist(P,q[0],q[1]).d+w*2+4);
-  return {i, P, p, g, gr, reach, x0:x0-COURSE_R, y0:y0-COURSE_R, x1:x1+COURSE_R, y1:y1+COURSE_R};
+  const TD=teeOf(D), tr=Math.max(TD[2],TD[3]), tw=toWorld(p,TD[0],TD[1]);
+  reach=Math.max(reach, pathDist(P,TD[0],TD[1]).d+tr+30);
+  x0=Math.min(x0,tw[0]); y0=Math.min(y0,tw[1]); x1=Math.max(x1,tw[0]); y1=Math.max(y1,tw[1]);
+  return {i, P, p, g, gr, reach, tl:[TD[0],TD[1]], tw, tr, x0:x0-COURSE_R, y0:y0-COURSE_R, x1:x1+COURSE_R, y1:y1+COURSE_R};
 }
 const GEO = HOLES.map(geoOf);
 function holeDist(G,x,y){
   const [lx,ly]=toLocal(G.p,x,y);
-  const d=pathDist(G.P,lx,ly).d, dg=Math.hypot(lx-G.g[0],ly-G.g[1])-G.gr;
-  return Math.min(d,Math.max(0,dg));
+  const d=pathDist(G.P,lx,ly).d, dg=Math.hypot(lx-G.g[0],ly-G.g[1])-G.gr, dt=Math.hypot(lx-G.tl[0],ly-G.tl[1])-G.tr;
+  return Math.min(d,Math.max(0,dg),Math.max(0,dt));
 }
 // Zu welcher Bahn gehört ein Punkt? -> {G, d} oder null
 function ownerAt(x,y){
@@ -609,7 +615,7 @@ function holeRT(i){
   if(RT[i]) return RT[i];
   const D=HOLES[i], seed=i*7919+13, PL=D.place;
   const P=makePath(D.pts);
-  const teeL={x:D.pts[0][0], y:D.pts[0][1]};
+  const TD=teeOf(D), teeL={x:TD[0], y:TD[1]}, teeHW=TD[2], teeHD=TD[3], teeC=Math.cos(TD[4]*DEG), teeS=Math.sin(TD[4]*DEG);
   const g=D.green;
   const cupL={x:g[0]+D.pin[0]+.25, y:g[1]+D.pin[1]+.25};
   const inE=(x,y,e,amp,s)=>{
@@ -626,12 +632,12 @@ function holeRT(i){
     const nz=vnoise(cx*.03,cy*.03,seed);
     let t=T.FOREST;
     const gd=Math.hypot((cx-g[0])/(g[2]+28),(cy-g[1])/(g[3]+28));
-    if(p.d < D.fw+D.rw+nz*18 || gd<1 || Math.hypot(cx-teeL.x,cy-teeL.y)<26) t=T.ROUGH;
+    if(p.d < D.fw+D.rw+nz*18 || gd<1 || Math.hypot(cx-teeL.x,cy-teeL.y)<Math.max(teeHW,teeHD)+17.5) t=T.ROUGH;
     if(D.fw>0 && p.d < D.fw+(nz-.5)*10 && p.s>fwStart) t=T.FAIRWAY;
     for(const e of D.deep) if(inE(cx,cy,e,.5,seed+1)) t=T.DEEP;
     for(const e of D.flowers) if(inE(cx,cy,e,.25,seed+2)) t=T.FLOWERS;
-    // Abschlag: Rechteck quer zur Spielrichtung
-    { const ax=cx-teeL.x, ay=cy-teeL.y; if(Math.abs(ax)<8.5 && Math.abs(ay)<5.5) t=T.TEE; }
+    // Abschlag: Rechteck (Breite quer zur Spielrichtung), im Werkzeug drehbar
+    { const ax=cx-teeL.x, ay=cy-teeL.y; if(Math.abs(ax*teeC+ay*teeS)<teeHW && Math.abs(-ax*teeS+ay*teeC)<teeHD) t=T.TEE; }
     const gt = inE(cx,cy,g,.3,seed+3) ? T.GREEN : inE(cx,cy,fringeE,.3,seed+3) ? T.FRINGE : -1;
     if(gt>=0) t=gt;
     for(const e of D.roughs) if(inE(cx,cy,e,.3,seed+7)) t=T.ROUGH;
@@ -713,8 +719,8 @@ function holeRT(i){
     return [sx,sy];
   };
   // Abschlagmarkierungen quer zur Spielrichtung
-  const ux=Math.cos(PL.dir), uy=Math.sin(PL.dir);
-  const teeMarks=[[tee.x-uy*7.5+ux*2, tee.y+ux*7.5+uy*2],[tee.x+uy*7.5+ux*2, tee.y-ux*7.5+uy*2]];
+  const teeMark=u=>{ const v=-Math.min(2,teeHD*.4), p=W(teeL.x+u*teeC-v*teeS, teeL.y+u*teeS+v*teeC); return [p.x,p.y]; };
+  const teeMarks=[teeMark(-(teeHW-1)), teeMark(teeHW-1)];
   // Zierbäume aus dem Layout (Baumreihen, Gruppen) in Weltkoordinaten
   const feat=[];
   { const rnd=mulberry32(i*7919+99);
@@ -741,7 +747,7 @@ const PRIO=[]; PRIO[T.FOREST]=0; PRIO[T.ROUGH]=2; PRIO[T.PATH]=2; PRIO[T.DEEP]=3
 PRIO[T.TEE]=10; PRIO[T.BUNKER]=6; PRIO[T.WASTE]=6; PRIO[T.WATER]=7; PRIO[T.FRINGE]=8; PRIO[T.GREEN]=9;
 function pickAt(x,y){
   // rund um jeden Abschlag gilt nur die eigene Bahn (kein fremder Teich/Bunker auf dem Abschlag)
-  for(const G of GEO){ const p=G.p; if(Math.abs(x-p.wx)<14 && Math.abs(y-p.wy)<14 && Math.hypot(x-p.wx,y-p.wy)<14){ const h=holeRT(G.i), [lx,ly]=toLocal(p,x,y); return {h, t:h.classifyL(lx,ly)}; } }
+  for(const G of GEO){ const [tx,ty]=G.tw, r=G.tr+5.5; if(Math.abs(x-tx)<r && Math.abs(y-ty)<r && Math.hypot(x-tx,y-ty)<r){ const h=holeRT(G.i), [lx,ly]=toLocal(G.p,x,y); return {h, t:h.classifyL(lx,ly)}; } }
   let bh=null, bt=T.FOREST, bp=-1, bd=1e9;
   for(const G of GEO){
     if(x<G.x0||x>G.x1||y<G.y0||y>G.y1) continue;
@@ -764,7 +770,7 @@ function courseOut(x,y){ return x<2||y<2||x>WORLD_W-2||y>WORLD_H-2 || !ownerAt(x
    r = Kronenradius in Texeln. cx/cy/cr = Kollision in Metern, h = Höhe in Metern.
    Bäume werden in 64-m-Blöcken berechnet und zwischengespeichert. */
 const TCH=64, treeChunks=new Map();
-function nearTee(x,y){ for(let i=0;i<18;i++){ const p=HOLES[i].place; if(Math.hypot(x-p.wx,y-p.wy)<20) return true; } return false; }
+function nearTee(x,y){ for(const G of GEO) if(Math.hypot(x-G.tw[0],y-G.tw[1])<G.tr+11.5) return true; return false; }
 // Baumarten: Laubbaum, Tanne, Pappel, Busch (+ Obstbaum für die Apfelbaumreihen der Layouts), je in mehreren Größen
 const TREE_TYPES=['laub','tanne','pappel','busch','obst'];
 function makeTree(x,y,r,kind,pr){
@@ -2650,7 +2656,8 @@ const W2=(i,lx,ly)=>toWorld(HOLES[i].place,lx,ly), L2=(i,x,y)=>toLocal(HOLES[i].
 // Griffe (Weltkoordinaten) für das aktuelle Loch
 function edHandles(){
   const i=ED.i, D=HOLES[i], H=[];
-  D.pts.forEach((p,k)=>{ const [x,y]=W2(i,p[0],p[1]); H.push({kind:k===0?'tee':'pt', k, x, y}); });
+  D.pts.forEach((p,k)=>{ const [x,y]=W2(i,p[0],p[1]); H.push({kind:'pt', k, x, y}); });
+  { const TD=teeOf(D), [x,y]=W2(i,TD[0],TD[1]); H.push({kind:'tee', x, y}); }
   { const [x,y]=W2(i,D.green[0],D.green[1]); H.push({kind:'green', x, y}); }
   { const [x,y]=W2(i,D.green[0]+D.pin[0],D.green[1]+D.pin[1]); H.push({kind:'pin', x, y}); }
   D.bunkers.forEach((e,k)=>{ const [x,y]=W2(i,e[0],e[1]); H.push({kind:'bunker', k, x, y}); });
@@ -2678,6 +2685,9 @@ function drawEditor(ox,oy,s,Z){
   // Spiellinie
   ctx.beginPath(); D.pts.forEach((p,k)=>{ const [X,Y]=P(...W2(i,p[0],p[1])); k?ctx.lineTo(X,Y):ctx.moveTo(X,Y); });
   ctx.strokeStyle='rgba(255,255,255,.8)'; ctx.lineWidth=2*dpr; ctx.setLineDash([6*dpr,4*dpr]); ctx.stroke(); ctx.setLineDash([]);
+  { const TD=teeOf(D), c=Math.cos(TD[4]*DEG), sn=Math.sin(TD[4]*DEG); ctx.beginPath();
+    [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b],k)=>{ const u=a*TD[2], v=b*TD[3], [X,Y]=P(...W2(i,TD[0]+u*c-v*sn,TD[1]+u*sn+v*c)); k?ctx.lineTo(X,Y):ctx.moveTo(X,Y); });
+    ctx.closePath(); ctx.strokeStyle='#f2d14b'; ctx.lineWidth=2*dpr; ctx.stroke(); }
   ell(D.green,'#2f6b1f'); D.bunkers.forEach(e=>ell(e,'#b08a3a')); D.water.forEach(e=>ell(e,'#1d5fa8')); D.deep.forEach(e=>ell(e,'#16340f'));
   holeRT(i).patches.forEach(p=>{ const [X,Y]=P(p.x,p.y); ctx.beginPath(); ctx.arc(X,Y,p.r*s,0,6.3); ctx.strokeStyle='rgba(40,90,30,.8)'; ctx.lineWidth=1.5*dpr; ctx.stroke();
     ctx.beginPath(); ctx.moveTo(X,Y); ctx.lineTo(X+p.ux*Math.min(p.r*s,30*dpr),Y+p.uy*Math.min(p.r*s,30*dpr)); ctx.strokeStyle='#14320f'; ctx.lineWidth=2*dpr; ctx.stroke(); });
@@ -2699,12 +2709,15 @@ function edProps(){
   else if(S.kind==='patch'){ const p=holeRT(i).patches[S.k]; h=`<div class="tuneHead">GEFÄLLE-FELD</div>`+sl('edPr','Größe (Radius m)',3,40,.5,p.r)+
       `<div class="small">Richtung</div><div class="edDirs">${DIR_NAMES.map((n,k)=>`<button class="pbtn${p.deg===k*45?' on':''}" data-dir="${k*45}">${n}</button>`).join('')}</div>`+
       `<div class="row" style="margin-top:6px"><button class="pbtn${p.str>=1?' on':''}" id="edStrong" style="flex:1">STARK (klein)</button><button class="pbtn${p.str<1?' on':''}" id="edWeak" style="flex:1">SCHWACH (mittel)</button></div><button class="pbtn red" id="edDel">LÖSCHEN</button>`; }
-  else if(S.kind==='pt'){ h=`<div class="tuneHead">FAIRWAY-PUNKT</div><button class="pbtn" id="edInsPt">PUNKT DANACH EINFÜGEN</button>${D.pts.length>2?'<button class="pbtn red" id="edDel">LÖSCHEN</button>':''}`; }
-  else if(S.kind==='tee'){ h=`<div class="tuneHead">ABSCHLAG</div><div class="small">Ziehen zum Verschieben. Danach PUNKT DANACH EINFÜGEN für einen Knick.</div><button class="pbtn" id="edInsPt">PUNKT DANACH EINFÜGEN</button>`; }
+  else if(S.kind==='pt'){ h=`<div class="tuneHead">${S.k===0?'FAIRWAY-START':'FAIRWAY-PUNKT'}</div><button class="pbtn" id="edInsPt">PUNKT DANACH EINFÜGEN</button>${D.pts.length>2?'<button class="pbtn red" id="edDel">LÖSCHEN</button>':''}`; }
+  else if(S.kind==='tee'){ const TD=teeOf(D); h=`<div class="tuneHead">ABSCHLAG</div><div class="small">Ziehen zum Verschieben (die Spiellinie bleibt).</div>`+sl('edTw','Breite (m)',4,40,.5,TD[2]*2)+sl('edTd','Tiefe (m)',4,30,.5,TD[3]*2)+sl('edTr','Drehung (°)',-90,90,5,TD[4])+`<button class="pbtn" id="edTeeFs">AN DEN FAIRWAY-START</button>`; }
   else if(S.kind==='pin'){ h=`<div class="tuneHead">FAHNE</div><div class="small">Ziehen zum Verschieben (bleibt auf dem Grün).</div>`; }
   else if(S.kind==='ob'){ h=`<div class="tuneHead">AUS-LINIE</div><div class="small">Punkte ziehen. Mit Werkzeug „Aus-Linie“ weitere Punkte anhängen.</div><button class="pbtn red" id="edDel">LINIE LÖSCHEN</button>`; }
   box.innerHTML=h;
   const bind=(id,fn)=>{ const el=$(id); if(el) el.addEventListener('input',()=>{ $(id+'V').textContent=(+el.value).toFixed(+el.step<1?1:0); fn(+el.value); }); if(el) el.addEventListener('change',()=>edCommit()); };
+  const teeRec=()=>{ const E=edRec(i); if(!E.tee) E.tee=teeOf(E).slice(); return E.tee; };
+  bind('edTw',v=>{ teeRec()[2]=v/2; applyEdits(HOLES[i],i); }); bind('edTd',v=>{ teeRec()[3]=v/2; applyEdits(HOLES[i],i); }); bind('edTr',v=>{ teeRec()[4]=v; applyEdits(HOLES[i],i); });
+  if($('edTeeFs')) $('edTeeFs').addEventListener('click',()=>{ const E=edRec(i), T0=teeRec(); T0[0]=E.pts[0][0]; T0[1]=E.pts[0][1]; edCommit(true); edProps(); });
   bind('edFw',v=>{ edRec(i).fw=v; }); bind('edRw',v=>{ edRec(i).rw=v; });
   bind('edRx',v=>{ const E=edRec(i); if(S.kind==='green') E.green[2]=v; else E[EARR[S.kind]][S.k][2]=v; applyEdits(HOLES[i],i); });
   bind('edRy',v=>{ const E=edRec(i); if(S.kind==='green') E.green[3]=v; else E[EARR[S.kind]][S.k][3]=v; applyEdits(HOLES[i],i); });
@@ -2777,7 +2790,8 @@ function edMove(e){
   if(ED.pan){ const r=cv.getBoundingClientRect(), k=(cv.width/r.width)/view.s; cam.x=ED.pan.cx-(e.clientX-ED.pan.x)*k; cam.y=ED.pan.cy-(e.clientY-ED.pan.y)*k; clampCam(); return; }
   const h=ED.drag; if(!h) return;
   const w=edToWorld(e), i=ED.i, E=edRec(i), [lx,ly]=L2(i,w.x,w.y);
-  if(h.kind==='tee'||h.kind==='pt') E.pts[h.k]=[lx,ly];
+  if(h.kind==='pt') E.pts[h.k]=[lx,ly];
+  else if(h.kind==='tee'){ if(!E.tee) E.tee=teeOf(E).slice(); E.tee[0]=lx; E.tee[1]=ly; }
   else if(h.kind==='green'){ E.green[0]=lx; E.green[1]=ly; }
   else if(h.kind==='pin'){ E.pin=[clamp(lx-E.green[0],-E.green[2]*.85,E.green[2]*.85), clamp(ly-E.green[1],-E.green[3]*.85,E.green[3]*.85)]; }
   else if(EARR[h.kind]){ const e2=E[EARR[h.kind]][h.k]; e2[0]=lx; e2[1]=ly; }

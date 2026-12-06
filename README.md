@@ -64,7 +64,8 @@ oder das aktuelle Loch neu starten (nur zum Testen – übersprungene Löcher bl
 Pause → TESTMODUS → **BAHNEN PRÜFEN (LAPTOP)**. Das Spiel nutzt dann die volle Fensterbreite, rechts ist das Werkzeug-Panel.
 - **Übersichtsplan einblenden** (halbtransparent, Deckkraft per Regler). Der Plan liegt nur lokal in `referenz/` –
   das Overlay funktioniert daher nur, wenn das Spiel lokal gestartet wird (nicht auf GitHub Pages).
-- **Auswählen / Ziehen:** Abschlag (gelb), Fairway-Punkte (weiß), Grün (grün, Größe im Panel), Fahne (rot),
+- **Auswählen / Ziehen:** Abschlag (gelb, eigenes Element: Breite, Tiefe, Drehung im Panel; die Spiellinie bleibt beim
+  Verschieben, „AN DEN FAIRWAY-START“ setzt ihn zurück auf den ersten Linienpunkt), Fairway-Punkte (weiß), Grün (grün, Größe im Panel), Fahne (rot),
   Bunker, Wasser, Gefälle-Felder (Größe, Richtung, stark/schwach), Aus-Linien-Punkte. Leere Fläche ziehen = verschieben,
   Mausrad = Zoom, Entf = Auswahl löschen. Ohne Auswahl: Fairway- und Rough-Breite der Bahn.
 - **Gefälle + / Bunker + / Wasser + / Tiefes Rough +:** neues Element an der Klickstelle. **Baum + / Baum −:** Bäume setzen (Art, Größe) bzw. entfernen.

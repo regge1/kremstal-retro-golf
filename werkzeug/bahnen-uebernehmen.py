@@ -36,7 +36,7 @@ def main():
     ob = d.get('ob', {})
     out = ['/* AUTOMATISCH ERZEUGT mit werkzeug/bahnen-uebernehmen.py – nicht von Hand bearbeiten.',
            '   Quelle: Export des Werkzeugs „Bahnen prüfen“ (kremstal-bahnen.json).',
-           '   holes[i]: pts, fw, rw, green, pin, bunkers, water, deep (lokale Bahnkoordinaten), patches (Welt)',
+           '   holes[i]: pts, fw, rw, green, pin, bunkers, water, deep, tee (lokale Bahnkoordinaten), patches (Welt)',
            '   trees: add [[x,y,art,radius]], del [[x,y]] (Welt)   ob[i]: Aus-Linien [[[x,y],…],…] (Welt) */',
            'const COURSE_EDITS = {', '"holes":{']
     keys = sorted(holes, key=int)
