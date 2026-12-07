@@ -36,6 +36,9 @@ Leerlauf-Animation (atmen, Schläger antippen). Auf der Spielbahn bleibt die kle
 ## Bäume
 Vier Baumarten in verschiedenen Größen: Laubbaum, Tanne, Pappel und Busch (Busch ist niedrig – der Ball fliegt darüber).
 Obstbäume nur bei den Apfelbaumreihen der Layouts.
+Größe wie im Vorbild (gemessen an der Figurenhöhe): Laubbaum ≈ 3,5 Figurenhöhen hoch, Krone ≈ 2 breit und hochoval; Tanne, Busch, Obstbaum
+1,5× größer; die Pappel bleibt in der bisherigen Größe. Nur die Darstellung ist so groß (`TREE_S`, `TRUNK`, `LAUB_SY`),
+die Kollision bleibt bei der bisherigen Kronengröße.
 Steht ein Baum oder Busch vor Ball oder Figur (Stamm weiter unten im Bild), verdeckt er sie ganz – liegt der Ball unter einer
 Krone, ist er nicht zu sehen. Fliegt der Ball höher als der Baum, bleibt er sichtbar. Bäume stehen wie im Vorbild dicht am Fairway (ab ca. 4 m) und am Grün (ab ca. 7 m).
 
