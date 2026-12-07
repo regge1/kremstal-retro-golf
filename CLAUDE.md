@@ -44,6 +44,7 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
   (`TUNE.bounceG`) mit Weiterspringen auch nach steilem Lob (`TUNE.skidG`), danach kein Sprung mehr, nur Ausrollen.
 - Farben gedeckt (Fairway hell/gelbgrün, Rough oliv, Wald dunkel), Übergänge gepixelt, lange Schatten nach links unten
   (Form je Baumart: Laubbaum/Busch rundlich, Pappel lang und schmal, Tanne spitz mit gezackten Astetagen).
+- Baumpixel werden je Baum zwischengespeichert (`treePix`/`blitTree`), sonst ruckelt der Kartenaufbau.
 - Keine Cartwege; Bunker nie auf der Fairway/Rough-Kante.
 - Figur: Rechtshänder, 4 Ansichten je nach Stand zum Ball (Seite rechts/links, vorn, hinten), Schwung als feste Bildfolge,
   Putten mit eigenem kurzen Pendel. Auf der Bahn kleine Figur (so lassen), in der Auswahl große Porträts mit Animation.

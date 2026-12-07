@@ -1024,7 +1024,8 @@ function buildTile(tx,ty){
       if(inCrown(u,v)||inTrunk){ sh[li]=1; dark(x,y,tA(x,y)===T.WATER?.8:.66); }
     }
   }
-  for(const t of tr) drawTree(t,set);
+  // Bäume aus der zwischengespeicherten Pixelliste kopieren
+  for(const t of tr){ const p=treePix(t); if(p.x1<TX||p.x0>=TX+TILE||p.y1<TY||p.y0>=TY+TILE) continue; blitTree(t,d,TILE,TILE,TX,TY); }
   c2.putImageData(img,0,0);
   return {cv, sparkles, used:tileTick};
 }
@@ -1089,6 +1090,26 @@ function drawTree(t,set){
     set(bx+dx,cyT+dy,c);
   }
 }
+// Baum einmal als Pixelliste berechnen und zwischenspeichern (ein Baum steht meist in mehreren Kacheln).
+// Speichersparend: Lage relativ zum Stammfuß (Int16), Farbe als Index in eine kleine Farbliste; höchstens TPIX_MAX Bäume.
+const treePixC=new Map(), TPIX_MAX=2500;
+function treePix(t){
+  let o=treePixC.get(t); if(o) return o;
+  const xs=[], ys=[], ci=[], cols=[], cmap=new Map(); let x0=1e9, x1=-1e9, y0=1e9, y1=-1e9;
+  drawTree(t,(x,y,c)=>{ let k=cmap.get(c); if(k===undefined){ k=cols.length; cols.push(c); cmap.set(c,k); }
+    xs.push(x-t.bx); ys.push(y-t.by); ci.push(k);
+    if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; });
+  o={xs:Int16Array.from(xs), ys:Int16Array.from(ys), ci:Uint8Array.from(ci), cols, x0, x1, y0, y1};
+  treePixC.set(t,o);
+  if(treePixC.size>TPIX_MAX){ const it=treePixC.keys(); for(let n=0;n<500;n++) treePixC.delete(it.next().value); }
+  return o;
+}
+// Pixel eines Baums in ein RGBA-Feld (Breite w, Höhe h, linke obere Ecke ox/oy in Welt-Texeln) schreiben
+function blitTree(t,d,w,h,ox,oy){
+  const p=treePix(t), xs=p.xs, ys=p.ys, ci=p.ci, cols=p.cols, bx=t.bx-ox, by=t.by-oy;
+  for(let k=0;k<xs.length;k++){ const x=xs[k]+bx, y=ys[k]+by; if(x<0||y<0||x>=w||y>=h) continue;
+    const i=(y*w+x)*4, c=cols[ci[k]]; d[i]=c[0]; d[i+1]=c[1]; d[i+2]=c[2]; d[i+3]=255; }
+}
 // Einzelner Baum als eigenes Bild – damit Bäume vor Figur und Ball noch einmal darübergezeichnet werden können
 const treeSpr=new WeakMap();
 function treeSprite(t){
@@ -1096,7 +1117,7 @@ function treeSprite(t){
   const R=Math.ceil(t.r*2)+6, x0=t.bx-R, y0=t.by-Math.ceil(t.r*4.5)-8, w=2*R+1, h=t.by-y0+2;
   const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
   const c=cv.getContext('2d'), img=c.createImageData(w,h), d=img.data;
-  drawTree(t,(gx,gy,col)=>{ const x=gx-x0, y=gy-y0; if(x<0||y<0||x>=w||y>=h) return; const i=(y*w+x)*4; d[i]=col[0]; d[i+1]=col[1]; d[i+2]=col[2]; d[i+3]=255; });
+  blitTree(t,d,w,h,x0,y0);
   c.putImageData(img,0,0);
   o={cv,x0,y0,w,h}; treeSpr.set(t,o); return o;
 }
