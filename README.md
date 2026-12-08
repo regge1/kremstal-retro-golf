@@ -83,6 +83,8 @@ Pause → TESTMODUS → **BAHNEN PRÜFEN (LAPTOP)**. Das Spiel nutzt dann die vo
 - **Gefälle + / Bunker + / Tiefer Bunker + / Wasser + / Tiefes Rough + / Blumenbeet + / Waste Area +:** neues Element an der Klickstelle. **Baum + / Baum −:** Bäume setzen (Art, Größe) bzw. entfernen.
 - **Aus-Linie:** Punkte nacheinander anklicken, „Linie fertig“. Aus-Linien gelten für das gewählte Loch und werden im Spiel
   mit weißen Pfählen gezeigt (Bäume, die weiter unten im Bild stehen, verdecken sie); fliegt oder rollt der Ball darüber, ist er im Aus (+1, nochmal von der alten Stelle).
+- **OB-Schild +:** kleines weißes Schild mit roter Aufschrift „OB“ an der Klickstelle (ziehen = verschieben, im Panel löschen).
+  Nur Anzeige – ob ein Ball im Aus ist, bestimmt allein die Aus-Linie. Wird mit exportiert (`signs`).
 - Änderungen werden sofort im Browser gespeichert und gelten im Spiel. **EXPORT** speichert `kremstal-bahnen.json` im
   Download-Ordner – die Datei nach `referenz/` legen, dann werden die Änderungen fest ins Spiel übernommen:
   `python werkzeug/bahnen-uebernehmen.py` schreibt `bahnen-edits.js` neu (danach in `index.html` die Version `?v=` erhöhen).

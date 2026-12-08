@@ -34,10 +34,11 @@ def main():
     holes = d.get('holes', {})
     trees = d.get('trees', {'add': [], 'del': []})
     ob = d.get('ob', {})
+    signs = d.get('signs', {})
     out = ['/* AUTOMATISCH ERZEUGT mit werkzeug/bahnen-uebernehmen.py – nicht von Hand bearbeiten.',
            '   Quelle: Export des Werkzeugs „Bahnen prüfen“ (kremstal-bahnen.json).',
            '   holes[i]: pts, fw, rw, green, pin, bunkers, pots, water, deep, flowers, waste, tee (lokale Bahnkoordinaten), patches (Welt)',
-           '   trees: add [[x,y,art,radius]], del [[x,y]] (Welt)   ob[i]: Aus-Linien [[[x,y],…],…] (Welt) */',
+           '   trees: add [[x,y,art,radius]], del [[x,y]] (Welt)   ob[i]: Aus-Linien [[[x,y],…],…] (Welt)   signs[i]: OB-Schilder [[x,y],…] (Welt) */',
            'const COURSE_EDITS = {', '"holes":{']
     keys = sorted(holes, key=int)
     out += [f'{kurz(k)}:{kurz(holes[k])}' + (',' if n < len(keys) - 1 else '') for n, k in enumerate(keys)]
@@ -47,7 +48,8 @@ def main():
         out.append(('"trees":{' if name == 'add' else '') + f'"{name}":[')
         out += [z + (',' if n < len(bl) - 1 else '') for n, z in enumerate(bl)]
         out.append('],' if name == 'add' else ']},')
-    out.append(f'"ob":{kurz(ob)}')
+    out.append(f'"ob":{kurz(ob)}' + (',' if 'signs' in d else ''))
+    if 'signs' in d: out.append(f'"signs":{kurz(signs)}')
     out.append('};')
     js = '\n'.join(out) + '\n'
     # Kontrolle: Ergebnis muss wieder genau dieselben Daten liefern
@@ -55,7 +57,8 @@ def main():
     assert json.loads(body) == d, 'Kontrolle fehlgeschlagen'
     ZIEL.write_text(js, encoding='utf-8')
     print(f'{ZIEL.name} geschrieben: {len(keys)} Löcher, {len(trees.get("add", []))} Bäume neu, '
-          f'{len(trees.get("del", []))} Bäume entfernt, Aus-Linien bei {len(ob)} Löchern.')
+          f'{len(trees.get("del", []))} Bäume entfernt, Aus-Linien bei {len(ob)} Löchern, '
+          f'OB-Schilder bei {len(signs)} Löchern.')
 
 if __name__ == '__main__':
     main()

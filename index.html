@@ -297,6 +297,7 @@ input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:4px;b
       <button class="pbtn" data-tool="tree">Baum +</button>
       <button class="pbtn" data-tool="treeDel">Baum −</button>
       <button class="pbtn" data-tool="ob">Aus-Linie</button>
+      <button class="pbtn" data-tool="sign">OB-Schild +</button>
       <button class="pbtn" id="edObDone">Linie fertig</button>
     </div>
     <div id="edTreeOpts" class="row hidden" style="margin-top:6px">
@@ -488,7 +489,7 @@ function migrateGreens(ED){
 }
 migrateGreens(COURSE_EDITS);
 let EDITS = (()=>{ try{ const s=localStorage.getItem('kpg_edits'); if(s) return migrateGreens(JSON.parse(s)); }catch(e){} return JSON.parse(JSON.stringify(COURSE_EDITS)); })();
-EDITS.holes=EDITS.holes||{}; EDITS.trees=EDITS.trees||{add:[],del:[]}; EDITS.ob=EDITS.ob||{};
+EDITS.holes=EDITS.holes||{}; EDITS.trees=EDITS.trees||{add:[],del:[]}; EDITS.ob=EDITS.ob||{}; EDITS.signs=EDITS.signs||{};
 let WSX=0, WSY=0;          // Verschiebung Plan → Welt (wird einmal beim Start bestimmt)
 const EDIT_KEYS=['pts','fw','rw','green','pin','bunkers','pots','water','deep','flowers','waste','tee'];
 // Abschlag einer Bahn (lokal): [x, y, halbe Breite, halbe Tiefe, Drehung °] – ohne eigene Angabe am Fairway-Start
@@ -2111,6 +2112,17 @@ function render(){
       tp(px-3,py,4,1,"rgba(0,0,0,.25)"); tp(px,py-7,1,8,"#f4f4f0"); tp(px+1,py-7,1,8,"#bfc2c8"); tp(px,py-8,2,1,"#3a3a3a");
       coverTrees(ox,oy,Z, ox+(px-3)*Z, oy+(py-8)*Z, 6*Z, 9*Z, py, 0); }   // Bäume weiter unten im Bild verdecken den Pfahl
   }
+  // OB-Schilder (im Werkzeug gesetzt): weißes Schild mit roter Aufschrift „OB“ auf einem kurzen Pfosten
+  for(const k in EDITS.signs) for(const [sx0,sy0] of EDITS.signs[k]){
+    const px=Math.floor(sx0*TEX), py=Math.floor(sy0*TEX);
+    if(ox+px*Z<-30||ox+px*Z>cw+30||oy+py*Z<-60||oy+py*Z>ch+20) continue;
+    tp(px-5,py,6,1,"rgba(0,0,0,.25)"); tp(px-8,py-3,5,1,"rgba(0,0,0,.18)");          // Schatten nach links unten
+    tp(px,py-4,1,5,"#8a6a44"); tp(px+1,py-4,1,5,"#5e4630");                         // Pfosten
+    tp(px-5,py-13,11,9,"#2a2a2a"); tp(px-4,py-12,9,7,"#f4f4f0"); tp(px-4,py-6,9,1,"#c9cbd0");   // Schild mit dunklem Rand
+    const O=["111","101","101","101","111"], B=["110","101","110","101","110"];        // Buchstaben 3 × 5, mit weißem Rand
+    for(let r=0;r<5;r++) for(let c=0;c<3;c++){ if(O[r][c]==="1") tp(px-3+c,py-11+r,1,1,"#c8302a"); if(B[r][c]==="1") tp(px+1+c,py-11+r,1,1,"#c8302a"); }
+    coverTrees(ox,oy,Z, ox+(px-9)*Z, oy+(py-14)*Z, 16*Z, 15*Z, py, 0);
+  }
 
   // Loch & Fahne
   // Loch: kleine dunkle Mulde mit hellem Rand unten. Der Fahnenstock wird herausgenommen,
@@ -2765,6 +2777,7 @@ function edHandles(){
   D.waste.forEach((e,k)=>{ const [x,y]=W2(i,e[0],e[1]); H.push({kind:'waste', k, x, y}); });
   holeRT(i).patches.forEach((p,k)=>H.push({kind:'patch', k, x:p.x, y:p.y}));
   (EDITS.ob[i]||[]).forEach((line,li)=>line.forEach((p,k)=>H.push({kind:'ob', li, k, x:p[0], y:p[1]})));
+  (EDITS.signs[i]||[]).forEach((p,k)=>H.push({kind:'sign', k, x:p[0], y:p[1]}));
   return H;
 }
 function edHit(sx,sy){
@@ -2792,7 +2805,7 @@ function drawEditor(ox,oy,s,Z){
   holeRT(i).patches.forEach(p=>{ const [X,Y]=P(p.x,p.y); ctx.beginPath(); ctx.arc(X,Y,p.r*s,0,6.3); ctx.strokeStyle='rgba(40,90,30,.8)'; ctx.lineWidth=1.5*dpr; ctx.stroke();
     ctx.beginPath(); ctx.moveTo(X,Y); ctx.lineTo(X+p.ux*Math.min(p.r*s,30*dpr),Y+p.uy*Math.min(p.r*s,30*dpr)); ctx.strokeStyle='#14320f'; ctx.lineWidth=2*dpr; ctx.stroke(); });
   (EDITS.ob[i]||[]).forEach(line=>{ ctx.beginPath(); line.forEach((p,k)=>{ const [X,Y]=P(p[0],p[1]); k?ctx.lineTo(X,Y):ctx.moveTo(X,Y); }); ctx.strokeStyle='#ffffff'; ctx.lineWidth=2.5*dpr; ctx.stroke(); });
-  const col={tee:'#f2d14b', pt:'#ffffff', green:'#46c450', pin:'#e8453c', bunker:'#eadba6', pot:'#8a7442', water:'#6ba9e2', deep:'#2c4a1c', flower:'#e06ab0', waste:'#cdb27e', patch:'#9ddc6c', ob:'#ffffff'};
+  const col={tee:'#f2d14b', pt:'#ffffff', green:'#46c450', pin:'#e8453c', bunker:'#eadba6', pot:'#8a7442', water:'#6ba9e2', deep:'#2c4a1c', flower:'#e06ab0', waste:'#cdb27e', patch:'#9ddc6c', ob:'#ffffff', sign:'#c8302a'};
   for(const h of edHandles()){
     const [X,Y]=P(h.x,h.y), r=(h.kind==='pin'?4:6)*dpr, sel=ED.sel && ED.sel.kind===h.kind && ED.sel.k===h.k && ED.sel.li===h.li;
     ctx.beginPath(); if(h.kind==='pt'||h.kind==='tee'||h.kind==='ob') ctx.rect(X-r,Y-r,2*r,2*r); else ctx.arc(X,Y,r,0,6.3);
@@ -2813,6 +2826,7 @@ function edProps(){
   else if(S.kind==='tee'){ const TD=teeOf(D); h=`<div class="tuneHead">ABSCHLAG</div><div class="small">Ziehen zum Verschieben (die Spiellinie bleibt).</div>`+sl('edTw','Breite (m)',4,40,.5,TD[2]*2)+sl('edTd','Tiefe (m)',4,30,.5,TD[3]*2)+sl('edTr','Drehung (°)',-90,90,5,TD[4])+`<button class="pbtn" id="edTeeFs">AN DEN FAIRWAY-START</button>`; }
   else if(S.kind==='pin'){ h=`<div class="tuneHead">FAHNE</div><div class="small">Ziehen zum Verschieben (bleibt auf dem Grün).</div>`; }
   else if(S.kind==='ob'){ h=`<div class="tuneHead">AUS-LINIE</div><div class="small">Punkte ziehen. Mit Werkzeug „Aus-Linie“ weitere Punkte anhängen.</div><button class="pbtn red" id="edDel">LINIE LÖSCHEN</button>`; }
+  else if(S.kind==='sign'){ h=`<div class="tuneHead">OB-SCHILD</div><div class="small">Ziehen zum Verschieben. Nur Anzeige – die Grenze bestimmt die Aus-Linie.</div><button class="pbtn red" id="edDel">LÖSCHEN</button>`; }
   box.innerHTML=h;
   const bind=(id,fn)=>{ const el=$(id); if(el) el.addEventListener('input',()=>{ $(id+'V').textContent=(+el.value).toFixed(+el.step<1?1:0); fn(+el.value); }); if(el) el.addEventListener('change',()=>edCommit()); };
   const teeRec=()=>{ const E=edRec(i); if(!E.tee) E.tee=teeOf(E).slice(); return E.tee; };
@@ -2835,12 +2849,13 @@ function edDelete(){
   if(EARR[S.kind]) E[EARR[S.kind]].splice(S.k,1);
   else if(S.kind==='pt' && E.pts.length>2) E.pts.splice(S.k,1);
   else if(S.kind==='patch'){ E.patches.splice(S.k,1); ED.sel=null; edCommit(false); edProps(); return; }
+  else if(S.kind==='sign'){ EDITS.signs[i].splice(S.k,1); if(!EDITS.signs[i].length) delete EDITS.signs[i]; ED.sel=null; saveEdits(); edProps(); edStatus(); return; }
   else if(S.kind==='ob'){ EDITS.ob[i].splice(S.li,1); if(!EDITS.ob[i].length) delete EDITS.ob[i]; ED.sel=null; ED.obLine=null; saveEdits(); edProps(); edStatus(); return; }
   else return;
   ED.sel=null; edCommit(true); edProps();
 }
 function edStatus(msg){
-  const n=Object.keys(EDITS.holes).length+(Object.keys(EDITS.ob).length?1:0)+(EDITS.trees.add.length+EDITS.trees.del.length?1:0);
+  const n=Object.keys(EDITS.holes).length+(Object.keys(EDITS.ob).length||Object.keys(EDITS.signs).length?1:0)+(EDITS.trees.add.length+EDITS.trees.del.length?1:0);
   $('edStatus').textContent = msg || (n ? 'Änderungen gespeichert (im Browser). Für dauerhaft: EXPORT.' : 'Noch keine Änderungen.');
 }
 function edSetHole(i){
@@ -2880,6 +2895,7 @@ function edDown(e){
   }
   if(ED.tool==='slope'){ const E=edRec(i); E.patches.push({x:w.x, y:w.y, r:8, deg:0, str:1.2}); ED.sel={kind:'patch',k:E.patches.length-1}; edCommit(false); edProps(); return; }
   if(EARR[ED.tool]){ const E=edRec(i), [lx,ly]=L2(i,w.x,w.y), arr=E[EARR[ED.tool]], sz={bunker:[6,4],pot:[3.5,3],water:[12,8],deep:[10,6],flower:[5,3],waste:[10,6]}[ED.tool]; arr.push([lx,ly,sz[0],sz[1]]); ED.sel={kind:ED.tool,k:arr.length-1}; edCommit(true); edProps(); return; }
+  if(ED.tool==='sign'){ const L=EDITS.signs[i]=EDITS.signs[i]||[]; L.push([+w.x.toFixed(1),+w.y.toFixed(1)]); ED.sel={kind:'sign',k:L.length-1}; saveEdits(); edProps(); edStatus(); return; }
   if(ED.tool==='ob'){
     const L=EDITS.ob[i]=EDITS.ob[i]||[];
     if(ED.obLine==null || !L[ED.obLine]){ L.push([]); ED.obLine=L.length-1; }
@@ -2897,10 +2913,11 @@ function edMove(e){
   else if(EARR[h.kind]){ const e2=E[EARR[h.kind]][h.k]; e2[0]=lx; e2[1]=ly; }
   else if(h.kind==='patch'){ E.patches[h.k].x=w.x; E.patches[h.k].y=w.y; RT[i]=null; if(hole&&hole.idx===i) hole=holeRT(i); return; }
   else if(h.kind==='ob'){ EDITS.ob[i][h.li][h.k]=[+w.x.toFixed(1),+w.y.toFixed(1)]; return; }
+  else if(h.kind==='sign'){ EDITS.signs[i][h.k]=[+w.x.toFixed(1),+w.y.toFixed(1)]; return; }
   applyEdits(HOLES[i],i);     // Griffe sofort mitbewegen; Gelände wird beim Loslassen neu berechnet
 }
 function edUp(){
-  if(ED.drag){ const k=ED.drag.kind; ED.drag=null; if(k==='ob'){ saveEdits(); edStatus(); } else edCommit(k!=='patch'); }
+  if(ED.drag){ const k=ED.drag.kind; ED.drag=null; if(k==='ob'||k==='sign'){ saveEdits(); edStatus(); } else edCommit(k!=='patch'); }
   ED.pan=null;
 }
 function edExport(){
@@ -2926,8 +2943,8 @@ $('edTreeType').addEventListener('change',()=>{ ED.treeType=$('edTreeType').valu
 $('edTreeSize').addEventListener('change',()=>{ ED.treeSize=+$('edTreeSize').value; });
 $('edObDone').addEventListener('click',()=>{ ED.obLine=null; edStatus('Aus-Linie abgeschlossen.'); });
 $('edResetHole').addEventListener('click',()=>{
-  if(!confirm('Alle Änderungen an Loch '+(ED.i+1)+' verwerfen (Gelände, Gefälle, Aus-Linien)?')) return;
-  delete EDITS.holes[ED.i]; delete EDITS.ob[ED.i]; ED.sel=null; rebuildHole(ED.i,true); edProps(); edStatus('Loch zurückgesetzt.');
+  if(!confirm('Alle Änderungen an Loch '+(ED.i+1)+' verwerfen (Gelände, Gefälle, Aus-Linien, OB-Schilder)?')) return;
+  delete EDITS.holes[ED.i]; delete EDITS.ob[ED.i]; delete EDITS.signs[ED.i]; ED.sel=null; rebuildHole(ED.i,true); edProps(); edStatus('Loch zurückgesetzt.');
 });
 $('edExport').addEventListener('click',edExport);
 $('edClose').addEventListener('click',closeEditor);
