@@ -62,3 +62,6 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
 
 ## Offen / später
 - Cloud-Rangliste noch nicht eingerichtet, echter iPhone-Test.
+- Grafik erst nach Spielablauf und Bahnen. Vorgemerkt (Vergleich mit der Vorlage: dort 6 statt 5 Gerätepixel je Spielpixel,
+  wirkt aber feiner): kräftigere Farben/Kontraste, klarere Umrisse (Figur, Sand-/Grünkanten), Pixelschrift und
+  gemusterte Felder für Knöpfe und Anzeigen. Auflösung selbst nicht erhöhen.
