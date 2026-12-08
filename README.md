@@ -164,4 +164,6 @@ Der Ordner `referenz/` enthält nur Kopien der Referenzvideos plus einen kleinen
   **vom Lie spielen** (ohne Strafschlag, evtl. direkt vor Bäumen).
 - **Wasser:** Droppen mit +1 – Bezugspunkt ist die nächste trockene Stelle zum Eintrittspunkt, nicht näher zur Fahne.
 - **Droppen:** auf der Linie Fahne → Bezugspunkt schrittweise zurück (▲ näher / ▼ zurück), so weit man will – bis zum Abschlag.
+- **Waste Area:** verhält sich wie ein Bunker (gleiche Weite inkl. Testmodus-Regler „Bunker“, Streuung, kaum Ausrollen,
+  Ball sinkt ein); nur die Farbe ist anders.
 - **Bunker / Waste-Areas** liegen immer komplett im Fairway oder komplett im Rough, nie auf der Kante.

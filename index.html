@@ -402,7 +402,7 @@ const LIE = [
   {n:'Blumenbeet',  mul:.6,  dev:5,   fr:110, keep:.25, bnc:.3,  sk:0},
   {n:'Tiefes Rough',mul:.6,  dev:4,   fr:90,  keep:.20, bnc:.25, sk:0},   // nur P-/S-Wedge
   {n:'Vorgrün',     mul:.95, dev:0,   fr:18,  keep:.85, bnc:1,   sk:.7},
-  {n:'Waste-Area',  mul:.78, dev:2,   fr:120, keep:.15, bnc:.15, sk:0},
+  {n:'Waste-Area',  mul:.6,  dev:3,   fr:200, keep:.05, bnc:0,   sk:0},   // verhält sich wie ein Bunker
   {n:'Weg',         mul:.95, dev:1,   fr:25,  keep:.70, bnc:.8,  sk:0},
   {n:'Tiefer Bunker',mul:.6, dev:4,   fr:200, keep:.05, bnc:0,   sk:0}    // Topfbunker: Weite wie tiefes Rough, nur P-/S-Wedge
 ];
@@ -1565,7 +1565,7 @@ function loadHole(i){
    dem Wasser vor. Der Spieler kann Richtung und Schläger danach wie gewohnt ändern. */
 const AIM_PEN = {}; // Aufschlag in Metern je Landegelände
 AIM_PEN[T.FAIRWAY]=0; AIM_PEN[T.GREEN]=0; AIM_PEN[T.FRINGE]=3; AIM_PEN[T.TEE]=0; AIM_PEN[T.ROUGH]=18;
-AIM_PEN[T.DEEP]=35; AIM_PEN[T.FLOWERS]=35; AIM_PEN[T.WASTE]=28; AIM_PEN[T.BUNKER]=40; AIM_PEN[T.POT]=45; AIM_PEN[T.FOREST]=130; AIM_PEN[T.PATH]=10;
+AIM_PEN[T.DEEP]=35; AIM_PEN[T.FLOWERS]=35; AIM_PEN[T.WASTE]=40; AIM_PEN[T.BUNKER]=40; AIM_PEN[T.POT]=45; AIM_PEN[T.FOREST]=130; AIM_PEN[T.PATH]=10;
 function pathWorld(h){
   if(h.pathW) return h.pathW;
   const P=h.path, out=[];
@@ -2310,7 +2310,7 @@ function drawLie(t){
     px(x,y,col);
   }
   // Ball
-  const bot = {[T.TEE]:8,[T.ROUGH]:14,[T.DEEP]:16,[T.BUNKER]:15,[T.POT]:17,[T.WASTE]:14,[T.FOREST]:14,[T.FLOWERS]:14}[t] ?? 13, top=bot-6, bx=7;
+  const bot = {[T.TEE]:8,[T.ROUGH]:14,[T.DEEP]:16,[T.BUNKER]:15,[T.POT]:17,[T.WASTE]:15,[T.FOREST]:14,[T.FLOWERS]:14}[t] ?? 13, top=bot-6, bx=7;
   if(t===T.TEE){                                   // Holz-Tee: Kopf unter dem Ball, Stift in den Boden
     for(let x=8;x<=12;x++) px(x,bot+1,[214,170,90]); px(9,bot+2,[214,170,90]); px(10,bot+2,[190,148,78]); px(11,bot+2,[160,120,60]);
     for(let y=bot+3;y<=GY+2;y++){ px(10,y,[200,158,84]); px(11,y,[150,110,56]); }
@@ -2327,8 +2327,9 @@ function drawLie(t){
     if(t===T.FLOWERS) for(let k=0;k<5;k++) px(2+Math.floor(rnd(k,9,6)*16), GY-1+Math.floor(rnd(k,9,8)*3), FLOWER_COLS[k%FLOWER_COLS.length]);
   } else if(t===T.FAIRWAY||t===T.FRINGE||t===T.TEE){ // kurze Halme
     for(let k=0;k<9;k++){ const x=Math.floor(rnd(k,t,3)*W); px(x,GY-1,mix(base,[0,0,0],.15)); }
-  } else if(t===T.BUNKER){                          // Sandwulst vor dem eingesunkenen Ball
-    for(let x=bx-2;x<bx+9;x++){ px(x,bot-1,C.sandD); px(x,bot,C.sand); }
+  } else if(t===T.BUNKER||t===T.WASTE){             // Sandwulst vor dem eingesunkenen Ball (Waste Area wie Bunker)
+    const sd=t===T.WASTE?C.wasteD:C.sandD, sn=t===T.WASTE?C.waste:C.sand;
+    for(let x=bx-2;x<bx+9;x++){ px(x,bot-1,sd); px(x,bot,sn); }
     px(bx-3,bot,C.sandE); px(bx+9,bot,C.sandE);
   } else if(t===T.POT){                             // tief eingesunken, hohe Sandwand davor
     for(let x=0;x<W;x++){ px(x,bot-2,C.potD); px(x,bot-1,C.pot); px(x,bot,C.pot); }
@@ -2679,7 +2680,7 @@ const CLUB_C0 = CLUBS.map(c=>c.c);
 function applyTune(){
   G=TUNE.g; WIND_K=TUNE.wind; WINF=TUNE.win; AIM_HOLD=TUNE.aimHold;
   CLUBS.forEach((c,i)=>{ if(!c.putt) c.c=Math.round(CLUB_C0[i]*TUNE.dist); });
-  LIE[T.ROUGH].mul=TUNE.rough; LIE[T.BUNKER].mul=TUNE.bunker;
+  LIE[T.ROUGH].mul=TUNE.rough; LIE[T.BUNKER].mul=LIE[T.WASTE].mul=TUNE.bunker;
   CLUBS[PUTTER].c=TUNE.putMax;
   resize(); if(hole) updateHUD();
 }
