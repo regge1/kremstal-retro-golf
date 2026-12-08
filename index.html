@@ -1872,7 +1872,10 @@ function outOfBounds(){ return courseOut(ball.x,ball.y); }
 /* Fahnenstange: steckt im Loch, außer es wird vom Grün geputtet (dann herausgenommen).
    Wirkt wie eine echte Stange: Ball prallt nur leicht ab (Tempo quer zur Stange bleibt größtenteils, frontal nur ¼ zurück) –
    bei frontalem Treffer ist er danach so langsam, dass er ins Loch fällt. */
-const PIN_R = .18, PIN_H = 2.3;   // Abstand Ballmitte–Stangenmitte beim Berühren (m, wie das Loch vergrößert), Stangenhöhe (m)
+// Stange so „stark“ wie sie gezeichnet ist: 22 Texel hoch (Ballhöhe wird mit 0,6 × z dargestellt → ≈ 12 m Flughöhe),
+// 2 Texel breit. Im Flug zählt daher ein Treffer, wenn Ball und gezeichnete Stange sich berühren (PIN_RF);
+// rollt der Ball, gilt weiter die dünne Stange (PIN_R), damit nicht mehr Bälle als bisher am Stock ins Loch fallen.
+const PIN_TX = 22, PIN_R = .18, PIN_RF = .4, PIN_H = PIN_TX/(TEX*.6);
 function flagIsOut(){
   if(ball.putt && ball.puttG && state!=='holed') return true;
   const t=hole.tAt(ball.x,ball.y);
@@ -1884,12 +1887,13 @@ function pinHit(px,py){
   const cx=hole.cup.x, cy=hole.cup.y, dx=ball.x-px, dy=ball.y-py, L2=dx*dx+dy*dy;
   const u = L2>0 ? clamp(((cx-px)*dx+(cy-py)*dy)/L2,0,1) : 1;            // nächster Punkt der Bahn dieses Schritts
   let nx=px+dx*u-cx, ny=py+dy*u-cy, d=Math.hypot(nx,ny);
-  if(d>=PIN_R) return false;
+  const pr = ball.z>.3 ? PIN_RF : PIN_R;
+  if(d>=pr) return false;
   if(d<1e-6){ nx=-dx; ny=-dy; d=Math.hypot(nx,ny)||1; }
   nx/=d; ny/=d;
   const vn=ball.vx*nx+ball.vy*ny; if(vn>=0) return false;                // fliegt schon weg
   const tx=ball.vx-vn*nx, ty=ball.vy-vn*ny;
-  ball.x=cx+nx*PIN_R; ball.y=cy+ny*PIN_R;
+  ball.x=cx+nx*pr; ball.y=cy+ny*pr;
   ball.vx=tx*.75-vn*.25*nx; ball.vy=ty*.75-vn*.25*ny;                     // leichter Abprall
   ball.sx=ball.sy=0;
   // Ball ist jetzt direkt über dem Loch: ist er nach dem Abprall langsam genug und tief genug, fällt er hinein
@@ -2134,7 +2138,7 @@ function render(){
   const flagOut = flagIsOut();
   if(!flagOut){
     tp(hx+1,hy+1,7,1,'rgba(0,0,0,.22)'); tp(hx+4,hy+2,6,1,'rgba(0,0,0,.15)');      // Schatten der Stange
-    tp(hx,hy-22,1,22,'#f4f4f0'); tp(hx+1,hy-22,1,22,'#b9bcc2');                    // Stange
+    tp(hx,hy-PIN_TX,1,PIN_TX,'#f4f4f0'); tp(hx+1,hy-PIN_TX,1,PIN_TX,'#b9bcc2');    // Stange
     tp(hx,hy-23,2,1,'#e0b04a');                                                    // Knauf
     for(let r=0;r<6;r++){ const w=r<3?9:9-(r-2); tp(hx+2,hy-22+r,w,1,r===0?'#ff6a5e':r>=4?'#a82a22':'#e8453c'); tp(hx+1+w,hy-22+r,1,1,'#a82a22'); }
     tp(hx+5,hy-20,3,2,'#f4f4f0');                                                  // Lochnummer-Feld

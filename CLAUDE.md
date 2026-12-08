@@ -41,6 +41,7 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
   Weite wie tiefes Rough. Dort bleibt der Ball bei der Landung sofort stecken und ist auf der Bahn unsichtbar.
   Waste Area verhält sich wie ein Bunker (gleiche `LIE`-Werte, `TUNE.bunker`).
   Putter nur auf Fairway/Vorgrün/Grün. Fahne nur beim Putten vom Grün draußen, sonst echte Stange (Ball prallt leicht ab, kann einfallen).
+  Treffer im Flug wie gezeichnet (`PIN_TX`, `PIN_RF`, `PIN_H` aus der Zeichnung) – kein „Durchfliegen“; rollend dünne Stange (`PIN_R`).
 - Aufsprung: auf Fairway/Rough wie in der Vorlage einmal deutlich hoch (`TUNE.bounce`); auf Grün/Vorgrün hoher Absprung
   (`TUNE.bounceG`) mit Weiterspringen auch nach steilem Lob (`TUNE.skidG`), danach kein Sprung mehr, nur Ausrollen.
 - Nach dem Loch: Ergebnis groß in der Bildmitte; Strahlen nur bei Ergebnissen besser als Par (Birdie, Eagle, Albatross, Hole in One).

@@ -154,7 +154,8 @@ Der Ordner `referenz/` enthält nur Kopien der Referenzvideos plus einen kleinen
 - **Aus:** +1 Strafschlag, erneut von der letzten Position (Hinweis „AUS – 1 Strafschlag“ in der Bildmitte).
 - **Putter:** nur auf Fairway, Vorgrün oder Grün wählbar.
 - **Fahnenstange:** steckt im Loch und wird nur herausgenommen, wenn vom Grün geputtet wird (nicht beim Putten vom Fairway
-  oder Vorgrün, nicht bei Annäherungsschlägen). Sie wirkt wie eine echte Stange (2,3 m hoch): Ein Ball, der sie trifft, prallt
+  oder Vorgrün, nicht bei Annäherungsschlägen). Sie ist so „stark“, wie sie gezeichnet ist: Im Flug trifft der Ball sie, wenn er sie im Bild berührt
+  (bis ca. 12 m Flughöhe, 0,4 m Abstand); rollend gilt die dünne Stange. Ein Ball, der sie trifft, prallt
   nur leicht ab – quer zur Stange bleibt sein Tempo größtenteils, frontal kommt nur ¼ zurück. Ist er danach langsam genug,
   fällt er direkt ins Loch („An die Stange – und drin!“); zu schnell oder seitlich gestreift springt er weg.
 - **Tiefes Rough (dunkelgrün):** nur P- oder S-Wedge wählbar, weniger Weite, mehr Streuung.
