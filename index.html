@@ -2108,7 +2108,8 @@ function render(){
     const [ax,ay]=line[j-1], [bx,by]=line[j], L=Math.hypot(bx-ax,by-ay), n=Math.max(1,Math.round(L/5));
     for(let m=(j===1?0:1);m<=n;m++){ const px=Math.floor((ax+(bx-ax)*m/n)*TEX), py=Math.floor((ay+(by-ay)*m/n)*TEX);
       if(ox+px*Z<-20||ox+px*Z>cw+20||oy+py*Z<-40||oy+py*Z>ch+20) continue;
-      tp(px-3,py,4,1,"rgba(0,0,0,.25)"); tp(px,py-7,1,8,"#f4f4f0"); tp(px+1,py-7,1,8,"#bfc2c8"); tp(px,py-8,2,1,"#3a3a3a"); }
+      tp(px-3,py,4,1,"rgba(0,0,0,.25)"); tp(px,py-7,1,8,"#f4f4f0"); tp(px+1,py-7,1,8,"#bfc2c8"); tp(px,py-8,2,1,"#3a3a3a");
+      coverTrees(ox,oy,Z, ox+(px-3)*Z, oy+(py-8)*Z, 6*Z, 9*Z, py, 0); }   // Bäume weiter unten im Bild verdecken den Pfahl
   }
 
   // Loch & Fahne
