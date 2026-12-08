@@ -2063,10 +2063,23 @@ function clampCam(){
   cam.x = clamp(cam.x, vw/2, WORLD_W-vw/2);
   cam.y = clamp(cam.y, vh/2, WORLD_H-vh/2);
 }
+// Freies Scrollen im Spiel nur rund um das aktuelle Loch (wie in der Vorlage): Bildmitte höchstens
+// SCROLL_RAND Meter über Abschlag, Grün, Spiellinie und Ball hinaus – man sieht also ca. ½ Bildschirm
+// hinter Abschlag bzw. Grün. Spart Kachelaufbau (Wald weit draußen ist am teuersten).
+const SCROLL_RAND = 15;
+function clampCamHole(){
+  if(!hole || state==='edit'){ clampCam(); return; }
+  const D=HOLES[holeIdx], g=D.green;
+  let x0=Math.min(ball.x,hole.tee.x), y0=Math.min(ball.y,hole.tee.y), x1=Math.max(ball.x,hole.tee.x), y1=Math.max(ball.y,hole.tee.y);
+  for(const q of [...D.pts,[g[0],g[1]]]){ const [x,y]=toWorld(D.place,q[0],q[1]); x0=Math.min(x0,x); y0=Math.min(y0,y); x1=Math.max(x1,x); y1=Math.max(y1,y); }
+  cam.x = clamp(cam.x, x0-SCROLL_RAND, x1+SCROLL_RAND);
+  cam.y = clamp(cam.y, y0-SCROLL_RAND, y1+SCROLL_RAND);
+  clampCam();
+}
 let camFree=false;          // true = Spieler hat die Ansicht selbst verschoben
 function updateCamera(dt){
   let tx, ty, k=3;
-  if(camFree && canPan()){ clampCam(); return; }
+  if(camFree && canPan()){ clampCamHole(); return; }
   if(state==='aim'||state==='power'||state==='accuracy'){
     if(state==='aim') aimT+=dt;
     const f=camTarget(); tx=f.x; ty=f.y; k = state==='aim' ? 2.2 : 5;
@@ -2549,7 +2562,7 @@ cv.addEventListener('pointermove',e=>{
   if(!drag.moved && Math.hypot(dx,dy)>8){ drag.moved=true; camFree=true; }
   if(drag.moved){
     const r=cv.getBoundingClientRect(), k=(cv.width/r.width)/sPM();
-    cam.x=drag.cx-dx*k; cam.y=drag.cy-dy*k; clampCam();
+    cam.x=drag.cx-dx*k; cam.y=drag.cy-dy*k; clampCamHole();
   }
 });
 const endDrag=e=>{
@@ -2562,7 +2575,7 @@ cv.addEventListener('wheel',e=>{
   if(state==='edit'){ edZoom=clamp(edZoom*(e.deltaY<0?1.15:1/1.15),.2,6); return; }
   if(!canPan() || paused) return;
   const k=dpr/sPM(); cam.x+=(e.shiftKey?e.deltaY:e.deltaX)*k; if(!e.shiftKey) cam.y+=e.deltaY*k;
-  camFree=true; clampCam();
+  camFree=true; clampCamHole();
 },{passive:false});
 cv.addEventListener('pointerup',endDrag); cv.addEventListener('pointercancel',endDrag);
 
