@@ -2185,14 +2185,16 @@ function drawResultFx(){
   const cw=cv.width, ch=cv.height, cx=cw/2, cy=ch*.42;
   const k=Math.min(1,fxT/.35), R=Math.max(cw,ch);
   ctx.save();
-  ctx.globalAlpha=.35*k; ctx.fillStyle='#ffe9a0';
-  const rot=time*.4;
-  for(let i=0;i<14;i++){
-    const a0=rot+i*Math.PI*2/14, a1=a0+Math.PI/14;
-    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(a0)*R,cy+Math.sin(a0)*R); ctx.lineTo(cx+Math.cos(a1)*R,cy+Math.sin(a1)*R); ctx.closePath(); ctx.fill();
-  }
-  ctx.globalAlpha=1;
   const good = resultCls==='r-ace'||resultCls==='r-eagle'||resultCls==='r-birdie';
+  if(good){                                   // Strahlen nur bei Ergebnissen besser als Par
+    ctx.globalAlpha=.35*k; ctx.fillStyle='#ffe9a0';
+    const rot=time*.4;
+    for(let i=0;i<14;i++){
+      const a0=rot+i*Math.PI*2/14, a1=a0+Math.PI/14;
+      ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(a0)*R,cy+Math.sin(a0)*R); ctx.lineTo(cx+Math.cos(a1)*R,cy+Math.sin(a1)*R); ctx.closePath(); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }
   const size=Math.round(Math.min(cw/ (resultText.length*.62+1), 34*dpr*1.8) * (0.6+0.4*k));
   ctx.font=`bold ${size}px "Lucida Console","Courier New",monospace`;
   ctx.textAlign='center'; ctx.textBaseline='middle';

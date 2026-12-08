@@ -42,6 +42,7 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
   Putter nur auf Fairway/Vorgrün/Grün. Fahne nur beim Putten vom Grün draußen, sonst echte Stange (Ball prallt leicht ab, kann einfallen).
 - Aufsprung: auf Fairway/Rough wie in der Vorlage einmal deutlich hoch (`TUNE.bounce`); auf Grün/Vorgrün hoher Absprung
   (`TUNE.bounceG`) mit Weiterspringen auch nach steilem Lob (`TUNE.skidG`), danach kein Sprung mehr, nur Ausrollen.
+- Nach dem Loch: Ergebnis groß in der Bildmitte; Strahlen nur bei Ergebnissen besser als Par (Birdie, Eagle, Albatross, Hole in One).
 - Farben gedeckt (Fairway hell/gelbgrün, Rough oliv, Wald dunkel), Übergänge gepixelt, lange Schatten nach links unten
   (Form je Baumart: Laubbaum/Busch rundlich, Pappel lang und schmal, Tanne spitz mit gezackten Astetagen).
 - Bäume groß wie im Vorbild: Laubbaum ≈ 3,5 Figurenhöhen hoch, Krone ≈ 2 breit, hochoval; Tanne/Busch 1,5×.
