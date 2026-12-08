@@ -42,6 +42,11 @@ die Kollision bleibt bei der bisherigen Kronengröße.
 Steht ein Baum oder Busch vor Ball oder Figur (Stamm weiter unten im Bild), verdeckt er sie ganz – liegt der Ball unter einer
 Krone, ist er nicht zu sehen. Fliegt der Ball höher als der Baum, bleibt er sichtbar. Bäume stehen wie im Vorbild dicht am Fairway (ab ca. 4 m) und am Grün (ab ca. 7 m).
 
+## Wasser
+Ufer wie im Vorbild: Am Nordufer (Land oberhalb vom Wasser) eine rotbraune Erdböschung mit gezackter dunkler Oberkante,
+darunter ein türkis gesprenkelter Flachwasser-Saum und eine helle Schaumlinie; an Seiten- und Südufer ein dunkler Umriss
+am Land und ein schmaler Saum im Wasser. Nur Grafik – die Grenze Wasser/Land bleibt gleich.
+
 ## Ballflug und Rollen
 Eisen 2–9 starten steiler als in der Schlägertabelle (`CLUBS`): Faktor „Eisen: Flughöhe“ im Testmodus (Standard 1,5,
 z. B. Eisen 7 mit 56° statt 37°). Die Weite bleibt gleich, der Ball steigt höher und ist länger in der Luft (Wind wirkt

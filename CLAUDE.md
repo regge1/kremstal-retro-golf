@@ -47,6 +47,7 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
 - Bäume groß wie im Vorbild: Laubbaum ≈ 3,5 Figurenhöhen hoch, Krone ≈ 2 breit, hochoval; Tanne/Busch 1,5×.
   **Pappel nicht vergrößern** (bisherige Größe). Nur Grafik, Kollision unverändert.
 - Baumpixel werden je Baum zwischengespeichert (`treePix`/`blitTree`), sonst ruckelt der Kartenaufbau.
+- Wasserufer wie im Vorbild: Nordufer mit Erdböschung + türkisem Saum + Schaumlinie, sonst dunkler Umriss + schmaler Saum (nur Grafik).
 - Keine Cartwege; Bunker nie auf der Fairway/Rough-Kante.
 - Figur: Rechtshänder, 4 Ansichten je nach Stand zum Ball (Seite rechts/links, vorn, hinten), Schwung als feste Bildfolge,
   Putten mit eigenem kurzen Pendel. Auf der Bahn kleine Figur (so lassen), in der Auswahl große Porträts mit Animation.

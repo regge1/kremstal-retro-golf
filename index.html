@@ -541,7 +541,9 @@ Object.entries({
   tee1:'#8fb654', tee2:'#88ae4e',
   sand:'#e4d5a2', sandD:'#d2c08a', sandE:'#a99360', sandL:'#f3ead0',
   pot:'#cdb985', potD:'#bba571', potS:'#9a8455', potE:'#6f5d38',      // tiefer Bunker (Topfbunker)
-  water:'#2f78c0', waterL:'#6ba9e2', waterD:'#235f9e', bank:'#41592a',
+  water:'#2f78c0', waterL:'#6ba9e2',
+  // Ufer wie im Vorbild: Erdböschung am Nordufer, flacher türkiser Saum im Wasser, helle Schaumlinie
+  bankE:'#8c5a4a', bankM:'#6e4438', bankD:'#4a2c28', wSh1:'#3f8fa6', wSh2:'#62b2c2', wSh3:'#4c7f98', wFoam:'#4fa08e',
   soil:'#5e412b', soilD:'#4f3524',
   deep:'#2f4a1f', deepD:'#243b17',
   trunk:'#6b4526', trunkD:'#4a2e18',
@@ -855,7 +857,7 @@ function treesIn(x0, y0, x1, y1, out){
 /* ---------- Kartenkacheln ---------- */
 const TILE=128, tiles=new Map(); let tileTick=0;
 function buildTile(tx,ty){
-  const M=3, N=TILE+2*M, X0=tx*TILE-M, Y0=ty*TILE-M, TX=tx*TILE, TY=ty*TILE;
+  const M=5, N=TILE+2*M, X0=tx*TILE-M, Y0=ty*TILE-M, TX=tx*TILE, TY=ty*TILE;
   const typ=new Uint8Array(N*N);
   // Gelände in 2×2-Texel-Blöcken bestimmen (≈ 0,67 m) – viermal schneller, Ränder bleiben fein genug
   const BW=(N>>1)+3, blk=new Int8Array(BW*BW).fill(-1), blo=new Int8Array(BW*BW).fill(-1), own=new Int8Array(N*N);
@@ -932,7 +934,13 @@ function buildTile(tx,ty){
   for(let gy=TY;gy<TY+TILE;gy++) for(let gx=TX;gx<TX+TILE;gx++){
     const t=tA(gx,gy);
     const n4=f=>f(tA(gx+1,gy))||f(tA(gx-1,gy))||f(tA(gx,gy+1))||f(tA(gx,gy-1));
-    if(t===T.WATER){ if(tA(gx,gy-1)!==T.WATER || tA(gx,gy-2)!==T.WATER) set(gx,gy,C.waterD); }
+    if(t===T.WATER){                                                   // flacher Saum am Ufer (oben breiter), darunter Schaumlinie
+      const lw=k=>tA(gx,gy-k)!==T.WATER, sd=k=>tA(gx-k,gy)!==T.WATER||tA(gx+k,gy)!==T.WATER||tA(gx,gy+k)!==T.WATER;
+      const hh=hash2(gx,gy,57), sh=()=>set(gx,gy, hh<.45?C.wSh1 : hh<.75?C.wSh3 : C.wSh2);
+      if(lw(1)||lw(2)||lw(3)||sd(1)) sh();
+      else if(lw(4)){ if(hash2(gx>>1,gy,59)<.8) set(gx,gy,C.wFoam); }
+      else if(sd(2) && hh<.5) sh();
+    }
     else if(t===T.BUNKER){                                              // feine Kante: 2 Reihen Schattenlippe oben, 1 Texel Rand, Licht unten
       if(!isB(tA(gx,gy-1))) set(gx,gy,C.sandE);
       else if(!isB(tA(gx,gy-2))) set(gx,gy,C.sandD);
@@ -950,7 +958,10 @@ function buildTile(tx,ty){
       if(!isT(tA(gx,gy+1))||!isT(tA(gx+1,gy))) dark(gx,gy,.8);
       else if(!isT(tA(gx,gy-1))||!isT(tA(gx-1,gy))) dark(gx,gy,1.12);
     }
-    else if(n4(x=>x===T.WATER)) set(gx,gy,C.bank);
+    else if(tA(gx,gy+1)===T.WATER) set(gx,gy, hash2(gx,gy,61)<.2?C.bankM:C.bankE);            // Erdböschung über dem Wasser
+    else if(tA(gx,gy+2)===T.WATER) set(gx,gy, hash2(gx>>1,gy,62)<.45?C.bankD:C.bankM);        // gezackte, dunkle Oberkante
+    else if(tA(gx,gy+3)===T.WATER){ if(hash2(gx>>1,gy-1,62)<.45) set(gx,gy,C.bankD); else dark(gx,gy,.72); }
+    else if(n4(x=>x===T.WATER)) dark(gx,gy,.7);                                                   // Umriss an Seiten- und Südufer
     else if(n4(isP)) dark(gx,gy, isP(tA(gx,gy+1)) ? .6 : .72);          // Grasrand um den Topfbunker: kräftiger
     else if(n4(isB)) dark(gx,gy, isB(tA(gx,gy+1)) ? .7 : .84);         // Grasrand um den Bunker: oben kräftig, sonst dezent
     else if(n4(isT)) dark(gx,gy,.78);                                  // Kante um den Abschlag
