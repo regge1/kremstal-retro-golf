@@ -37,6 +37,7 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
 - Abschlag-Richtung immer entlang des Fairways (außer das Grün ist erreichbar).
 - Regeln: Aus (Ball ruht hinter einer Aus-Linie) = +1 und Wiederholung mit Hinweis in der Bildmitte; Baum/Wald = Dialog
   „Droppen (+1)“ oder „vom Lie spielen“; Wasser = Drop am nächsten trockenen Punkt, nicht näher zur Fahne;
+  Drop-Stellen: zuerst Richtung Fairway (`DROP_STEP` = 5 m, sonst erste freie Stelle), erst danach in Fahnenlinie zurück;
   tiefes Rough (dunkelgrün) und tiefer Bunker (Topfbunker, dunklerer Sand, breite Schattenkante; `pots`) = nur P- oder S-Wedge,
   Weite wie tiefes Rough. Dort bleibt der Ball bei der Landung sofort stecken und ist auf der Bahn unsichtbar.
   Waste Area verhält sich wie ein Bunker (gleiche `LIE`-Werte, `TUNE.bunker`).

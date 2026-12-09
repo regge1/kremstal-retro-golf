@@ -164,7 +164,7 @@ input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:4px;b
         <button class="pbtn" id="btnLie">VOM LIE SPIELEN</button>
       </div>
       <div id="hzDrop" class="hzBox hidden">
-        <div class="small">Drop-Stelle wählen – auf der Linie zur Fahne zurück:</div>
+        <div class="small">Drop-Stelle wählen – zuerst Richtung Fairway, dann auf der Linie zur Fahne zurück:</div>
         <div id="hzPos" style="font-weight:bold"></div>
         <div class="row"><button class="pbtn" id="btnDropFwd" style="flex:1">▲ NÄHER</button><button class="pbtn" id="btnDropBack" style="flex:1">▼ ZURÜCK</button></div>
         <button class="pbtn gold" id="btnDropOk">HIER DROPPEN (+1)</button>
@@ -235,7 +235,7 @@ input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:4px;b
         <b>Wind</b> verweht den Ball in der Luft. <b>Pfeile</b> auf Fairway und Grün zeigen das Gefälle – der Ball rollt in Pfeilrichtung.<br>
         <b>Aus:</b> +1 Strafschlag, erneut von der letzten Position.<br>
         <b>Wasser:</b> Droppen (+1) an der nächsten trockenen Stelle, nicht näher zur Fahne – schrittweise weiter zurück möglich.<br>
-        <b>Baum / Wald:</b> Droppen (+1, auf der Linie zur Fahne zurück, so weit du willst) oder den Ball spielen, wie er liegt.<br>
+        <b>Baum / Wald:</b> Droppen (+1, zuerst Richtung Fairway, dann auf der Linie zur Fahne zurück, so weit du willst) oder den Ball spielen, wie er liegt.<br>
         <b>Hölzer:</b> Driver nur vom Abschlag, Holz 3/5 nur von Abschlag oder Fairway.<br>
         <b>Rough, tiefes Gras, Blumenbeet, Bunker, Wald</b> verkürzen den Schlag und machen ihn ungenauer.<br>
         Maximal <b>9 Schläge</b> pro Loch.<br><br>
@@ -1747,17 +1747,42 @@ function freeSpot(x,y,pad){
 /* ---------- Hindernisse: Baum, Wald, Wasser ----------
    Baum/Wald: Wahl zwischen „Droppen (+1)“ und „vom Lie spielen“ (Ball bleibt, wo er liegt – evtl. direkt vor Bäumen).
    Wasser: nur Droppen (+1) – Bezugspunkt ist die nächste trockene Stelle zum Eintrittspunkt, nicht näher zur Fahne.
-   Droppen: auf der Linie Fahne → Bezugspunkt schrittweise zurück, so weit man will (bis zum Abschlag). */
+   Droppen: erster Drop Richtung Fairway (ab DROP_STEP Meter, bis zur ersten freien Stelle), danach auf der Linie
+   Fahne → Bezugspunkt schrittweise zurück, so weit man will (bis zum Abschlag). */
+const DROP_STEP = 5;   // Abstand der Drop-Stellen (Meter) – auch für den ersten Schritt Richtung Fairway
 let hz=null;   // {kind, lie, ref, cands, i}
-function dropCands(ref){
+const dropOk=(x,y)=>{ const t=hole.tAt(x,y); return t!==T.FOREST && t!==T.WATER && freeSpot(x,y,1) && !isOB(x,y); };
+// Erster Drop: von der Bezugsstelle Richtung nächstes Fairway – DROP_STEP Meter, sonst weiter bis zur ersten freien Stelle.
+// Wasser: nicht näher zur Fahne als die Bezugsstelle.
+function fairwayDrop(ref, water){
+  const t0=hole.tAt(ref[0],ref[1]);
+  if(t0===T.FAIRWAY||t0===T.GREEN||t0===T.FRINGE) return null;
+  let F=null;
+  for(let r=2; r<=150 && !F; r+=2){
+    let bd=1e9;
+    for(let k=0;k<48;k++){ const a=k*Math.PI/24, x=ref[0]+Math.cos(a)*r, y=ref[1]+Math.sin(a)*r;
+      if(hole.tAt(x,y)!==T.FAIRWAY || courseOut(x,y) || isOB(x,y)) continue;
+      const d=Math.hypot(hole.cup.x-x,hole.cup.y-y); if(d<bd){ bd=d; F=[x,y,r]; } }
+  }
+  if(!F) return null;
+  const ux=(F[0]-ref[0])/F[2], uy=(F[1]-ref[1])/F[2], dc=Math.hypot(hole.cup.x-ref[0],hole.cup.y-ref[1]);
+  for(let d=Math.min(DROP_STEP,F[2]); d<=F[2]+3; d+=1){
+    const x=ref[0]+ux*d, y=ref[1]+uy*d;
+    if(water && Math.hypot(hole.cup.x-x,hole.cup.y-y)<dc-.01) continue;
+    if(dropOk(x,y)) return [x,y];
+  }
+  return null;
+}
+function dropCands(ref, water){
   const cx=hole.cup.x, cy=hole.cup.y, dx=ref[0]-cx, dy=ref[1]-cy, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L;
   const maxD=Math.max(0, Math.hypot(hole.tee.x-cx,hole.tee.y-cy)+25-L);
-  const out=[];
+  const fw=fairwayDrop(ref, water), out=fw?[fw]:[];
   for(let d=0; d<=maxD && out.length<60; d+=1){
-    const x=ref[0]+ux*d, y=ref[1]+uy*d, t=hole.tAt(x,y);
-    if(t===T.FOREST||t===T.WATER||!freeSpot(x,y,1)||isOB(x,y)) continue;
+    const x=ref[0]+ux*d, y=ref[1]+uy*d;
+    if(!dropOk(x,y)) continue;
     const pv=out[out.length-1];
-    if(!pv || Math.hypot(x-pv[0],y-pv[1])>=5) out.push([x,y]);
+    if(fw && Math.hypot(x-fw[0],y-fw[1])<3) continue;      // nicht doppelt neben dem Fairway-Drop
+    if(!pv || pv===fw || Math.hypot(x-pv[0],y-pv[1])>=DROP_STEP) out.push([x,y]);
   }
   out.push([hole.tee.x+.25, hole.tee.y]);
   return out;
@@ -1793,7 +1818,7 @@ function enterHazard(kind, lie, ref){
 function hzChoose(drop){
   if(state!=='hazard' || !hz) return;
   if(!drop){ $('treeDlg').classList.add('hidden'); hz=null; state='settle'; settleT=.4; updateHUD(); return; }
-  hz.cands=dropCands(hz.ref); hz.i=0;
+  hz.cands=dropCands(hz.ref, hz.kind==='water'); hz.i=0;
   $('hzMain').classList.add('hidden'); $('hzDrop').classList.remove('hidden');
   state='drop'; showDropPos();
 }
