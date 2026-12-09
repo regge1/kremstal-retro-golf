@@ -60,6 +60,8 @@ Das Wasser ist etwas heller als früher (`#2c8acb` statt `#2f78c0`), aber bewuss
   auch über das Loch hinaus.
 
 ## Ballflug und Rollen
+Driver und Hölzer starten flacher: Abflugwinkel × „Driver/Hölzer: Flughöhe“ (Standard 0,8, Driver 19° statt 24°,
+Scheitel ≈ 20 m, Flugzeit 2,8 s) – flacher am Anfang und am Ende, Weite unverändert.
 Eisen 2–9 starten steiler als in der Schlägertabelle (`CLUBS`): Faktor „Eisen: Flughöhe“ im Testmodus (Standard 1,35,
 z. B. Eisen 7 mit 50° statt 37°). Die Weite bleibt gleich, der Ball steigt höher und ist länger in der Luft (Wind wirkt
 dadurch etwas stärker). P- und S-Wedge starten steiler: Grundwinkel × „Wedges: Flughöhe“ (Standard 1,15) und bei kurzen Schlägen bis zu
