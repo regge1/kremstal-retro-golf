@@ -2226,8 +2226,14 @@ function render(){
     const c=CLUBS[clubIdx];
     const dx=Math.cos(aimAngle), dy=Math.sin(aimAngle);
     const L = c.putt ? Math.min(Math.hypot(hole.cup.x-ball.x,hole.cup.y-ball.y)+1, c.c) : shotLen();
+    const dk='rgba(70,35,40,.6)';
     if(c.putt){
-      for(let d=3; d<L-2.5; d+=1.5) tp(Math.floor((ball.x+dx*d)*TEX),Math.floor((ball.y+dy*d)*TEX),1,1,'rgba(255,255,255,.85)');
+      // Putten wie in der Vorlage: runde Punkte bei 25 / 50 / 75 / 100 % der größten Puttlänge (nicht nur bis zum Loch),
+      // passend zu den Strichen der Schwunganzeige; von orange (kurz) bis rot (voll)
+      const PL=puttLen(100);
+      [[.25,'#e2873a'],[.5,'#e2873a'],[.75,'#d8572e'],[1,'#d8282a']].forEach(([p,col])=>{
+        const x=Math.floor((ball.x+dx*PL*p)*TEX), y=Math.floor((ball.y+dy*PL*p)*TEX);
+        tp(x-1,y-2,2,4,col); tp(x-2,y-1,4,2,col); });
     } else {
       // wie in der Vorlage: Markierungen bei 25 / 50 / 75 % (orange) und 100 % (rot) – passend zu den Strichen der
       // runden Schwunganzeige; dunkler Punkt = normale Gesamtweite bei 100 % nach dem Ausrollen
@@ -2237,7 +2243,7 @@ function render(){
         tp(x-1,y-1,5,5,'rgba(0,0,0,.3)'); tp(x-2,y-2,5,5,ring); tp(x-1,y-1,3,3,mid); tp(x,y,1,1,ring); };
       for(const p of [.25,.5,.75]) mark(p,'#e2873a','#f0d9a8');
       mark(1,'#e0302a','#ffffff');
-      const [ex,ey]=at(totalLen(clubIdx, LIE[hole.tAt(ball.x,ball.y)].mul)/L), dk='rgba(70,35,40,.6)';
+      const [ex,ey]=at(totalLen(clubIdx, LIE[hole.tAt(ball.x,ball.y)].mul)/L);
       tp(ex-1,ey-2,2,4,dk); tp(ex-2,ey-1,4,2,dk);
     }
   }

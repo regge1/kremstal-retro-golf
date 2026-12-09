@@ -56,7 +56,8 @@ Das Wasser ist etwas heller als früher (`#2c8acb` statt `#2f78c0`), aber bewuss
   Vorgrün 1,1 · Rough 0,75 · Bunker/Waste 0,7 · Wald/Blumen 0,6 · tiefes Rough/Topfbunker 0,55), Grundbreite `win` in `CLUBS`.
 - Ziellinie: Markierungen (5×5, nicht größer als das Loch) bei 25 / 50 / 75 % (orange) und 100 % (rot) der Schlagweite – passend zu den Strichen der Schwunganzeige;
   dunkler Punkt = normale Gesamtweite bei 100 % nach dem Ausrollen (ebenes Fairway, ohne Wind; `totalLen`). Überziehen schätzt man selbst.
-  Beim Putten feine Punktlinie bis zur Fahne.
+  Beim Putten wie in der Vorlage vier runde Punkte bei 25 / 50 / 75 / 100 % der größten Puttlänge (50 m), orange bis rot –
+  auch über das Loch hinaus.
 
 ## Ballflug und Rollen
 Eisen 2–9 starten steiler als in der Schlägertabelle (`CLUBS`): Faktor „Eisen: Flughöhe“ im Testmodus (Standard 1,35,
