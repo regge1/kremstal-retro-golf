@@ -1714,6 +1714,7 @@ function hit(v){
   strokes++;
   lastPos={x:ball.x,y:ball.y};
   const ang = aimAngle - e*c.dev*DEG + (rand()*2-1)*lie.dev*DEG*(c.putt?0:1) + (rand()*2-1)*ov*3*DEG;
+  ball.wood = clubIdx<=2;
   ball.bounces=0; ball.lipT=0; ball.putt=!!c.putt; ball.puttG=!!c.putt && t===T.GREEN; ball.inHole=false;   // puttG: vom Grün geputtet → Fahne draußen
   const pw=effPower(power);
   if(c.putt){
@@ -2086,7 +2087,9 @@ function update(dt){
       break;
     }
     case 'flight':{
-      acc+=Math.min(dt,.05);
+      // Driver/Hölzer: Ball fliegt schneller (nur die Wiedergabe – Weite, Höhe und Wind bleiben gleich)
+      const fs = ball.wood && (ball.z>0||ball.vz>0) ? TUNE.woodSpd : 1;
+      acc+=Math.min(dt,.05)*fs;
       while(acc>=DT && state==='flight'){ stepBall(DT); acc-=DT; }
       break;
     }
@@ -2764,6 +2767,7 @@ const TUNE_DEF = [
   {k:'curve',                  l:'Hook/Slice-Stärke',                  min:0,   max:2.5, step:.05,  d:.8},
   {k:'g',      g:'Ballflug',   l:'Schwerkraft (kleiner = länger in der Luft)', min:10, max:80, step:1, d:20},
   {k:'dist',                   l:'Schlagweite aller Schläger (Faktor)', min:.6, max:1.4, step:.01,  d:1},
+  {k:'woodSpd',                l:'Driver/Hölzer: Fluggeschwindigkeit (Faktor)', min:1, max:2, step:.05, d:1.3},
   {k:'woodH',                  l:'Driver/Hölzer: Flughöhe (Faktor für Abflugwinkel)', min:.5, max:1.3, step:.05, d:.8},
   {k:'ironH',                  l:'Eisen: Flughöhe (Faktor für Abflugwinkel)', min:.8, max:1.6, step:.05, d:1.35},
   {k:'wedgeH',                  l:'Wedges: Flughöhe (Faktor für Abflugwinkel)', min:.8, max:1.4, step:.05, d:1.15},
