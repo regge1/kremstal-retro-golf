@@ -1463,9 +1463,10 @@ function viewFor(a){
 }
 // Schwung-Bild aus Haltung (addr/back/fin) und vergangener Zeit – feste Abfolge
 function swingFrame(p, el, putt){
-  if(putt) return p==='back' ? (el<.1?'paddr':'pback') : p==='fin' ? (el<.05?'paddr':'pfol') : 'paddr';
+  if(putt) return p==='back' ? (el<.1?'paddr':'pback') : p==='down' ? (el<.15?'pback':'paddr') : p==='fin' ? 'pfol' : 'paddr';
   if(p==='back') return el<.07?'addr': el<.16?'half':'top';
-  if(p==='fin')  return el<.03?'half': el<.07?'imp': el<.14?'fol':'fin';
+  if(p==='down') return el<.12?'top':'half';                                   // Abschwung bis kurz vor dem Treffen
+  if(p==='fin')  return el<.06?'imp': el<.14?'fol':'fin';
   return 'addr';
 }
 let poseShown='', poseT=0;
@@ -1655,10 +1656,17 @@ function prepareShot(first){
 function beginPlay(){ $('banner').classList.add('hidden'); state='aim'; aimT=0; updateHUD(); }
 
 let swingMarks=null;       // Striche am Bogen: wo Stärke (p) und Treffer (a) getippt wurden (bleiben bis zum nächsten Schwung)
+// Nach dem Treffer-Tipp schwingt die Figur erst durch (wie in der Vorlage), der Ball fliegt nach STRIKE_T Sekunden ab
+const STRIKE_T = .3;
+let strikeV=0, strikeT=0;
 function startSwing(){ if(state!=='aim') return; camFree=false; swingMarks=null; state='power'; meter.v=0; meter.dir=1; pose='back'; updateHUD(); }
 function swingTap(){
   if(state==='power'){ power=clamp(meter.v,1,OVER); swingMarks={p:power, a:null}; state='accuracy'; updateHUD(); }
-  else if(state==='accuracy'){ hit(meter.v); }
+  else if(state==='accuracy'){ strike(meter.v); }
+}
+function strike(v){
+  meter.v=v; strikeV=v; strikeT=0; if(swingMarks) swingMarks.a=v;
+  state='strike'; pose='down'; updateHUD();
 }
 // Überziehen (>100 %) bringt etwas mehr Weite, macht die grüne Zone aber schmaler und den Schlag unruhiger
 const effPower = p => p<=100 ? p : 100+(p-100)*TUNE.over;
@@ -1667,7 +1675,7 @@ const overF = p => p>100 ? (p-100)/(OVER-100) : 0;
 function curWin(){
   const c=CLUBS[clubIdx], t=hole?hole.tAt(ball.x,ball.y):T.TEE;
   const wood = clubIdx<=2 && t!==T.FAIRWAY && t!==T.TEE;
-  return c.win*WINF*(wood?.2:1)*(1-.5*overF(state==='accuracy'?power:0));
+  return c.win*WINF*(wood?.2:1)*(1-.5*overF(state==='accuracy'||state==='strike'?power:0));
 }
 // Putten: Weite aus der Stärke (bei wenig Kraft feiner dosierbar) und nötiges Anfangstempo auf dem Grün
 const puttLen = p => CLUBS[PUTTER].c*Math.pow(clamp(effPower(p),0,130)/100, TUNE.putExp);
@@ -1906,7 +1914,7 @@ const PIN_TX = 22, PIN_R = .18, PIN_RF = .4, PIN_H = PIN_TX/(TEX*BALL_VZ);
 function flagIsOut(){
   if(ball.putt && ball.puttG && state!=='holed') return true;
   const t=hole.tAt(ball.x,ball.y);
-  if(state==='aim'||state==='power'||state==='accuracy') return t===T.GREEN && clubIdx===PUTTER;
+  if(state==='aim'||state==='power'||state==='accuracy'||state==='strike') return t===T.GREEN && clubIdx===PUTTER;
   return state==='settle' && t===T.GREEN;
 }
 function pinHit(px,py){
@@ -2049,7 +2057,11 @@ function update(dt){
     case 'accuracy':{
       // Zeiger läuft in ca. 1 s zurück zur grünen Zone unten
       meter.v-=TUNE.acc*(clubIdx===PUTTER?.85:1)*dt;
-      if(meter.v<-20){ meter.v=-20; hit(-20); }
+      if(meter.v<-20){ strike(-20); }
+      break;
+    }
+    case 'strike':{
+      strikeT+=dt; if(strikeT>=STRIKE_T) hit(strikeV);
       break;
     }
     case 'flight':{
@@ -2107,7 +2119,7 @@ let camFree=false;          // true = Spieler hat die Ansicht selbst verschoben
 function updateCamera(dt){
   let tx, ty, k=3;
   if(camFree && canPan()){ clampCamHole(); return; }
-  if(state==='aim'||state==='power'||state==='accuracy'){
+  if(state==='aim'||state==='power'||state==='accuracy'||state==='strike'){
     if(state==='aim') aimT+=dt;
     const f=camTarget(); tx=f.x; ty=f.y; k = state==='aim' ? 2.2 : 5;
   }
@@ -2186,7 +2198,7 @@ function render(){
   }
 
   // Zielhilfe
-  if(state==='aim'||state==='power'||state==='accuracy'){
+  if(state==='aim'||state==='power'||state==='accuracy'||state==='strike'){
     const c=CLUBS[clubIdx];
     const dx=Math.cos(aimAngle), dy=Math.sin(aimAngle);
     const L = c.putt ? Math.min(Math.hypot(hole.cup.x-ball.x,hole.cup.y-ball.y)+1, c.c) : shotLen();
@@ -2307,7 +2319,7 @@ function drawMeter(){
   // Hilfsmarke: Stärke bis zur Fahne
   const cl=CLUBS[clubIdx], lie=LIE[hole.tAt(ball.x,ball.y)];
   const dist=Math.hypot(hole.cup.x-ball.x,hole.cup.y-ball.y);
-  if((state==='aim'||state==='power'||state==='accuracy')){
+  if((state==='aim'||state==='power'||state==='accuracy'||state==='strike')){
     const need = cl.putt ? puttNeed(dist) : dist/(cl.c*lie.mul)*100;
     if(need<=100){
       const a=mAng(need), r0=R+lw*.5, r1=R+lw*.95;
@@ -2324,14 +2336,14 @@ function drawMeter(){
     c.strokeStyle="#0a1810"; c.lineWidth=W*.032; c.stroke(); c.strokeStyle="#ffe27a"; c.lineWidth=W*.014; c.stroke();
   }
   // Zeiger
-  if(state==='power'||state==='accuracy'){
+  if(state==='power'||state==='accuracy'||state==='strike'){
     const a=mAng(meter.v);
     c.beginPath(); c.moveTo(cx+Math.cos(a)*(R-lw*.9),cy+Math.sin(a)*(R-lw*.9)); c.lineTo(cx+Math.cos(a)*(R+lw*.7),cy+Math.sin(a)*(R+lw*.7));
     c.strokeStyle='#0a1810'; c.lineWidth=W*.026; c.stroke();     // feiner Zeiger
     c.strokeStyle='#ffffff'; c.lineWidth=W*.011; c.stroke();
   }
   // Distanz in der Mitte
-  const showP = state==='power' ? meter.v : state==='accuracy' ? power : 100;
+  const showP = state==='power' ? meter.v : state==='accuracy'||state==='strike' ? power : 100;
   const dm = (cl.putt ? puttLen(showP) : cl.c*lie.mul*effPower(showP)/100)*UNIT_M;
   c.fillStyle='#f4eed6';
   c.font=`bold ${Math.round(W*.15)}px "Lucida Console","Courier New",monospace`;

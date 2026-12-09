@@ -34,6 +34,7 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
   der Ball steigt sichtbar darüber auf (wie in der Vorlage). Ball = schlichtes weißes 3×3-Quadrat (immer gleich groß),
   Schatten = gleich großes dunkles Quadrat direkt darunter am Boden. Sichtbare Höhe `BALL_VZ` = 1,2 (doppelt wie früher, nur Grafik).
   Scrollen per Ziehen/Mausrad, im Spiel nur rund ums aktuelle Loch (Bildmitte max. `SCROLL_RAND` = 15 m über Abschlag, Grün, Spiellinie und Ball hinaus, ≈ ½ Bildschirm – spart Kachelaufbau); im Werkzeug ganze Karte. Sichtbreite Standard 175; Figur im selben Pixelraster wie die Karte (`SZ=Z`).
+- Schwung: nach dem Treffer-Tipp 0,3 s Abschwung (`STRIKE_T`, Zustand `strike`), dann Abflug.
 - Grüns ≈ 9 Figurenhöhen (`KG = 2.3`), einheitlich hellgrün; Gefälle-Pfeile nur dezent.
 - Schläger: Driver (nur vom Abschlag), Holz 3/5 (nur Abschlag/Fairway), Eisen 2–9, P-/S-Wedge, Putter. Kein Hybrid.
 - Abschlag-Richtung immer entlang des Fairways (außer das Grün ist erreichbar).
