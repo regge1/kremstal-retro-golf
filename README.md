@@ -51,6 +51,9 @@ Das Wasser ist etwas heller als früher (`#2c8acb` statt `#2f78c0`), aber bewuss
 ## Schwunganzeige und Ziellinie
 - Nach dem Treffer-Tipp schwingt die Figur erst sichtbar durch (Abschwung), der Ball fliegt nach 0,3 s ab (`STRIKE_T`).
 - Danach bleibt die runde Schwunganzeige unverändert stehen (Zonen, Striche, Weite) bis zum nächsten Schlag.
+- Die grüne Zone (gerader Schlag) hängt von Schläger und Lage ab: Wedges breit (leicht zu treffen), Driver vom Abschlag breit,
+  Eisen auf dem Fairway breiter als im Rough; Holz im Rough ganz schmal. Lage-Faktor `zw` in `LIE` (Abschlag 1,3 · Fairway 1,15 ·
+  Vorgrün 1,1 · Rough 0,75 · Bunker/Waste 0,7 · Wald/Blumen 0,6 · tiefes Rough/Topfbunker 0,55), Grundbreite `win` in `CLUBS`.
 
 ## Ballflug und Rollen
 Eisen 2–9 starten steiler als in der Schlägertabelle (`CLUBS`): Faktor „Eisen: Flughöhe“ im Testmodus (Standard 1,35,

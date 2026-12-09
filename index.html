@@ -391,25 +391,26 @@ const DEG = Math.PI / 180;
 const W = 320;               // Kartenbreite in Einheiten
 
 const T = {FOREST:0, ROUGH:1, FAIRWAY:2, GREEN:3, TEE:4, BUNKER:5, WATER:6, FLOWERS:7, DEEP:8, FRINGE:9, WASTE:10, PATH:11, POT:12};
-// mul = Weitenfaktor, dev = Streuung (Grad), fr = Rollreibung, keep = Tempo nach Aufprall, bnc = Sprungfaktor, sk = Faktor für Gefälle
+// mul = Weitenfaktor, dev = Streuung (Grad), fr = Rollreibung, keep = Tempo nach Aufprall, bnc = Sprungfaktor, sk = Faktor für Gefälle,
+// zw = Faktor für die Breite der grünen Zone (gute Lage = breiter, schlechte Lage = schmaler)
 const LIE = [
-  {n:'Wald',        mul:.75, dev:4,   fr:70,  keep:.40, bnc:.5,  sk:0},
-  {n:'Rough',       mul:.88, dev:1.5, fr:50,  keep:.50, bnc:.6,  sk:0},
-  {n:'Fairway',     mul:1,   dev:0,   fr:30,  keep:.90, bnc:1,   sk:5},
-  {n:'Grün',        mul:1,   dev:0,   fr:10,  keep:.80, bnc:1,   sk:.7},
-  {n:'Abschlag',    mul:1,   dev:0,   fr:30,  keep:.90, bnc:1,   sk:0},
-  {n:'Bunker',      mul:.6,  dev:3,   fr:200, keep:.05, bnc:0,   sk:0},
-  {n:'Wasser',      mul:1,   dev:0,   fr:500, keep:0,   bnc:0,   sk:0},
-  {n:'Blumenbeet',  mul:.6,  dev:5,   fr:110, keep:.25, bnc:.3,  sk:0},
-  {n:'Tiefes Rough',mul:.6,  dev:4,   fr:90,  keep:.20, bnc:.25, sk:0},   // nur P-/S-Wedge
-  {n:'Vorgrün',     mul:.95, dev:0,   fr:18,  keep:.85, bnc:1,   sk:.7},
-  {n:'Waste-Area',  mul:.6,  dev:3,   fr:200, keep:.05, bnc:0,   sk:0},   // verhält sich wie ein Bunker
-  {n:'Weg',         mul:.95, dev:1,   fr:25,  keep:.70, bnc:.8,  sk:0},
-  {n:'Tiefer Bunker',mul:.6, dev:4,   fr:200, keep:.05, bnc:0,   sk:0}    // Topfbunker: Weite wie tiefes Rough, nur P-/S-Wedge
+  {n:'Wald',        mul:.75, dev:4,   fr:70,  keep:.40, bnc:.5,  sk:0, zw:0.6},
+  {n:'Rough',       mul:.88, dev:1.5, fr:50,  keep:.50, bnc:.6,  sk:0, zw:0.75},
+  {n:'Fairway',     mul:1,   dev:0,   fr:30,  keep:.90, bnc:1,   sk:5, zw:1.15},
+  {n:'Grün',        mul:1,   dev:0,   fr:10,  keep:.80, bnc:1,   sk:.7, zw:1},
+  {n:'Abschlag',    mul:1,   dev:0,   fr:30,  keep:.90, bnc:1,   sk:0, zw:1.3},
+  {n:'Bunker',      mul:.6,  dev:3,   fr:200, keep:.05, bnc:0,   sk:0, zw:0.7},
+  {n:'Wasser',      mul:1,   dev:0,   fr:500, keep:0,   bnc:0,   sk:0, zw:1},
+  {n:'Blumenbeet',  mul:.6,  dev:5,   fr:110, keep:.25, bnc:.3,  sk:0, zw:0.6},
+  {n:'Tiefes Rough',mul:.6,  dev:4,   fr:90,  keep:.20, bnc:.25, sk:0, zw:0.55},   // nur P-/S-Wedge
+  {n:'Vorgrün',     mul:.95, dev:0,   fr:18,  keep:.85, bnc:1,   sk:.7, zw:1.1},
+  {n:'Waste-Area',  mul:.6,  dev:3,   fr:200, keep:.05, bnc:0,   sk:0, zw:0.7},   // verhält sich wie ein Bunker
+  {n:'Weg',         mul:.95, dev:1,   fr:25,  keep:.70, bnc:.8,  sk:0, zw:1},
+  {n:'Tiefer Bunker',mul:.6, dev:4,   fr:200, keep:.05, bnc:0,   sk:0, zw:0.55}    // Topfbunker: Weite wie tiefes Rough, nur P-/S-Wedge
 ];
 // c = Carry in m bei 100 %, a = Abflugwinkel, roll = Ausrollfaktor, dev = max. Fehlwinkel, curve = Hook/Slice, win = Breite grüne Zone
 const CLUBS = [
-  {n:'Driver',  c:230, a:24, roll:.38, dev:6,   curve:16, win:2.2, tee:true},   // nur vom Abschlag
+  {n:'Driver',  c:230, a:24, roll:.38, dev:6,   curve:16, win:3.0, tee:true},   // nur vom Abschlag
   {n:'Holz 3',  c:210, a:26, roll:.36, dev:5.5, curve:14, win:2.5},
   {n:'Holz 5',  c:195, a:28, roll:.34, dev:5.3, curve:13, win:2.6},
   {n:'Eisen 2', c:185, a:29, roll:.32, dev:5.2, curve:13, win:2.6},
@@ -420,8 +421,8 @@ const CLUBS = [
   {n:'Eisen 7', c:135, a:37, roll:.26, dev:4,   curve:10, win:3.3},
   {n:'Eisen 8', c:125, a:40, roll:.24, dev:3.8, curve:9,  win:3.4},
   {n:'Eisen 9', c:115, a:43, roll:.22, dev:3.5, curve:8,  win:3.6},
-  {n:'P-Wedge', c:100, a:48, roll:.18, dev:3.2, curve:6,  win:4.0},
-  {n:'S-Wedge', c:75,  a:55, roll:.12, dev:3,   curve:5,  win:4.4},
+  {n:'P-Wedge', c:100, a:48, roll:.18, dev:3.2, curve:6,  win:4.6},
+  {n:'S-Wedge', c:75,  a:55, roll:.12, dev:3,   curve:5,  win:5.0},
   {n:'Putter',  c:45,  a:0,  roll:1,   dev:2.5, curve:0,  win:5.0, putt:true}
 ];
 const PUTTER = CLUBS.length - 1;
@@ -1672,11 +1673,12 @@ function strike(v){
 // Überziehen (>100 %) bringt etwas mehr Weite, macht die grüne Zone aber schmaler und den Schlag unruhiger
 const effPower = p => p<=100 ? p : 100+(p-100)*TUNE.over;
 const overF = p => p>100 ? (p-100)/(OVER-100) : 0;
-// Hölzer (Driver, Holz 3/5) abseits von Fairway/Abschlag: nur minimale grüne Zone
+// Breite der grünen Zone: Schläger (win: Wedges breit, Hölzer schmal) × Lage (zw: Abschlag/Fairway breiter, Rough/Bunker schmaler).
+// Hölzer (Driver, Holz 3/5) abseits von Fairway/Abschlag: nur minimale grüne Zone. Überziehen macht sie schmaler.
 function curWin(){
   const c=CLUBS[clubIdx], t=hole?hole.tAt(ball.x,ball.y):T.TEE;
   const wood = clubIdx<=2 && t!==T.FAIRWAY && t!==T.TEE;
-  return c.win*WINF*(wood?.2:1)*(1-.5*overF(state==='accuracy'||state==='strike'?power:0));
+  return c.win*WINF*(c.putt?1:LIE[t].zw)*(wood?.2:1)*(1-.5*overF(state==='accuracy'||state==='strike'?power:0));
 }
 // Putten: Weite aus der Stärke (bei wenig Kraft feiner dosierbar) und nötiges Anfangstempo auf dem Grün
 const puttLen = p => CLUBS[PUTTER].c*Math.pow(clamp(effPower(p),0,130)/100, TUNE.putExp);
@@ -2306,8 +2308,9 @@ function drawMeter(){
   arc(-22,OVER+2,'#0a1810',lw+W*.04);
   arc(-21,OVER+1,'#1d3324');
   // Genauigkeitszone
-  const win=curWin()/2;
-  arc(-20,-9,'#b8352a'); arc(-9,-win,'#df8a2a'); arc(-win,win,'#46c450'); arc(win,9,'#df8a2a'); arc(9,14,'#b8352a');
+  // grün = Treffer gerade, orange = leichter Hook/Slice (4 breit), rot = starker Hook/Slice
+  const win=Math.min(curWin()/2,13), ow=Math.min(win+4,19);
+  arc(-20,14,'#b8352a'); arc(-ow,Math.min(ow,14),'#df8a2a'); arc(-win,Math.min(win,14),'#46c450');
   // Überzieh-Bereich
   arc(100,OVER,'#c8362a');
   // Skala
