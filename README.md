@@ -51,7 +51,7 @@ Das Wasser ist etwas heller als früher (`#2c8acb` statt `#2f78c0`), aber bewuss
 ## Ballflug und Rollen
 Eisen 2–9 starten steiler als in der Schlägertabelle (`CLUBS`): Faktor „Eisen: Flughöhe“ im Testmodus (Standard 1,35,
 z. B. Eisen 7 mit 50° statt 37°). Die Weite bleibt gleich, der Ball steigt höher und ist länger in der Luft (Wind wirkt
-dadurch etwas stärker). P- und S-Wedge starten steiler: Grundwinkel × „Wedges: Flughöhe“ (Standard 1,2) und bei kurzen Schlägen bis zu
+dadurch etwas stärker). P- und S-Wedge starten steiler: Grundwinkel × „Wedges: Flughöhe“ (Standard 1,15) und bei kurzen Schlägen bis zu
 „Wedges: Extra-Höhe“ Grad mehr (Standard 25° bei 0 % Stärke, anteilig, max. 75°). Nach der Landung springt der Ball wie in der Vorlage
 einmal deutlich wieder hoch („Aufsprung-Höhe“ im Testmodus, Standard 0,28 des Aufpralltempos; Driver auf dem Fairway: ≈ 2 m hoch,
 ≈ 13 m weit), danach kaum noch, und läuft sanft aus (Reibung je Lage + Bremse mit dem Tempo). Auf Grün und Vorgrün springt er
