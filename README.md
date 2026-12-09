@@ -50,6 +50,7 @@ Das Wasser ist etwas heller als früher (`#2c8acb` statt `#2f78c0`), aber bewuss
 
 ## Schwunganzeige und Ziellinie
 - Nach dem Treffer-Tipp schwingt die Figur erst sichtbar durch (Abschwung), der Ball fliegt nach 0,3 s ab (`STRIKE_T`).
+- Danach bleibt die runde Schwunganzeige unverändert stehen (Zonen, Striche, Weite) bis zum nächsten Schlag.
 
 ## Ballflug und Rollen
 Eisen 2–9 starten steiler als in der Schlägertabelle (`CLUBS`): Faktor „Eisen: Flughöhe“ im Testmodus (Standard 1,35,

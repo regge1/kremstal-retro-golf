@@ -1640,7 +1640,7 @@ function autoAim(){
   if(best){ clubIdx=best.k; aimAngle=best.a; } else { clubIdx=m0; aimAngle=toCup; }
 }
 function prepareShot(first){
-  camFree=false; aimT=0; swingMarks=null;   // Striche vom letzten Schlag weg
+  camFree=false; aimT=0; swingMarks=null; meterFrozen=false;   // Striche vom letzten Schlag weg
   ball.vx=ball.vy=ball.vz=0; ball.z=0;
   golfer={x:ball.x, y:ball.y};
   pose='addr';
@@ -1656,10 +1656,11 @@ function prepareShot(first){
 function beginPlay(){ $('banner').classList.add('hidden'); state='aim'; aimT=0; updateHUD(); }
 
 let swingMarks=null;       // Striche am Bogen: wo Stärke (p) und Treffer (a) getippt wurden (bleiben bis zum nächsten Schwung)
+let meterFrozen=false;     // nach dem Treffer-Tipp bleibt die Schwunganzeige unverändert stehen bis zum nächsten Schlag
 // Nach dem Treffer-Tipp schwingt die Figur erst durch (wie in der Vorlage), der Ball fliegt nach STRIKE_T Sekunden ab
 const STRIKE_T = .3;
 let strikeV=0, strikeT=0;
-function startSwing(){ if(state!=='aim') return; camFree=false; swingMarks=null; state='power'; meter.v=0; meter.dir=1; pose='back'; updateHUD(); }
+function startSwing(){ if(state!=='aim') return; camFree=false; swingMarks=null; meterFrozen=false; state='power'; meter.v=0; meter.dir=1; pose='back'; updateHUD(); }
 function swingTap(){
   if(state==='power'){ power=clamp(meter.v,1,OVER); swingMarks={p:power, a:null}; state='accuracy'; updateHUD(); }
   else if(state==='accuracy'){ strike(meter.v); }
@@ -2293,9 +2294,11 @@ const mcv=$('meterCv'), mctx=mcv.getContext('2d');
 const mAng = v => (90+v*2.1)*DEG;
 function drawMeter(){
   const css=mcv.clientWidth||124, W=Math.round(css*dpr);
+  if(meterFrozen && mcv.width===W) return;          // nach dem Schlag bleibt alles so stehen, wie es war
   if(mcv.width!==W){ mcv.width=W; mcv.height=W; }
   const c=mctx; c.clearRect(0,0,W,W);
   if(!hole) return;
+  if(state==='strike') meterFrozen=true;            // dieses Bild ist das letzte bis zum nächsten Schlag
   const cx=W/2, cy=W/2, R=W*.32, lw=W*.11;
   const arc=(a,b,col,w,r)=>{ c.beginPath(); c.arc(cx,cy,r||R,mAng(a),mAng(b)); c.strokeStyle=col; c.lineWidth=w||lw; c.stroke(); };
   c.lineCap="butt";
