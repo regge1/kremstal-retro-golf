@@ -168,6 +168,7 @@ Der Ordner `referenz/` enthält nur Kopien der Referenzvideos plus einen kleinen
   (bis ca. 6 m Flughöhe – so hoch, wie sie neben dem Ball gezeichnet ist –, 0,4 m Abstand); rollend gilt die dünne Stange. Ein Ball, der sie trifft, prallt
   nur leicht ab – quer zur Stange bleibt sein Tempo größtenteils, frontal kommt nur ¼ zurück. Ist er danach langsam genug,
   fällt er direkt ins Loch („An die Stange – und drin!“); zu schnell oder seitlich gestreift springt er weg.
+  Rollt der Ball hinter dem Loch vorbei, verdeckt ihn die Stange (er rollt „darunter“ durch).
 - **Tiefes Rough (dunkelgrün):** nur P- oder S-Wedge wählbar, weniger Weite, mehr Streuung.
 - **Ball im tiefen Rough / tiefen Bunker:** bleibt bei der Landung sofort stecken und ist auf der Bahn nicht zu sehen
   (nur in der Lage-Anzeige oben).

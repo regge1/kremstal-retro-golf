@@ -2210,12 +2210,15 @@ function render(){
   for(let y=-2;y<=2;y++) for(let x=-3;x<=3;x++){ const d=Math.hypot(x/2.7,y/2.35); if(d<1) tp(hx+x,hy+y,1,1, y<=-1?'#050504':d>.72?'#3a3a2c':'#1a1a14'); }
   tp(hx-1,hy+3,3,1,"rgba(255,255,255,.45)"); tp(hx-2,hy+2,1,1,"rgba(255,255,255,.3)"); tp(hx+2,hy+2,1,1,"rgba(255,255,255,.3)");
   const flagOut = flagIsOut();
-  if(!flagOut){
-    tp(hx+1,hy+1,7,1,'rgba(0,0,0,.22)'); tp(hx+4,hy+2,6,1,'rgba(0,0,0,.15)');      // Schatten der Stange
+  const drawPin=()=>{
     tp(hx,hy-PIN_TX,1,PIN_TX,'#f4f4f0'); tp(hx+1,hy-PIN_TX,1,PIN_TX,'#b9bcc2');    // Stange
     tp(hx,hy-23,2,1,'#e0b04a');                                                    // Knauf
     for(let r=0;r<6;r++){ const w=r<3?9:9-(r-2); tp(hx+2,hy-22+r,w,1,r===0?'#ff6a5e':r>=4?'#a82a22':'#e8453c'); tp(hx+1+w,hy-22+r,1,1,'#a82a22'); }
     tp(hx+5,hy-20,3,2,'#f4f4f0');                                                  // Lochnummer-Feld
+  };
+  if(!flagOut){
+    tp(hx+1,hy+1,7,1,'rgba(0,0,0,.22)'); tp(hx+4,hy+2,6,1,'rgba(0,0,0,.15)');      // Schatten der Stange
+    drawPin();
   }
 
   // Zielhilfe
@@ -2271,6 +2274,8 @@ function render(){
     if(ball.z>0.3) bp(0,0,3,3,'rgba(0,0,0,.45)',gY); else bp(0,3,3,1,'rgba(0,0,0,.25)',gY);
     bp(0,0,3,3,'#ffffff');
     coverTrees(ox,oy,Z, gX-3*Z, aY-3*Z, 7*Z, gY-aY+6*Z, by, ball.z);   // Ball unter Baumkronen / hinter Büschen
+    // Ball liegt (vom Betrachter aus) hinter dem Loch: die Fahnenstange steht davor und verdeckt ihn
+    if(!flagOut && ball.y<hole.cup.y && Math.abs(ball.x-hole.cup.x)<6) drawPin();
   }
 
   if(state==='edit') drawEditor(ox,oy,s,Z);
