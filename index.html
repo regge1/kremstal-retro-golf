@@ -2222,14 +2222,12 @@ function render(){
   if(!ball.inHole && !ballHidden && state!=='menu' && state!=='edit'){
     // Ball auf ganze Bildschirmpixel statt aufs Kartenraster setzen – sonst springt er beim langsamen Rollen
     // von Texel zu Texel (wirkt ruckartig, weil die Kamera fließend mitfährt). Form bleibt in Texel-Größe.
-    const by=Math.floor(ball.y*TEX), gX=Math.round(ox+ball.x*s-Z/2), gY=Math.round(oy+ball.y*s-Z/2), aY=Math.round(gY-ball.z*.6*s);
+    const by=Math.floor(ball.y*TEX), gX=Math.round(ox+ball.x*s-Z*1.5), gY=Math.round(oy+ball.y*s-Z*1.5), aY=Math.round(gY-ball.z*.6*s);
     const bp=(x,y,w,h,col,Y)=>{ ctx.fillStyle=col; ctx.fillRect(gX+x*Z, (Y??aY)+y*Z, w*Z, h*Z); };
-    if(ball.z>0.3) bp(-1,0,3,1,'rgba(0,0,0,.35)',gY); else bp(-1,1,3,1,'rgba(0,0,0,.25)',gY);
-    const big = ball.z>10 ? 1 : 0;
-    // runder Ball (3×3) mit Glanzpunkt und Schattenseite, hoch in der Luft etwas größer
-    bp(-1-big,-1,3+2*big,3,'#ffffff'); bp(-big,-1-big,1+2*big,5+2*big-2,'#ffffff');
-    bp(1+big,0,1,2,'#c9ccd2'); bp(0,1+big,2,1,'#c9ccd2');
-    bp(-1-big,-1,1,1,'#ffffff');
+    // wie in der Vorlage: Ball = schlichtes weißes Quadrat (3×3, immer gleich groß ≈ Ballgröße der Vorlage),
+    // Schatten = gleich großes dunkles Quadrat am Boden direkt darunter
+    if(ball.z>0.3) bp(0,0,3,3,'rgba(0,0,0,.45)',gY); else bp(0,3,3,1,'rgba(0,0,0,.25)',gY);
+    bp(0,0,3,3,'#ffffff');
     coverTrees(ox,oy,Z, gX-3*Z, aY-3*Z, 7*Z, gY-aY+6*Z, by, ball.z);   // Ball unter Baumkronen / hinter Büschen
   }
 

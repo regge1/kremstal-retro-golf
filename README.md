@@ -141,7 +141,7 @@ Jede Bahn wird am Abschlag angesetzt, Richtung Grün gedreht und auf ihre echte 
 beieinander liegen, gewinnt das wichtigere Gelände (Abschlag > Grün > Vorgrün > Wasser > Sand > Fairway > Rough > Wald),
 damit Grüns, Teiche und Bunker nicht abgeschnitten werden (z. B. Doppelgrün 4/6). Die Karte wird in Kacheln erst bei Bedarf
 erzeugt. Die Kamera zeigt nur einen Ausschnitt (≈ 90 m breit, Sichtbreite 175 im Testmodus), startet bei der Spielfigur, schwenkt dann zum
-Zielpunkt, beim Schwung zurück zur Figur und folgt im Flug dem Schatten des Balls am Boden – so sieht man den Ball hoch darüber aufsteigen und wieder fallen. Weiter schauen: über den Platz ziehen – im Spiel nur rund ums aktuelle Loch (ca. ½ Bildschirm hinter Abschlag bzw. Grün, der Ball ist immer erreichbar; spart Rechenzeit am Handy), im Werkzeug die ganze Karte. Kein Zoom beim Putten.
+Zielpunkt, beim Schwung zurück zur Figur und folgt im Flug dem Schatten des Balls am Boden – so sieht man den Ball hoch darüber aufsteigen und wieder fallen. Der Ball ist ein schlichtes weißes Quadrat, sein Schatten ein gleich großes dunkles Quadrat. Weiter schauen: über den Platz ziehen – im Spiel nur rund ums aktuelle Loch (ca. ½ Bildschirm hinter Abschlag bzw. Grün, der Ball ist immer erreichbar; spart Rechenzeit am Handy), im Werkzeug die ganze Karte. Kein Zoom beim Putten.
 
 Maßstab: Physik in Metern, Grafik mit 3 Texeln pro Meter (`TEX`). Die Grüns sind bewusst größer als in echt (Faktor `KG`),
 damit das Verhältnis Grün : Spielfigur dem Vorbild entspricht (Grün ≈ 9 Figurenhöhen breit, Putter-Reichweite 50 m). Ein Schlag dauert wie im
