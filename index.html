@@ -1900,7 +1900,9 @@ function outOfBounds(){ return courseOut(ball.x,ball.y); }
 // Stange so „stark“ wie sie gezeichnet ist: 22 Texel hoch (Ballhöhe wird mit 0,6 × z dargestellt → ≈ 12 m Flughöhe),
 // 2 Texel breit. Im Flug zählt daher ein Treffer, wenn Ball und gezeichnete Stange sich berühren (PIN_RF);
 // rollt der Ball, gilt weiter die dünne Stange (PIN_R), damit nicht mehr Bälle als bisher am Stock ins Loch fallen.
-const PIN_TX = 22, PIN_R = .18, PIN_RF = .4, PIN_H = PIN_TX/(TEX*.6);
+// BALL_VZ: sichtbare Höhe des Balls (Texel je Meter Höhe ÷ TEX) – wie in der Vorlage deutlich über dem Schatten
+const BALL_VZ = 1.2;
+const PIN_TX = 22, PIN_R = .18, PIN_RF = .4, PIN_H = PIN_TX/(TEX*BALL_VZ);
 function flagIsOut(){
   if(ball.putt && ball.puttG && state!=='holed') return true;
   const t=hole.tAt(ball.x,ball.y);
@@ -2222,7 +2224,7 @@ function render(){
   if(!ball.inHole && !ballHidden && state!=='menu' && state!=='edit'){
     // Ball auf ganze Bildschirmpixel statt aufs Kartenraster setzen – sonst springt er beim langsamen Rollen
     // von Texel zu Texel (wirkt ruckartig, weil die Kamera fließend mitfährt). Form bleibt in Texel-Größe.
-    const by=Math.floor(ball.y*TEX), gX=Math.round(ox+ball.x*s-Z*1.5), gY=Math.round(oy+ball.y*s-Z*1.5), aY=Math.round(gY-ball.z*.6*s);
+    const by=Math.floor(ball.y*TEX), gX=Math.round(ox+ball.x*s-Z*1.5), gY=Math.round(oy+ball.y*s-Z*1.5), aY=Math.round(gY-ball.z*BALL_VZ*s);
     const bp=(x,y,w,h,col,Y)=>{ ctx.fillStyle=col; ctx.fillRect(gX+x*Z, (Y??aY)+y*Z, w*Z, h*Z); };
     // wie in der Vorlage: Ball = schlichtes weißes Quadrat (3×3, immer gleich groß ≈ Ballgröße der Vorlage),
     // Schatten = gleich großes dunkles Quadrat am Boden direkt darunter

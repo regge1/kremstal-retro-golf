@@ -141,7 +141,7 @@ Jede Bahn wird am Abschlag angesetzt, Richtung Grün gedreht und auf ihre echte 
 beieinander liegen, gewinnt das wichtigere Gelände (Abschlag > Grün > Vorgrün > Wasser > Sand > Fairway > Rough > Wald),
 damit Grüns, Teiche und Bunker nicht abgeschnitten werden (z. B. Doppelgrün 4/6). Die Karte wird in Kacheln erst bei Bedarf
 erzeugt. Die Kamera zeigt nur einen Ausschnitt (≈ 90 m breit, Sichtbreite 175 im Testmodus), startet bei der Spielfigur, schwenkt dann zum
-Zielpunkt, beim Schwung zurück zur Figur und folgt im Flug dem Schatten des Balls am Boden – so sieht man den Ball hoch darüber aufsteigen und wieder fallen. Der Ball ist ein schlichtes weißes Quadrat, sein Schatten ein gleich großes dunkles Quadrat. Weiter schauen: über den Platz ziehen – im Spiel nur rund ums aktuelle Loch (ca. ½ Bildschirm hinter Abschlag bzw. Grün, der Ball ist immer erreichbar; spart Rechenzeit am Handy), im Werkzeug die ganze Karte. Kein Zoom beim Putten.
+Zielpunkt, beim Schwung zurück zur Figur und folgt im Flug dem Schatten des Balls am Boden – so sieht man den Ball hoch darüber aufsteigen und wieder fallen. Der Ball ist ein schlichtes weißes Quadrat, sein Schatten ein gleich großes dunkles Quadrat; die Höhe wird doppelt so stark dargestellt wie früher (nur Grafik, Weite unverändert). Weiter schauen: über den Platz ziehen – im Spiel nur rund ums aktuelle Loch (ca. ½ Bildschirm hinter Abschlag bzw. Grün, der Ball ist immer erreichbar; spart Rechenzeit am Handy), im Werkzeug die ganze Karte. Kein Zoom beim Putten.
 
 Maßstab: Physik in Metern, Grafik mit 3 Texeln pro Meter (`TEX`). Die Grüns sind bewusst größer als in echt (Faktor `KG`),
 damit das Verhältnis Grün : Spielfigur dem Vorbild entspricht (Grün ≈ 9 Figurenhöhen breit, Putter-Reichweite 50 m). Ein Schlag dauert wie im
@@ -155,7 +155,7 @@ Der Ordner `referenz/` enthält nur Kopien der Referenzvideos plus einen kleinen
 - **Putter:** nur auf Fairway, Vorgrün oder Grün wählbar.
 - **Fahnenstange:** steckt im Loch und wird nur herausgenommen, wenn vom Grün geputtet wird (nicht beim Putten vom Fairway
   oder Vorgrün, nicht bei Annäherungsschlägen). Sie ist so „stark“, wie sie gezeichnet ist: Im Flug trifft der Ball sie, wenn er sie im Bild berührt
-  (bis ca. 12 m Flughöhe, 0,4 m Abstand); rollend gilt die dünne Stange. Ein Ball, der sie trifft, prallt
+  (bis ca. 6 m Flughöhe – so hoch, wie sie neben dem Ball gezeichnet ist –, 0,4 m Abstand); rollend gilt die dünne Stange. Ein Ball, der sie trifft, prallt
   nur leicht ab – quer zur Stange bleibt sein Tempo größtenteils, frontal kommt nur ¼ zurück. Ist er danach langsam genug,
   fällt er direkt ins Loch („An die Stange – und drin!“); zu schnell oder seitlich gestreift springt er weg.
 - **Tiefes Rough (dunkelgrün):** nur P- oder S-Wedge wählbar, weniger Weite, mehr Streuung.
