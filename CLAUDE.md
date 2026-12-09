@@ -37,7 +37,7 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
 - Schwung: nach dem Treffer-Tipp 0,3 s Abschwung (`STRIKE_T`, Zustand `strike`), dann Abflug. Die Schwunganzeige bleibt danach
   unverändert stehen bis zum nächsten Schlag (`meterFrozen`).
   Grüne Zone = Schläger-Breite (`CLUBS.win`) × Lage (`LIE.zw`): Wedge sehr breit, Driver am Abschlag breit, Holz im Rough ganz schmal.
-  Ziellinie wie in der Vorlage: Markierungen 25/50/75 % (orange), 100 % (rot), dunkler Punkt = Weite nach dem Ausrollen (`totalLen`).
+  Ziellinie wie in der Vorlage: Markierungen (5×5, max. Lochgröße) 25/50/75 % (orange), 100 % (rot), dunkler Punkt = Weite nach dem Ausrollen (`totalLen`).
 - Grüns ≈ 9 Figurenhöhen (`KG = 2.3`), einheitlich hellgrün; Gefälle-Pfeile nur dezent.
 - Schläger: Driver (nur vom Abschlag), Holz 3/5 (nur Abschlag/Fairway), Eisen 2–9, P-/S-Wedge, Putter. Kein Hybrid.
 - Abschlag-Richtung immer entlang des Fairways (außer das Grün ist erreichbar).

@@ -54,7 +54,7 @@ Das Wasser ist etwas heller als früher (`#2c8acb` statt `#2f78c0`), aber bewuss
 - Die grüne Zone (gerader Schlag) hängt von Schläger und Lage ab: Wedges breit (leicht zu treffen), Driver vom Abschlag breit,
   Eisen auf dem Fairway breiter als im Rough; Holz im Rough ganz schmal. Lage-Faktor `zw` in `LIE` (Abschlag 1,3 · Fairway 1,15 ·
   Vorgrün 1,1 · Rough 0,75 · Bunker/Waste 0,7 · Wald/Blumen 0,6 · tiefes Rough/Topfbunker 0,55), Grundbreite `win` in `CLUBS`.
-- Ziellinie: Markierungen bei 25 / 50 / 75 % (orange) und 100 % (rot) der Schlagweite – passend zu den Strichen der Schwunganzeige;
+- Ziellinie: Markierungen (5×5, nicht größer als das Loch) bei 25 / 50 / 75 % (orange) und 100 % (rot) der Schlagweite – passend zu den Strichen der Schwunganzeige;
   dunkler Punkt = normale Gesamtweite bei 100 % nach dem Ausrollen (ebenes Fairway, ohne Wind; `totalLen`). Überziehen schätzt man selbst.
   Beim Putten feine Punktlinie bis zur Fahne.
 
