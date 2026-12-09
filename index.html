@@ -2109,7 +2109,8 @@ function updateCamera(dt){
     if(state==='aim') aimT+=dt;
     const f=camTarget(); tx=f.x; ty=f.y; k = state==='aim' ? 2.2 : 5;
   }
-  else if(state==='flight'){ tx=ball.x+ball.vx*.25; ty=ball.y+ball.vy*.25-ball.z*.3; k=6; }
+  // im Flug folgt die Kamera dem Schatten (Bodenpunkt, etwas unter der Bildmitte) – der Ball steigt sichtbar darüber auf
+  else if(state==='flight'){ tx=ball.x+ball.vx*.12; ty=ball.y+ball.vy*.12-cv.height/sPM()*.1; k=8; }
   else if(state==='hazard'||state==='drop'){ tx=ball.x; ty=ball.y+cv.height/sPM()*.18; k=4; }
   else { tx=ball.x; ty=ball.y; }
   cam.x+=(tx-cam.x)*Math.min(1,dt*k); cam.y+=(ty-cam.y)*Math.min(1,dt*k);
