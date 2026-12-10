@@ -1683,15 +1683,16 @@ let meterFrozen=false;     // nach dem Treffer-Tipp bleibt die Schwunganzeige un
 // Nach dem Treffer-Tipp schwingt die Figur erst durch (wie in der Vorlage), der Ball fliegt nach STRIKE_T Sekunden ab
 const STRIKE_T = .3;
 let strikeV=0, strikeT=0;
-// Kamera fährt nach dem Antippen gleichmäßig (sanft an- und auslaufend) vom Zielpunkt zur Figur zurück;
-// der Ball wird erst geschlagen, wenn sie dort angekommen ist (camBack.done)
+// Während die Schlagstärke gewählt wird, bleibt die Kamera stehen (beim Zielpunkt). Erst nach dem Stärke-Tipp fährt sie
+// gleichmäßig (sanft an- und auslaufend) zur Figur zurück; geschlagen wird erst, wenn sie dort angekommen ist (camBack.done)
 let camBack={x:0,y:0,t:0,d:0,done:true};
 function startSwing(){ if(state!=='aim') return; camFree=false; swingMarks=null; meterFrozen=false;
-  state='power'; const g=camTarget();                    // Ziel = bei der Figur
-  const dist=Math.hypot(g.x-cam.x,g.y-cam.y);
-  camBack={x:cam.x,y:cam.y,t:0,d:dist<2?0:clamp(.35+dist/220,.35,1.1),done:dist<2}; meter.v=0; meter.dir=1; pose='back'; updateHUD(); }
+  camBack={x:cam.x,y:cam.y,t:0,d:0,done:false};
+  state='power'; meter.v=0; meter.dir=1; pose='back'; updateHUD(); }
 function swingTap(){
-  if(state==='power'){ power=clamp(meter.v,1,OVER); swingMarks={p:power, a:null}; state='accuracy'; updateHUD(); }
+  if(state==='power'){ power=clamp(meter.v,1,OVER); swingMarks={p:power, a:null}; state='accuracy';
+    const g=camTarget(), dist=Math.hypot(g.x-cam.x,g.y-cam.y);        // Ziel = bei der Figur
+    camBack={x:cam.x,y:cam.y,t:0,d:dist<2?0:clamp(.35+dist/220,.35,1.1),done:dist<2}; updateHUD(); }
   else if(state==='accuracy'){ strike(meter.v); }
 }
 function strike(v){
@@ -2157,6 +2158,7 @@ function updateCamera(dt){
   if(state==='aim'||state==='power'||state==='accuracy'||state==='strike'){
     if(state==='aim') aimT+=dt;
     const f=camTarget(); tx=f.x; ty=f.y; k = state==='aim' ? 2.2 : 5;
+    if(state==='power'){ clampCam(); return; }                     // Kamera steht, bis die Stärke gewählt ist
     if(state!=='aim' && !camBack.done){
       camBack.t+=dt; const q=Math.min(1,camBack.t/camBack.d), e=q*q*(3-2*q);   // sanft an- und auslaufend
       cam.x=camBack.x+(tx-camBack.x)*e; cam.y=camBack.y+(ty-camBack.y)*e; clampCam();
