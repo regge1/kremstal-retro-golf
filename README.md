@@ -74,7 +74,8 @@ ebenfalls wie in der Vorlage hoch ab („Aufsprung-Höhe Grün“, Standard 0,30
 langsamen Rollen nicht springt; auf dem Grün läuft er bis fast zum Stillstand aus.
 
 ## Gefälle
-Gefälle wirkt nur in den Feldern mit Pfeilen (Fairway und Grün). Die Pfeile zeigen die Richtung, ihre Größe die Stärke:
+Gefälle wirkt nur in den Feldern mit Pfeilen (Fairway und Grün). Die Pfeile zeigen die Richtung, ihre Größe die Stärke
+(wie im Vorbild nur aus waagrecht/senkrecht aneinanderliegenden Pixeln – schräg als Winkel, gerade als Treppen-Winkel):
 **kleine Pfeile = starkes Gefälle, große Pfeile = schwaches Gefälle**. Rollt der Ball aus einem Feld heraus, wirkt kein
 Gefälle mehr. Auf jedem Grün gibt es mehrere Felder mit unterschiedlicher Richtung und Stärke.
 Im Testmodus lässt sich die Wirkung getrennt einstellen: **Gefälle Fairway** und **Gefälle Grün + Vorgrün** (Standard 0,95 bzw. 1,7).

@@ -996,7 +996,9 @@ function buildTile(tx,ty){
       const col = t0===T.FAIRWAY ? ARW_F : ARW_G;
       const tx=cxp+ux*a, ty=cyp+uy*a, pts=[[tx,ty]];
       if(ux&&uy){ for(let k=1;k<=a+1;k++){ pts.push([tx-ux*k,ty]); pts.push([tx,ty-uy*k]); } }        // schräg: Winkel aus waagrechtem + senkrechtem Schenkel
-      else for(let k=1;k<=a;k++){ pts.push([tx-ux*k+px*k, ty-uy*k+py*k]); pts.push([tx-ux*k-px*k, ty-uy*k-py*k]); }
+      // gerade Richtung: Treppen-Winkel, Pixel nur waagrecht/senkrecht aneinander (keine schrägen Lücken – besser sichtbar)
+      else for(let k=1;k<=a+1;k++) for(const sg of [1,-1]){
+        pts.push([tx-ux*(k-1)+px*sg*k, ty-uy*(k-1)+py*sg*k]); pts.push([tx-ux*k+px*sg*k, ty-uy*k+py*sg*k]); }
       for(const [X,Y] of pts) if(slopeOk(tA(X,Y))) set(X,Y,col);
     }
   }
