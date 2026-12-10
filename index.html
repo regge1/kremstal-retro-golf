@@ -1679,14 +1679,20 @@ let meterFrozen=false;     // nach dem Treffer-Tipp bleibt die Schwunganzeige un
 // Nach dem Treffer-Tipp schwingt die Figur erst durch (wie in der Vorlage), der Ball fliegt nach STRIKE_T Sekunden ab
 const STRIKE_T = .3;
 let strikeV=0, strikeT=0;
-function startSwing(){ if(state!=='aim') return; camFree=false; swingMarks=null; meterFrozen=false; state='power'; meter.v=0; meter.dir=1; pose='back'; updateHUD(); }
+// Kamera fährt nach dem Antippen gleichmäßig (sanft an- und auslaufend) vom Zielpunkt zur Figur zurück;
+// der Ball wird erst geschlagen, wenn sie dort angekommen ist (camBack.done)
+let camBack={x:0,y:0,t:0,d:0,done:true};
+function startSwing(){ if(state!=='aim') return; camFree=false; swingMarks=null; meterFrozen=false;
+  state='power'; const g=camTarget();                    // Ziel = bei der Figur
+  const dist=Math.hypot(g.x-cam.x,g.y-cam.y);
+  camBack={x:cam.x,y:cam.y,t:0,d:dist<2?0:clamp(.35+dist/220,.35,1.1),done:dist<2}; meter.v=0; meter.dir=1; pose='back'; updateHUD(); }
 function swingTap(){
   if(state==='power'){ power=clamp(meter.v,1,OVER); swingMarks={p:power, a:null}; state='accuracy'; updateHUD(); }
   else if(state==='accuracy'){ strike(meter.v); }
 }
 function strike(v){
   meter.v=v; strikeV=v; strikeT=0; if(swingMarks) swingMarks.a=v;
-  state='strike'; pose='down'; updateHUD();
+  state='strike'; pose = camBack.done ? 'down' : 'back'; updateHUD();   // Abschwung erst, wenn die Kamera bei der Figur ist
 }
 // Überziehen (>100 %) bringt etwas mehr Weite, macht die grüne Zone aber schmaler und den Schlag unruhiger
 const effPower = p => p<=100 ? p : 100+(p-100)*TUNE.over;
@@ -2083,6 +2089,8 @@ function update(dt){
       break;
     }
     case 'strike':{
+      if(!camBack.done) break;                                    // Kamera fährt noch zur Figur
+      if(pose!=='down') pose='down';
       strikeT+=dt; if(strikeT>=STRIKE_T) hit(strikeV);
       break;
     }
@@ -2146,6 +2154,12 @@ function updateCamera(dt){
   if(state==='aim'||state==='power'||state==='accuracy'||state==='strike'){
     if(state==='aim') aimT+=dt;
     const f=camTarget(); tx=f.x; ty=f.y; k = state==='aim' ? 2.2 : 5;
+    if(state!=='aim' && !camBack.done){
+      camBack.t+=dt; const q=Math.min(1,camBack.t/camBack.d), e=q*q*(3-2*q);   // sanft an- und auslaufend
+      cam.x=camBack.x+(tx-camBack.x)*e; cam.y=camBack.y+(ty-camBack.y)*e; clampCam();
+      if(q>=1) camBack.done=true;
+      return;
+    }
   }
   // im Flug folgt die Kamera dem Schatten (Bodenpunkt, etwas unter der Bildmitte) – der Ball steigt sichtbar darüber auf
   else if(state==='flight'){ tx=ball.x+ball.vx*.12; ty=ball.y+ball.vy*.12-cv.height/sPM()*.1; k=8; }
