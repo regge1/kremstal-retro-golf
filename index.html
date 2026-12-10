@@ -1142,13 +1142,15 @@ function treeSprite(t){
 }
 // Bäume, deren Stamm VOR dem Fußpunkt steht (weiter unten im Bild), über ein Bildschirm-Rechteck zeichnen.
 // footY = Fußpunkt in Texeln, z = Höhe über Boden (m) – Bäume, die niedriger sind, verdecken nicht (z. B. Ball über einem Busch).
-function coverTrees(ox,oy,Z,sx,sy,sw,sh,footY,z){
+// al = Deckkraft (1 = ganz verdeckt; Figur und Ball unter der Krone: leicht durchscheinend wie im Vorbild)
+const TREE_SEE = .5;
+function coverTrees(ox,oy,Z,sx,sy,sw,sh,footY,z,al=1){
   const x0=(sx-ox)/Z, x1=(sx+sw-ox)/Z, y0=(sy-oy)/Z, y1=(sy+sh-oy)/Z;
   const tr=treesIn(Math.floor(x0)-60, Math.floor(footY)+1, Math.ceil(x1)+60, Math.max(Math.ceil(y1),Math.floor(footY))+130, [])
     .filter(t=>{ if(t.h<=z) return false; const p=treeSprite(t); return p.x0<x1 && p.x0+p.w>x0 && p.y0<y1 && p.y0+p.h>y0; });
   if(!tr.length) return;
   tr.sort((a,b)=>a.by-b.by||a.bx-b.bx);
-  ctx.save(); ctx.beginPath(); ctx.rect(sx,sy,sw,sh); ctx.clip();
+  ctx.save(); ctx.beginPath(); ctx.rect(sx,sy,sw,sh); ctx.clip(); ctx.globalAlpha=al;
   for(const t of tr){ const p=treeSprite(t); ctx.drawImage(p.cv, ox+p.x0*Z, oy+p.y0*Z, p.w*Z, p.h*Z); }
   ctx.restore();
 }
@@ -2281,7 +2283,7 @@ function render(){
     // SZ = Pixelgröße der Figur (gleiches Raster wie die Karte); Ankerpunkt = Schlägerkopf am Ball
     const gx=ox+Math.floor(golfer.x*TEX)*Z-spr.ax*SZ, gy=oy+Math.floor(golfer.y*TEX)*Z-spr.ay*SZ;
     ctx.drawImage(spr.cv, gx, gy, SPR_W*SZ, SPR_H*SZ);
-    coverTrees(ox,oy,Z, gx, gy, SPR_W*SZ, SPR_H*SZ, Math.floor(golfer.y*TEX)+spr.foot, 0);
+    coverTrees(ox,oy,Z, gx, gy, SPR_W*SZ, SPR_H*SZ, Math.floor(golfer.y*TEX)+spr.foot, 0, TREE_SEE);
   }
 
   // Ball
@@ -2296,7 +2298,7 @@ function render(){
     // Schatten = gleich großes dunkles Quadrat am Boden direkt darunter
     if(ball.z>0.3) bp(0,0,3,3,'rgba(0,0,0,.45)',gY); else bp(0,3,3,1,'rgba(0,0,0,.25)',gY);
     bp(0,0,3,3,'#ffffff');
-    coverTrees(ox,oy,Z, gX-3*Z, aY-3*Z, 7*Z, gY-aY+6*Z, by, ball.z);   // Ball unter Baumkronen / hinter Büschen
+    coverTrees(ox,oy,Z, gX-3*Z, aY-3*Z, 7*Z, gY-aY+6*Z, by, ball.z, TREE_SEE);   // Ball unter Baumkronen / hinter Büschen (leicht durchscheinend)
     // Ball liegt (vom Betrachter aus) hinter dem Loch: die Fahnenstange steht davor und verdeckt ihn
     if(!flagOut && ball.y<hole.cup.y && Math.abs(ball.x-hole.cup.x)<6) drawPin();
   }

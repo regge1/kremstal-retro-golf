@@ -66,7 +66,8 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
 - Keine Cartwege; Bunker nie auf der Fairway/Rough-Kante.
 - Figur: Rechtshänder, 4 Ansichten je nach Stand zum Ball (Seite rechts/links, vorn, hinten), Schwung als feste Bildfolge,
   Putten mit eigenem kurzen Pendel. Auf der Bahn kleine Figur (so lassen), in der Auswahl große Porträts mit Animation.
-- Bäume/Büsche, deren Stamm weiter unten im Bild steht, verdecken Figur, Ball, Aus-Pfähle und OB-Schilder ganz (gewünscht, nicht durchscheinend).
+- Bäume/Büsche, deren Stamm weiter unten im Bild steht, verdecken Figur und Ball leicht durchscheinend
+  (`TREE_SEE` = 0,5, wie im Vorbild), Aus-Pfähle und OB-Schilder ganz.
 
 ## Bahn-Anpassungen
 - Der Nutzer bearbeitet Bahnen am Laptop im Werkzeug „Bahnen prüfen“ (Pause → Testmodus) und exportiert
