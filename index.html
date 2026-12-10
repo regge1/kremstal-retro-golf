@@ -2251,12 +2251,13 @@ function render(){
     const dk='rgba(70,35,40,.6)';
     if(c.putt){
       // Putten wie in der Vorlage: je Strich der Schwunganzeige (25 / 50 / 75 / 100) ein runder Punkt – genau so weit,
-      // wie der Putt mit dieser Stärke rollt (puttLen), nicht nur bis zum Loch; von orange (kurz) bis rot (voll)
-      [[25,'#e2873a'],[50,'#e2873a'],[75,'#d8572e'],[100,'#d8282a']].forEach(([p,col])=>{
+      // wie der Putt mit dieser Stärke rollt (puttLen), nicht nur bis zum Loch; alle rot
+      const col='#d8282a';
+      for(const p of [25,50,75,100]){
         const PL=puttLen(p), x=Math.floor((ball.x+dx*PL)*TEX), y=Math.floor((ball.y+dy*PL)*TEX);
-        tp(x-1,y-2,2,4,col); tp(x-2,y-1,4,2,col); });
+        tp(x-1,y-2,2,4,col); tp(x-2,y-1,4,2,col); }
     } else {
-      // wie in der Vorlage: Markierungen bei 25 / 50 / 75 % (orange) und 100 % (rot) – passend zu den Strichen der
+      // wie in der Vorlage: Markierungen bei 25 / 50 / 75 / 100 % (alle rot) – passend zu den Strichen der
       // runden Schwunganzeige; dunkler Punkt = normale Gesamtweite bei 100 % nach dem Ausrollen
       const at=p=>[Math.floor((ball.x+dx*L*p)*TEX), Math.floor((ball.y+dy*L*p)*TEX)];
       // Markierung 5×5 (höchstens so groß wie das Loch), rund wie in der Vorlage (Ecken frei), ohne Schatten:
@@ -2264,8 +2265,7 @@ function render(){
       const mark=(p,ring,mid)=>{ const [x,y]=at(p);
         tp(x-1,y-2,3,1,ring); tp(x-1,y+2,3,1,ring); tp(x-2,y-1,1,3,ring); tp(x+2,y-1,1,3,ring);
         tp(x-1,y-1,3,3,mid); tp(x,y,1,1,ring); };
-      for(const p of [.25,.5,.75]) mark(p,'#e2873a','#f0d9a8');
-      mark(1,'#e0302a','#ffffff');
+      for(const p of [.25,.5,.75,1]) mark(p,'#e0302a','#ffffff');
       const [ex,ey]=at(totalLen(clubIdx, LIE[hole.tAt(ball.x,ball.y)].mul)/L);
       tp(ex-1,ey-2,2,4,dk); tp(ex-2,ey-1,4,2,dk);
     }
