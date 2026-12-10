@@ -51,7 +51,7 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
   Putter nur auf Fairway/Vorgrün/Grün. Fahne nur beim Putten vom Grün draußen, sonst echte Stange (Ball prallt leicht ab, kann einfallen).
   Treffer im Flug wie gezeichnet (`PIN_TX`, `PIN_RF`, `PIN_H` = `PIN_TX`/(TEX·`BALL_VZ`) ≈ 6,1 m aus der Zeichnung) – kein „Durchfliegen“; rollend dünne Stange (`PIN_R`).
   Liegt/rollt der Ball hinter dem Loch (im Bild darüber), verdeckt die Fahnenstange den Ball (`drawPin` nach dem Ball).
-- Driver/Hölzer: Abflugwinkel × `TUNE.woodH` (Standard 0,8) – flachere Flugbahn als früher.
+- Driver/Hölzer: Abflugwinkel × `TUNE.woodH` (Standard 1,0; kleiner = flachere Flugbahn).
   Flug der Hölzer schneller abgespielt (`TUNE.woodSpd` = 1,15, nur in der Luft; Physik unverändert).
 - Aufsprung: auf Fairway/Rough wie in der Vorlage einmal deutlich hoch (`TUNE.bounce`); auf Grün/Vorgrün hoher Absprung
   (`TUNE.bounceG`) mit Weiterspringen auch nach steilem Lob (`TUNE.skidG`), danach kein Sprung mehr, nur Ausrollen.
