@@ -1683,21 +1683,20 @@ let meterFrozen=false;     // nach dem Treffer-Tipp bleibt die Schwunganzeige un
 // Nach dem Treffer-Tipp schwingt die Figur erst durch (wie in der Vorlage), der Ball fliegt nach STRIKE_T Sekunden ab
 const STRIKE_T = .3;
 let strikeV=0, strikeT=0;
-// Während die Schlagstärke gewählt wird, bleibt die Kamera stehen (beim Zielpunkt). Erst nach dem Stärke-Tipp fährt sie
-// gleichmäßig (sanft an- und auslaufend) zur Figur zurück; geschlagen wird erst, wenn sie dort angekommen ist (camBack.done)
+// Während Stärke und Treffer gewählt werden, bleibt die Kamera stehen (beim Zielpunkt). Erst wenn der Schlag ganz fixiert ist
+// (Treffer-Tipp), fährt sie gleichmäßig (sanft an- und auslaufend) zur Figur zurück; geschlagen wird erst nach der Ankunft (camBack.done)
 let camBack={x:0,y:0,t:0,d:0,done:true};
 function startSwing(){ if(state!=='aim') return; camFree=false; swingMarks=null; meterFrozen=false;
   camBack={x:cam.x,y:cam.y,t:0,d:0,done:false};
   state='power'; meter.v=0; meter.dir=1; pose='back'; updateHUD(); }
 function swingTap(){
-  if(state==='power'){ power=clamp(meter.v,1,OVER); swingMarks={p:power, a:null}; state='accuracy';
-    const g=camTarget(), dist=Math.hypot(g.x-cam.x,g.y-cam.y);        // Ziel = bei der Figur
-    camBack={x:cam.x,y:cam.y,t:0,d:dist<2?0:clamp(.35+dist/220,.35,1.1),done:dist<2}; updateHUD(); }
+  if(state==='power'){ power=clamp(meter.v,1,OVER); swingMarks={p:power, a:null}; state='accuracy'; updateHUD(); }
   else if(state==='accuracy'){ strike(meter.v); }
 }
 function strike(v){
   meter.v=v; strikeV=v; strikeT=0; if(swingMarks) swingMarks.a=v;
-  state='strike'; pose = camBack.done ? 'down' : 'back'; updateHUD();   // Abschwung erst, wenn die Kamera bei der Figur ist
+  state='strike'; const g=camTarget(), dist=Math.hypot(g.x-cam.x,g.y-cam.y);   // Ziel = bei der Figur
+  camBack={x:cam.x,y:cam.y,t:0,d:dist<2?0:clamp(.35+dist/220,.35,1.1),done:dist<2}; pose = camBack.done ? 'down' : 'back'; updateHUD();   // Abschwung erst, wenn die Kamera bei der Figur ist
 }
 // Überziehen (>100 %) bringt etwas mehr Weite, macht die grüne Zone aber schmaler und den Schlag unruhiger
 const effPower = p => p<=100 ? p : 100+(p-100)*TUNE.over;
@@ -2158,7 +2157,7 @@ function updateCamera(dt){
   if(state==='aim'||state==='power'||state==='accuracy'||state==='strike'){
     if(state==='aim') aimT+=dt;
     const f=camTarget(); tx=f.x; ty=f.y; k = state==='aim' ? 2.2 : 5;
-    if(state==='power'){ clampCam(); return; }                     // Kamera steht, bis die Stärke gewählt ist
+    if(state==='power'||state==='accuracy'){ clampCam(); return; }   // Kamera steht, bis der Schlag ganz fixiert ist
     if(state!=='aim' && !camBack.done){
       camBack.t+=dt; const q=Math.min(1,camBack.t/camBack.d), e=q*q*(3-2*q);   // sanft an- und auslaufend
       cam.x=camBack.x+(tx-camBack.x)*e; cam.y=camBack.y+(ty-camBack.y)*e; clampCam();
