@@ -1710,7 +1710,6 @@ function curWin(){
 }
 // Putten: Weite aus der Stärke (bei wenig Kraft feiner dosierbar) und nötiges Anfangstempo auf dem Grün
 const puttLen = p => CLUBS[PUTTER].c*Math.pow(clamp(effPower(p),0,130)/100, TUNE.putExp);
-const puttNeed = d => 100*Math.pow(d/CLUBS[PUTTER].c, 1/TUNE.putExp);
 function puttV0(D){
   const a=TUNE.gA, k=TUNE.gK, X=v=>v/k-(a/(k*k))*Math.log(1+v*k/a);
   let lo=0, hi=80; for(let n=0;n<40;n++){ const m=(lo+hi)/2; if(X(m)<D) lo=m; else hi=m; }
@@ -2249,11 +2248,10 @@ function render(){
     const L = c.putt ? Math.min(Math.hypot(hole.cup.x-ball.x,hole.cup.y-ball.y)+1, c.c) : shotLen();
     const dk='rgba(70,35,40,.6)';
     if(c.putt){
-      // Putten wie in der Vorlage: runde Punkte bei 25 / 50 / 75 / 100 % der größten Puttlänge (nicht nur bis zum Loch),
-      // passend zu den Strichen der Schwunganzeige; von orange (kurz) bis rot (voll)
-      const PL=puttLen(100);
-      [[.25,'#e2873a'],[.5,'#e2873a'],[.75,'#d8572e'],[1,'#d8282a']].forEach(([p,col])=>{
-        const x=Math.floor((ball.x+dx*PL*p)*TEX), y=Math.floor((ball.y+dy*PL*p)*TEX);
+      // Putten wie in der Vorlage: je Strich der Schwunganzeige (25 / 50 / 75 / 100) ein runder Punkt – genau so weit,
+      // wie der Putt mit dieser Stärke rollt (puttLen), nicht nur bis zum Loch; von orange (kurz) bis rot (voll)
+      [[25,'#e2873a'],[50,'#e2873a'],[75,'#d8572e'],[100,'#d8282a']].forEach(([p,col])=>{
+        const PL=puttLen(p), x=Math.floor((ball.x+dx*PL)*TEX), y=Math.floor((ball.y+dy*PL)*TEX);
         tp(x-1,y-2,2,4,col); tp(x-2,y-1,4,2,col); });
     } else {
       // wie in der Vorlage: Markierungen bei 25 / 50 / 75 % (orange) und 100 % (rot) – passend zu den Strichen der
@@ -2382,8 +2380,8 @@ function drawMeter(){
   // Hilfsmarke: Stärke bis zur Fahne
   const cl=CLUBS[clubIdx], lie=LIE[hole.tAt(ball.x,ball.y)];
   const dist=Math.hypot(hole.cup.x-ball.x,hole.cup.y-ball.y);
-  if((state==='aim'||state==='power'||state==='accuracy'||state==='strike')){
-    const need = cl.putt ? puttNeed(dist) : dist/(cl.c*lie.mul)*100;
+  if(!cl.putt && (state==='aim'||state==='power'||state==='accuracy'||state==='strike')){   // beim Putten nicht nötig: Punkte auf der Ziellinie
+    const need = dist/(cl.c*lie.mul)*100;
     if(need<=100){
       const a=mAng(need), r0=R+lw*.5, r1=R+lw*.95;
       c.beginPath(); c.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);

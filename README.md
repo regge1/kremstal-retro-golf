@@ -56,8 +56,9 @@ Das Wasser ist etwas heller als früher (`#2c8acb` statt `#2f78c0`), aber bewuss
   Vorgrün 1,1 · Rough 0,75 · Bunker/Waste 0,7 · Wald/Blumen 0,6 · tiefes Rough/Topfbunker 0,55), Grundbreite `win` in `CLUBS`.
 - Ziellinie: Markierungen (5×5, nicht größer als das Loch) bei 25 / 50 / 75 % (orange) und 100 % (rot) der Schlagweite – passend zu den Strichen der Schwunganzeige;
   dunkler Punkt = normale Gesamtweite bei 100 % nach dem Ausrollen (ebenes Fairway, ohne Wind; `totalLen`). Überziehen schätzt man selbst.
-  Beim Putten wie in der Vorlage vier runde Punkte bei 25 / 50 / 75 / 100 % der größten Puttlänge (50 m), orange bis rot –
-  auch über das Loch hinaus.
+  Beim Putten wie in der Vorlage je Strich der Schwunganzeige (25 / 50 / 75 / 100) ein runder Punkt – genau so weit, wie der Putt
+  mit dieser Stärke rollt (`puttLen`, bei 100 = 50 m), orange bis rot, auch über das Loch hinaus. Der grüne Hilfspfeil in der
+  Schwunganzeige (Stärke bis zur Fahne) fehlt beim Putten.
 
 ## Ballflug und Rollen
 Flughöhe von Driver und Hölzern: Abflugwinkel × „Driver/Hölzer: Flughöhe“ (Standard 1,0 = Winkel aus der Schlägertabelle,
