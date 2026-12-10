@@ -80,7 +80,7 @@ Gefälle mehr. Auf jedem Grün gibt es mehrere Felder mit unterschiedlicher Rich
 Im Testmodus lässt sich die Wirkung getrennt einstellen: **Gefälle Fairway** und **Gefälle Grün + Vorgrün** (Standard 0,95 bzw. 1,7).
 
 ## Testmodus (Pause → TESTMODUS)
-Regler für Schwung (Tempo, grüne Zone, Überziehen, Hook/Slice), Ballflug (Schwerkraft, Weite, Eisen-Flughöhe, Ausrollen, Wind),
+Regler für Schwung (Tempo, grüne Zone, Überziehen, Hook/Slice), Ballflug (Schwerkraft – Standard 15, Weite, Eisen-Flughöhe, Ausrollen, Wind),
 Untergrund (Rough, Bunker), Putten (Grün-Bremse, Gefälle, Loch) und Kamera (Sichtbreite, Pause vor dem Zielschwenk).
 Änderungen wirken sofort und bleiben im Browser gespeichert. „WERTE KOPIEREN“ liefert die geänderten Werte als Text
 (zum Übernehmen als neue Standardwerte), „STANDARDWERTE“ setzt alles zurück. Außerdem: zu einem beliebigen Loch springen
