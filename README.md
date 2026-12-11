@@ -162,7 +162,7 @@ Große Platzkarte: Alle 18 Bahnen liegen auf einer gemeinsamen Karte, Lage und A
 Jede Bahn wird am Abschlag angesetzt, Richtung Grün gedreht und auf ihre echte Länge skaliert. Wo Bahnen eng
 beieinander liegen, gewinnt das wichtigere Gelände (Abschlag > Grün > Vorgrün > Wasser > Sand > Fairway > Rough > Wald),
 damit Grüns, Teiche und Bunker nicht abgeschnitten werden (z. B. Doppelgrün 4/6). Die Karte wird in Kacheln erst bei Bedarf
-erzeugt. Die Kamera zeigt nur einen Ausschnitt (≈ 90 m breit, Sichtbreite 175 im Testmodus), startet bei der Spielfigur, schwenkt dann zum
+erzeugt. Die Kamera zeigt nur einen Ausschnitt (≈ 67 m breit, Sichtbreite 140 im Testmodus – am Handy 6 Gerätepixel je Spielpixel wie in der Vorlage), startet bei der Spielfigur, schwenkt dann zum
 Zielpunkt (beim Schlägerwechsel bleibt sie stehen, wo sie ist), bleibt dort, bis der Schlag in der Schwunganzeige ganz fixiert ist (Stärke und Treffer), fährt dann gleichmäßig (sanft an- und auslaufend, 0,35–1,1 s je nach Entfernung) zurück zur Figur – erst wenn sie dort ist,
 wird geschlagen – und folgt im Flug dem Schatten des Balls am Boden – so sieht man den Ball hoch darüber aufsteigen und wieder fallen. Der Ball ist wie in der Vorlage ein weißes 2×2-Quadrat; liegt er, sitzt ein 2×1-Schatten direkt darunter, im Flug ein
 2×2-Schatten am Boden. Das Loch ist wie in der Vorlage 4×4 Pixel (olive Graskante, braune Lochwand, helles Lochfutter, dunkler Boden); die Höhe wird doppelt so stark dargestellt wie früher (nur Grafik, Weite unverändert). Weiter schauen: über den Platz ziehen – im Spiel nur rund ums aktuelle Loch (ca. ½ Bildschirm hinter Abschlag bzw. Grün, der Ball ist immer erreichbar; spart Rechenzeit am Handy), im Werkzeug die ganze Karte. Kein Zoom beim Putten.

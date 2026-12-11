@@ -2862,7 +2862,7 @@ const TUNE_DEF = [
   {k:'slopeFw',                l:'Gefälle Fairway (Faktor)',           min:0,   max:5,   step:.05,  d:.95},
   {k:'slopeGr',                l:'Gefälle Grün + Vorgrün (Faktor)',    min:0,   max:5,   step:.05,  d:1.7},
   {k:'cup',                    l:'Loch schluckt bis Tempo (m/s)',      min:1,   max:12,  step:.5,   d:3},
-  {k:'view',   g:'Kamera',     l:'Sichtbreite (größer = weiter weg)',  min:110, max:320, step:5,    d:175},
+  {k:'view',   g:'Kamera',     l:'Sichtbreite (größer = weiter weg)',  min:110, max:320, step:5,    d:140},
   {k:'aimHold',                l:'Pause bei der Figur vor Zielschwenk (s)', min:0, max:3, step:.1, d:1.6}
 ];
 const TUNE = {};
@@ -2877,7 +2877,7 @@ function applyTune(){
 function saveTune(){ try{ localStorage.setItem('kpg_tune', JSON.stringify(TUNE)); }catch(e){} }
 (function loadTune(){
   let saved={}; try{ saved=JSON.parse(localStorage.getItem('kpg_tune')||'{}')||{}; }catch(e){}
-  if(+saved.view===140) delete saved.view;      // alter Standard-Zoom → neuer Mittelweg (≈ doppelte Fläche)
+  if(+saved.view===175) delete saved.view;      // alter Standard-Zoom → näher wie in der Vorlage (140)
   for(const d of TUNE_DEF){ const v=+saved[d.k]; TUNE[d.k] = (isFinite(v) && v>=d.min && v<=d.max) ? v : d.d; }
 })();
 function fmtTune(d,v){ const dec=d.step<.1?2:d.step<1?1:0; return v.toFixed(dec); }
