@@ -1989,7 +1989,7 @@ function outOfBounds(){ return courseOut(ball.x,ball.y); }
 const BALL_VZ = 1.2;
 const PIN_TX = 22, PIN_R = .18, PIN_RF = .4, PIN_H = PIN_TX/(TEX*BALL_VZ);
 function flagIsOut(){
-  if(ball.putt && ball.puttG && state!=='holed') return true;
+  if(ball.putt && ball.puttG) return true;          // vom Grün geputtet: Fahne bleibt draußen – auch nach dem Einlochen (wie eingelocht wurde)
   const t=hole.tAt(ball.x,ball.y);
   if(state==='aim'||state==='power'||state==='accuracy'||state==='strike') return t===T.GREEN && clubIdx===PUTTER;
   return state==='settle' && t===T.GREEN;
