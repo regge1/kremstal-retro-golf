@@ -2125,7 +2125,8 @@ function update(dt){
     }
     case 'power':{
       // Stärke steigt in ca. 1,4 s auf 100 %, danach roter Überzieh-Bereich bis 115 %
-      const spd = TUNE.pwr*(clubIdx===PUTTER ? .9 : 1);
+      const iron = CLUBS[clubIdx].n.startsWith('Eisen');           // Eisen 2–9: Strich läuft langsamer (TUNE.pwrIron)
+      const spd = TUNE.pwr*(clubIdx===PUTTER ? .9 : iron ? TUNE.pwrIron : 1);
       meter.v+=meter.dir*spd*dt;
       if(meter.v>=OVER){ meter.v=OVER; meter.dir=-1; }
       if(meter.dir<0 && meter.v<=0){ meter.v=0; state='aim'; pose='addr'; updateHUD(); }
@@ -2823,6 +2824,7 @@ setInterval(()=>{
    damit sie als neue Standardwerte ins Spiel übernommen werden können. */
 const TUNE_DEF = [
   {k:'pwr',    g:'Schwung',    l:'Stärke-Tempo (%/s)',                 min:40,  max:140, step:1,    d:65},
+  {k:'pwrIron',                l:'Eisen: Stärke-Tempo (Faktor)',       min:.5,  max:1.2, step:.05,  d:.85},
   {k:'acc',                    l:'Rücklauf-Tempo (%/s)',               min:50,  max:180, step:1,    d:85},
   {k:'win',                    l:'Grüne Zone (Breite)',                min:.5,  max:5,   step:.1,   d:3},
   {k:'over',                   l:'Bonus beim Überziehen',              min:0,   max:1.5, step:.05,  d:.5},
