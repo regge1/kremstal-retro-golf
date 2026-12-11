@@ -31,8 +31,9 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
 - Scorecard: Abschlag **WEISS** (Längen und Par aus der echten Scorecard, `COURSE`). Scorecard ohne HCP und ohne IN/OUT.
 - Platz = **eine große Karte** nach dem Übersichtsplan des Clubs (Norden oben, `PLAN`), Länge aus der Scorecard.
 - Kamera: vor jedem Schlag bei der Figur → Schwenk zum Zielpunkt → steht, bis Stärke und Treffer fixiert sind → nach dem Treffer-Tipp gleichmäßig zurück zur Figur (`camBack`, Schlag erst nach Ankunft) → im Flug dem Schatten (Bodenpunkt) folgen –
-  der Ball steigt sichtbar darüber auf (wie in der Vorlage). Ball = schlichtes weißes 3×3-Quadrat (immer gleich groß),
-  Schatten = gleich großes dunkles Quadrat direkt darunter am Boden. Sichtbare Höhe `BALL_VZ` = 1,2 (doppelt wie früher, nur Grafik).
+  der Ball steigt sichtbar darüber auf (wie in der Vorlage). Ball = schlichtes weißes 2×2-Quadrat (immer gleich groß, wie Vorlage),
+  liegend 2×1-Schatten direkt darunter (Boden 20 % dunkler), im Flug 2×2-Schatten am Boden. Loch wie Vorlage: 4×4 ohne Ecken
+  (oben olive Graskante, braune Lochwand, helles Lochfutter 2 px, dunkelgrauer Boden; nur Grafik). Sichtbare Höhe `BALL_VZ` = 1,2 (doppelt wie früher, nur Grafik).
   Scrollen per Ziehen/Mausrad, im Spiel nur rund ums aktuelle Loch (Bildmitte max. `SCROLL_RAND` = 15 m über Abschlag, Grün, Spiellinie und Ball hinaus, ≈ ½ Bildschirm – spart Kachelaufbau); im Werkzeug ganze Karte. Sichtbreite Standard 175; Figur im selben Pixelraster wie die Karte (`SZ=Z`).
 - Schwung: nach dem Treffer-Tipp 0,3 s Abschwung (`STRIKE_T`, Zustand `strike`), dann Abflug. Die Schwunganzeige bleibt danach
   unverändert stehen bis zum nächsten Schlag (`meterFrozen`).
