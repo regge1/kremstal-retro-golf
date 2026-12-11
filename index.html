@@ -2181,8 +2181,9 @@ function update(dt){
       break;
     }
     case 'accuracy':{
-      // Zeiger läuft in ca. 1 s zurück zur grünen Zone unten
-      meter.v-=TUNE.acc*(clubIdx===PUTTER?.85:1)*dt;
+      // Zeiger läuft zurück zur grünen Zone unten – immer etwa gleich lange wie bei einem vollen Schlag (ca. 1,2 s):
+      // bei kurzen Schlägen (früh getippt) entsprechend langsamer, aber nie unter TUNE.accMin × Rücklauf-Tempo
+      meter.v-=TUNE.acc*clamp(power/100,TUNE.accMin,1)*(clubIdx===PUTTER?.85:1)*dt;
       if(meter.v<-20){ strike(-20); }
       break;
     }
@@ -2883,7 +2884,8 @@ const TUNE_DEF = [
   {k:'pwrIron',                l:'Eisen: Stärke-Tempo (Faktor)',       min:.5,  max:1.2, step:.05,  d:.85},
   {k:'pwrStart',               l:'Stärke: Anfangstempo (Anteil)',      min:.1,  max:1,   step:.05,  d:.35},
   {k:'pwrRamp',                l:'Stärke: Beschleunigung (s)',         min:0,   max:1.5, step:.05,  d:.8},
-  {k:'acc',                    l:'Rücklauf-Tempo (%/s)',               min:50,  max:180, step:1,    d:85},
+  {k:'acc',                    l:'Rücklauf-Tempo (%/s, voller Schlag)', min:50, max:180, step:1,    d:85},
+  {k:'accMin',                 l:'Rücklauf: Mindesttempo (Anteil)',    min:.1,  max:1,   step:.05,  d:.3},
   {k:'win',                    l:'Grüne Zone (Breite)',                min:.5,  max:5,   step:.1,   d:3},
   {k:'over',                   l:'Bonus beim Überziehen',              min:0,   max:1.5, step:.05,  d:.5},
   {k:'curve',                  l:'Hook/Slice-Stärke',                  min:0,   max:2.5, step:.05,  d:.8},
