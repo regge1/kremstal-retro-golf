@@ -72,6 +72,7 @@ Das Wasser ist etwas heller als früher (`#2c8acb` statt `#2f78c0`), aber bewuss
   Der Strich (Zeiger) läuft wie in der Vorlage nur innerhalb des Rings, nicht darüber hinaus.
 - Rücklauf (nach dem Stärke-Tipp zurück zur grünen Zone): dauert immer etwa gleich lange wie bei einem vollen Schlag (≈ 1,2 s,
   `TUNE.acc` = 85 %/s bei 100 %); bei früh getipptem, kurzem Schlag entsprechend langsamer, mindestens `TUNE.accMin` = 0,7 × Tempo.
+  Beim Putten läuft der Rücklauf schneller (× `TUNE.accPutt` = 1,3).
 - Nach dem Treffer-Tipp schwingt die Figur erst sichtbar durch (Abschwung), der Ball fliegt nach 0,3 s ab (`STRIKE_T`).
 - Danach bleibt die runde Schwunganzeige unverändert stehen (Zonen, Striche, Weite) bis zum nächsten Schlag.
 - Die grüne Zone (gerader Schlag) hängt von Schläger und Lage ab: Wedges breit (leicht zu treffen), Driver vom Abschlag breit,
