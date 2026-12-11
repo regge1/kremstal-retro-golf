@@ -54,6 +54,11 @@ die Kollision bleibt bei der bisherigen Kronengröße.
 Steht ein Baum oder Busch vor Ball oder Figur (Stamm weiter unten im Bild), verdeckt er sie zur Hälfte – Figur und Ball
 scheinen leicht durch (wie im Vorbild, `TREE_SEE` = 0,5). Aus-Pfähle und OB-Schilder werden ganz verdeckt. Fliegt der Ball höher als der Baum, bleibt er sichtbar. Bäume stehen wie im Vorbild dicht am Fairway (ab ca. 4 m) und am Grün (ab ca. 7 m).
 
+## Farben
+Kräftige, aber natürliche Palette (`C` in `index.html`): Fairway satt hellgrün, Rough grüner, Wald dunkler,
+Sand heller mit dunklerer Schattenkante; Bäume mit hellerem Licht und dunklerem Schatten (`TREE_PALS`).
+Die Bildauflösung bleibt gleich.
+
 ## Wasser
 Ufer wie im Vorbild: Am Nordufer (Land oberhalb vom Wasser) eine rotbraune Erdböschung mit gezackter dunkler Oberkante,
 darunter ein türkis gesprenkelter Flachwasser-Saum und eine helle Schaumlinie; an Seiten- und Südufer ein dunkler Umriss

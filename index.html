@@ -538,14 +538,14 @@ const rand = Math.random;
 /* ---------- Farbpalette (eigene) ---------- */
 const C = {};
 Object.entries({
-  // gedeckte Palette: Fairway klar heller/gelblicher, Rough oliv, Wald dunkel
-  for:'#1f3418', forD:'#1a2c14', forL:'#273f1e',
-  rou:'#567a31', rouD:'#4e712c', rouL:'#64883a',
-  fw1:'#93b553', fw2:'#8aac4d',
-  gr1:'#aad46c', gr2:'#9ec862',
-  fr:'#9cc15d', frD:'#94b957', frE:'#6c8f3e',
-  tee1:'#8fb654', tee2:'#88ae4e',
-  sand:'#e4d5a2', sandD:'#d2c08a', sandE:'#a99360', sandL:'#f3ead0',
+  // kräftigere Palette (Punkt 3): Fairway satt hellgrün, Rough grüner, Wald dunkler, Sand heller mit dunklerer Kante
+  for:'#152c15', forD:'#102410', forL:'#1d3a1b',
+  rou:'#4a8030', rouD:'#407228', rouL:'#5a9437',
+  fw1:'#a6d055', fw2:'#99c24c',
+  gr1:'#b6e468', gr2:'#a2d457',
+  fr:'#a5d05a', frD:'#9bc552', frE:'#55822f',
+  tee1:'#9bca52', tee2:'#91bf4b',
+  sand:'#efdca0', sandD:'#dbc283', sandE:'#94763f', sandL:'#fff5d6',
   pot:'#cdb985', potD:'#bba571', potS:'#9a8455', potE:'#6f5d38',      // tiefer Bunker (Topfbunker)
   water:'#2c8acb', waterL:'#74bce8',                        // etwas heller als früher (#2f78c0), nicht so hell wie im Vorbild
   // Ufer wie im Vorbild: Erdböschung am Nordufer, flacher türkiser Saum im Wasser, helle Schaumlinie
@@ -558,12 +558,12 @@ Object.entries({
 }).forEach(([k,v]) => C[k] = hex(v));
 const FLOWER_COLS = ['#e8453c','#f2d14b','#f6f3ea','#b25ad8','#f08cc0'].map(hex);
 const TREE_PALS = [
-  ['#3d7a32','#5c9a42','#2b5c27','#152f13'],
-  ['#4a8530','#71a83e','#346422','#1a3a12'],
-  ['#2c5d36','#3d7a44','#1f4a2c','#0f2a19'],
-  ['#56893a','#80b04e','#3e6e29','#203f17'],
-  ['#b58232','#d4a64a','#8a5a22','#46290e'],
-  ['#5a9238','#7fb24c','#43782a','#224017']
+  ['#3d7a32','#67ac49','#265223','#10250f'],
+  ['#4a8530','#7ebc45','#2e5a1e','#142e0e'],
+  ['#2c5d36','#44884c','#1b4227','#0c2114'],
+  ['#56893a','#8fc557','#376324','#193212'],
+  ['#b58232','#edb952','#7c511e','#38200b'],
+  ['#5a9238','#8ec755','#3c6c25','#1b3312']
 ].map(p => p.map(hex));
 
 /* ---------- Pfad ---------- */

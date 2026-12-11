@@ -63,7 +63,8 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
 - Aufsprung: auf Fairway/Rough wie in der Vorlage einmal deutlich hoch (`TUNE.bounce`); auf Grün/Vorgrün hoher Absprung
   (`TUNE.bounceG`) mit Weiterspringen auch nach steilem Lob (`TUNE.skidG`), danach kein Sprung mehr, nur Ausrollen.
 - Nach dem Loch: Ergebnis groß in der Bildmitte; Strahlen nur bei Ergebnissen besser als Par (Birdie, Eagle, Albatross, Hole in One).
-- Farben gedeckt (Fairway hell/gelbgrün, Rough oliv, Wald dunkel), Übergänge gepixelt, lange Schatten nach links unten
+- Farben kräftig, aber natürlich (Palette `C`: Fairway satt hellgrün, Rough grün, Wald dunkel; Bäume mit mehr Licht/Schatten, `TREE_PALS`).
+  Bunker-/Vorgrünkanten wie bisher (keine zusätzlichen Umrisse, Figur unverändert). Übergänge gepixelt, lange Schatten nach links unten
   (Form je Baumart: Laubbaum/Busch rundlich, Pappel lang und schmal, Tanne spitz mit gezackten Astetagen).
 - Bäume groß wie im Vorbild: Laubbaum ≈ 3,5 Figurenhöhen hoch, Krone ≈ 2 breit, hochoval; Tanne/Busch 1,5×.
   **Pappel nicht vergrößern** (bisherige Größe). Nur Grafik, Kollision unverändert.
@@ -92,5 +93,4 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
 
 ## Offen / später
 - Cloud-Rangliste noch nicht eingerichtet, echter iPhone-Test.
-- Grafik erst nach Spielablauf und Bahnen. Vorgemerkt (Vergleich mit der Vorlage: wirkt feiner): kräftigere Farben/Kontraste,
-  klarere Umrisse (Figur, Sand-/Grünkanten). Auflösung selbst nicht erhöhen.
+- Auflösung nicht erhöhen.
