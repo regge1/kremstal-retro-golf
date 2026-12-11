@@ -67,7 +67,10 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
   Wasser etwas heller (`#2c8acb`), aber nicht so hell wie im Vorbild.
 - Keine Cartwege; Bunker nie auf der Fairway/Rough-Kante.
 - Figur: Rechtshänder, 4 Ansichten je nach Stand zum Ball (Seite rechts/links, vorn, hinten), Schwung als feste Bildfolge,
-  Putten mit eigenem kurzen Pendel. Auf der Bahn kleine Figur (so lassen), in der Auswahl große Porträts mit Animation.
+  Putten mit eigenem kurzen Pendel. Auf der Bahn kleine Figur (so lassen), in der Auswahl große Porträts mit Animation
+  (48 × 84, Stil der Vorlage: schlank, auf den Schläger gestützt, Umriss + Innenkanten; freundliches Lächeln;
+  moderne Golfmode ohne Markenlogos: Herr Funktions-Polo kobaltblau mit weißem Brustbalken, anthrazit Jogger, weiße Sneaker, Kappe mit dunklem Schild;
+  Dame ärmelloses Polo koralle, hoher weißer Faltenskort, weiße Sneaker, Visor, Pferdeschwanz).
 - Bäume/Büsche, deren Stamm weiter unten im Bild steht, verdecken Figur und Ball leicht durchscheinend
   (`TREE_SEE` = 0,5, wie im Vorbild), Aus-Pfähle und OB-Schilder ganz.
 

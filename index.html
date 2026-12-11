@@ -83,7 +83,7 @@ button{font-family:inherit;touch-action:manipulation}
 h2{margin:0;text-align:center;color:var(--gold);font-size:20px;letter-spacing:2px}
 .chars{display:flex;gap:10px}
 .char{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;cursor:pointer}
-.char canvas{width:120px;height:180px;image-rendering:pixelated;background:#5f9c43;border:2px solid var(--edge)}
+.char canvas{width:144px;height:252px;image-rendering:pixelated;background:#5f9c43;border:2px solid var(--edge)}
 .char:active{transform:translateY(2px)}
 .help{font-size:12px;line-height:1.5}
 .help b{color:var(--gold)}
@@ -211,8 +211,8 @@ input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:4px;b
     <div class="box">
       <h2>WÄHLE DEINE SPIELFIGUR</h2>
       <div class="chars">
-        <div class="panel char" id="charM"><canvas width="40" height="60"></canvas><b>HERR</b></div>
-        <div class="panel char" id="charF"><canvas width="40" height="60"></canvas><b>DAME</b></div>
+        <div class="panel char" id="charM"><canvas width="48" height="84"></canvas><b>HERR</b></div>
+        <div class="panel char" id="charF"><canvas width="48" height="84"></canvas><b>DAME</b></div>
       </div>
       <button class="pbtn" data-back>ZURÜCK</button>
     </div>
@@ -1371,92 +1371,138 @@ function spriteThumb(ch, frame){
   cv.getContext('2d').drawImage(SPRITES[ch].side[frame].cv, -(SPR_OX-5), -(SPR_OY-4));
   return cv;
 }
-/* ---------- Große Porträts für die Figurenauswahl (40 × 60 Pixel, ca. 3× so fein wie im Spiel) ----------
-   Mit einfachen Formen gezeichnet, danach dunkler Umriss. Bild 0 = Grundstellung, 1 = einatmen (Oberkörper 1 px höher),
-   2 = Schläger antippen (Schlägerkopf angehoben). */
-const PORTRAIT_W=40, PORTRAIT_H=60;
+/* ---------- Große Porträts für die Figurenauswahl (48 × 84 Pixel) ----------
+   Stil wie im Vorbild (eigene Figuren): schlanke Proportionen, lässig auf den Schläger gestützt, Licht von links,
+   kräftiger dunkler Umriss und dunkle Innenkanten, wo ein Teil vor einem anderen liegt (Arm vor dem Körper usw.).
+   Bild 0 = Grundstellung, 1 = einatmen (Oberkörper 1 px höher), 2 = Schläger antippen (Schläger und Hand 2 px höher). */
+const PORTRAIT_W=48, PORTRAIT_H=84;
 const PORTRAIT_PAL={
-  m:{cap:'#f4f1e6',capD:'#cfc8b0',visor:'#8f8a78',hair:'#5a3a22',hairD:'#3e2716',skin:'#f0c39a',skinD:'#d9a47c',skinL:'#f8d6b4',
-     eye:'#2a1a10',mouth:'#b5644e',top:'#2d5d9a',topL:'#3f74b4',topD:'#1f4473',collar:'#f4f1e6',collarD:'#c9c2a8',
-     belt:'#3a2a1a',buckle:'#e0b04a',low:'#d8cfae',lowL:'#e6dfc4',lowD:'#b5aa86',shoe:'#2a2a2a',shoeL:'#4a4a4a',glove:'#f8f8f4'},
-  f:{cap:'#f4f4f4',capD:'#cfcfcf',visor:'#9a9a9a',hair:'#e3b850',hairD:'#b88f2e',skin:'#f0c39a',skinD:'#d9a47c',skinL:'#f8d6b4',
-     eye:'#2a1a10',mouth:'#c8475a',top:'#c8475a',topL:'#dc6274',topD:'#9c3242',collar:'#f4f1e6',collarD:'#c9c2a8',
-     belt:'#f1ebda',buckle:'#cfc6ad',low:'#f1ebda',lowL:'#fbf8ee',lowD:'#cfc6ad',shoe:'#f4f4f4',shoeL:'#ffffff',sock:'#ffffff',glove:'#f8f8f4'}
+  // Herr: schmales Funktions-Polo (kobaltblau, weißer Brustbalken), anthrazit Jogger mit Bündchen, weiße Sneaker, Kappe mit dunklem Schild
+  m:{cap:'#f7f7f4',capM:'#e2e2dc',capD:'#bdbdb5',brim:'#2b3a55',brimD:'#1b263a',hair:'#6b4426',hairD:'#45291a',hairL:'#8a5a34',
+     skin:'#f1c49c',skinD:'#d29c74',skinDD:'#b07a56',skinL:'#fbdcbc',eye:'#2a1a10',iris:'#3f6f9a',mouth:'#b4544a',cheek:'#f4a596',
+     top:'#2b66c4',topL:'#4683dc',topD:'#1e4d9a',topDD:'#163a76',band:'#f2f5f9',bandD:'#c9d2de',collar:'#1e4d9a',collarD:'#163a76',
+     belt:'#1f2024',buckle:'#c9ccd2',low:'#4a4f58',lowL:'#646b76',lowD:'#363a42',lowDD:'#272a30',cuff:'#33363d',sock:'#ffffff',
+     shoe:'#f4f5f7',shoeL:'#ffffff',shoeD:'#8e98a6',accent:'#2b66c4',glove:'#fbfbf6',gloveD:'#d6d6cf'},
+  // Dame: ärmelloses Polo (koralle, weißer Kragen), hoher weißer Skort mit Falten, weiße Sneaker, Visor, Pferdeschwanz
+  f:{cap:'#f8f8f8',capM:'#dedede',capD:'#b9b9b9',brim:'#d8d8d8',brimD:'#a8a8a8',hair:'#e6bd55',hairD:'#bb8f30',hairL:'#f6dc8c',
+     skin:'#f1c49c',skinD:'#d29c74',skinDD:'#b07a56',skinL:'#fbdcbc',eye:'#2a1a10',iris:'#3f8a5a',mouth:'#c4475a',cheek:'#f2a0a0',
+     top:'#ec5b6e',topL:'#f77d8d',topD:'#c84256',topDD:'#a03042',collar:'#fbf8f0',collarD:'#d6cfba',
+     belt:'#f3eddc',buckle:'#c9c0a6',low:'#f5f1e6',lowL:'#fffdf6',lowD:'#d7cfb8',lowDD:'#b8ae94',
+     shoe:'#f6f6f6',shoeL:'#ffffff',shoeD:'#a9b0ba',accent:'#ec5b6e',sock:'#ffffff',glove:'#fbfbf6',gloveD:'#d6d6cf'}
 };
 function buildPortrait(ch, frame){
-  const P=PORTRAIT_PAL[ch], W=PORTRAIT_W, H=PORTRAIT_H, g=new Array(W*H).fill(null);
-  const up = frame===1 ? 1 : 0;                        // einatmen: Oberkörper 1 px höher
-  const pix=(x,y,c)=>{ x=Math.round(x); y=Math.round(y); if(x>=0&&y>=0&&x<W&&y<H) g[y*W+x]=c; };
+  const P=PORTRAIT_PAL[ch], W=PORTRAIT_W, H=PORTRAIT_H, g=new Array(W*H).fill(null), rg=new Array(W*H).fill(-1);
+  const up = frame===1 ? 1 : 0, lift = frame===2 ? 2 : 0;
+  let reg=0, edge=true;                                   // reg = Ebene (spätere Ebenen liegen vorn und bekommen Innenkanten)
+  const L=(e=true)=>{ reg++; edge=e; };
+  const noEdge=new Set();
+  const pix=(x,y,c)=>{ x=Math.round(x); y=Math.round(y); if(x<0||y<0||x>=W||y>=H||!c) return; g[y*W+x]=c; rg[y*W+x]=reg; if(!edge) noEdge.add(reg); };
   const rect=(x,y,w,h,c)=>{ for(let j=0;j<h;j++) for(let i=0;i<w;i++) pix(x+i,y+j,c); };
-  const ell=(cx,cy,rx,ry,c,f)=>{ for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++) for(let x=Math.floor(cx-rx);x<=Math.ceil(cx+rx);x++){
-    const q=((x-cx)/rx)**2+((y-cy)/ry)**2; if(q>1) continue; const col=f?f(x,y,q):c; if(col) pix(x,y,col); } };
-  const thick=(ax,ay,bx,by,w,c)=>{ const n=Math.max(Math.abs(bx-ax),Math.abs(by-ay),1)*2; for(let i=0;i<=n;i++){ const x=ax+(bx-ax)*i/n, y=ay+(by-ay)*i/n; ell(x,y,w/2,w/2,c); } };
-  const U=y=>y-up;                                     // Oberkörper-Koordinate
-  // --- Beine / Rock ---
+  const ell=(cx,cy,rx,ry,f)=>{ for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++) for(let x=Math.floor(cx-rx);x<=Math.ceil(cx+rx);x++){
+    const q=((x-cx)/rx)**2+((y-cy)/ry)**2; if(q>1) continue; pix(x,y, typeof f==='function'?f(x,y,q):f); } };
+  // gefüllter Streifen von a nach b mit Breite w0→w1; Farbe je Querposition t (0 = links/hell, 1 = rechts/dunkel)
+  const limb=(ax,ay,bx,by,w0,w1,f)=>{ const n=Math.ceil(Math.hypot(bx-ax,by-ay)*3)+1, nx=-(by-ay), ny=bx-ax, nl=Math.hypot(nx,ny)||1;
+    for(let i=0;i<=n;i++){ const s=i/n, cx=ax+(bx-ax)*s, cy=ay+(by-ay)*s, w=w0+(w1-w0)*s;
+      for(let k=-w/2;k<=w/2;k+=.34){ const t=(k+w/2)/w; pix(cx+nx/nl*k*(nx<0?-1:1), cy+ny/nl*k*(nx<0?-1:1), f(t,s)); } } };
+  const sh3=(Lc,M,D)=>t=> t<.25?Lc: t>.72?D: M;            // Licht von links
+  const U=y=>y-up;
+  const CX=22;
+  // ---------- Schläger (hinter der Hand, rechts neben der Figur, steht senkrecht) ----------
+  L();
+  const sx=36, gy=U(42)-lift, hy=79-lift;
+  for(let y=gy;y<=hy;y++){ pix(sx,y, y<gy+11 ? (y%2?'#2a2a2c':'#3c3c40') : '#c9ccd2'); pix(sx+1,y, y<gy+11 ? '#1e1e20' : '#8e929a'); }
+  pix(sx,gy-1,'#3c3c40'); pix(sx+1,gy-1,'#2a2a2c');
+  L(); // Schlägerkopf (Eisen) am Boden
+  for(let y=hy;y<=hy+3;y++) for(let x=sx-1;x<=sx+5;x++){ if(y===hy&&x>sx+1) continue; if(y===hy+3&&x===sx+5) continue; pix(x,y, y===hy+1&&x<sx+4?'#e3e6ea': x>sx+3?'#8e929a':'#c2c6cc'); }
+  // ---------- Beine ----------
   if(ch==='m'){
-    rect(13,40,7,15,P.low); rect(21,40,7,15,P.low);
-    rect(13,41,2,14,P.lowL); rect(26,41,2,14,P.lowD); rect(19,45,1,10,P.lowD); rect(21,45,1,10,P.lowD);
-    rect(16,44,1,10,P.lowD); rect(24,44,1,10,P.lowD);  // Bügelfalten
-    for(let y=45;y<55;y++) g[y*W+20]=null;               // Spalt zwischen den Beinen
-    rect(12,55,8,3,P.shoe); rect(21,55,8,3,P.shoe); rect(12,55,4,1,P.shoeL); rect(21,55,4,1,P.shoeL);
+    // Jogger: oben locker, zum Knöchel schmal, Bündchen, darunter ein Streifen Socke
+    L(); for(let y=U(50);y<=75;y++){ const k=(y-U(50))/(75-U(50)), x0=Math.round(CX+1+k*2.6), x1=Math.round(CX+6+k*.6);   // rechtes Spielbein, leicht nach außen
+      for(let x=x0;x<=x1;x++) pix(x,y, y>=74?P.cuff: x>=x1-1?P.lowD: P.low); }
+    L(); for(let y=U(50);y<=75;y++){ const k=(y-U(50))/(75-U(50)), x0=Math.round(CX-6+k*1.2), x1=Math.round(CX-k*1.2);      // linkes Standbein (vorn)
+      for(let x=x0;x<=x1;x++) pix(x,y, y>=74?P.cuff: x<=x0+1?P.lowL: x>=x1?P.lowD: P.low); }
+    L(false); rect(CX-5,76,4,2,P.sock); rect(CX+4,76,4,2,P.sock);
+    // Sneaker: weiß, farbiger Streifen, graue Sohle
+    L(); rect(CX-7,78,8,2,P.shoe); rect(CX-6,78,3,1,P.shoeL); rect(CX-4,79,3,1,P.accent); rect(CX-8,80,9,1,P.shoeD);
+    L(); rect(CX+3,78,7,2,P.shoe); rect(CX+4,78,3,1,P.shoeL); rect(CX+5,79,3,1,P.accent); rect(CX+3,80,8,1,P.shoeD);
+    L(); for(let y=U(46);y<=U(52);y++) for(let x=CX-7;x<=CX+7;x++) pix(x,y, x<CX-5?P.lowL: x>CX+5?P.lowD: P.low);  // Hüfte
   } else {
-    rect(15,46,4,8,P.skin); rect(22,46,4,8,P.skin); rect(15,46,1,8,P.skinL); rect(25,46,1,8,P.skinD);
-    rect(15,52,4,2,P.sock); rect(22,52,4,2,P.sock);
-    rect(14,54,6,3,P.shoe); rect(21,54,6,3,P.shoe); rect(14,56,6,1,P.capD); rect(21,56,6,1,P.capD);
-    for(let y=U(39);y<=46;y++){ const w=7+Math.floor((y-U(39))*.6); for(let x=20-w;x<=20+w-1;x++) pix(x,y, x<20-w+2?P.lowL: x>20+w-3?P.lowD:P.low); }   // Rock bleibt unten am Boden der Beine
-    for(let x=13;x<=27;x+=3) pix(x,46,P.lowD);           // Faltenkante
+    L(); limb(CX+3,U(52),CX+5,77,5,3,sh3(P.skin,P.skin,P.skinD));
+    L(); limb(CX-3,U(52),CX-3,77,6,3,sh3(P.skinL,P.skin,P.skinD));
+    L(false); rect(CX-5,76,4,1,P.sock); rect(CX+4,76,4,1,P.sock);
+    L(); rect(CX-7,77,7,2,P.shoe); rect(CX-6,77,2,1,P.shoeL); rect(CX-4,78,2,1,P.accent); rect(CX-8,79,8,1,P.shoeD);
+    L(); rect(CX+3,77,7,2,P.shoe); rect(CX+4,77,2,1,P.shoeL); rect(CX+6,78,2,1,P.accent); rect(CX+3,79,8,1,P.shoeD);
+    L(); for(let y=U(45);y<=U(55);y++){ const k=y-U(45), w=7+Math.floor(k*.5); for(let x=CX-w;x<=CX+w;x++)   // Skort: hoch geschnitten, kurz, Falten
+      pix(x,y, x<CX-w+3?P.lowL: x>CX+w-3?P.lowD: ((x-CX+40)%4===0&&k>4)?P.lowD:P.low); }
   }
-  // --- Gürtel ---
-  rect(13,U(39),15,2,P.belt); rect(19,U(39),3,2,P.buckle);
-  // --- Oberkörper (Polo) ---
-  for(let y=23;y<=38;y++){ const half= y<26 ? 6+(y-23)*1.2 : 9.5-(y-26)*.18; const x0=Math.round(20-half), x1=Math.round(20+half)-1;
-    for(let x=x0;x<=x1;x++) pix(x,U(y), x<=x0+1?P.topL: x>=x1-2?P.topD: (y===31&&x%4===0)?P.topD:P.top); }
-  // Kragen + Knopfleiste
-  thick(15,U(23),19,U(26),2,P.collar); thick(25,U(23),21,U(26),2,P.collar); pix(20,U(26),P.collarD);
-  rect(20,U(26),1,5,P.topD); pix(20,U(28),P.collar); pix(20,U(30),P.collar);
-  // --- Arme (kurze Ärmel), Hände am Griff vor dem Körper ---
-  thick(12,U(25),10,U(31),4,P.top); thick(28,U(25),30,U(31),4,P.topD);
-  pix(9,U(31),P.topL); pix(31,U(31),P.topD);
-  thick(10,U(33),18,U(38),3,P.skin); thick(30,U(33),22,U(38),3,P.skinD);
-  pix(10,U(33),P.skinL);
-  // --- Hals und Kopf ---
-  rect(18,U(20),5,4,P.skinD);
-  ell(20,U(14),6.5,7.2,null,(x,y)=> x<16?P.skinL: x>24?P.skinD: P.skin);
-  ell(13.6,U(15),1.4,2,P.skinD); ell(26.4,U(15),1.4,2,P.skinD);              // Ohren
+  // ---------- Oberkörper (Polo) ----------
+  L();
+  for(let y=U(25);y<=U(47);y++){ const k=y-U(25); const half= k<3 ? 5.5+k*.6 : k<10 ? 7.3 : 7.3-(k-10)*.05;
+    const x0=Math.round(CX-half), x1=Math.round(CX+half);
+    for(let x=x0;x<=x1;x++) pix(x,y, x<=x0+2?P.topL: x>=x1-3?P.topD: P.top); }
+  for(let y=U(38);y<=U(45);y++) pix(CX+3,y,P.topD);                           // Falte
+  if(ch==='m'){ L(false); for(let y=U(31);y<=U(33);y++){ const half=7.3, x0=Math.round(CX-half), x1=Math.round(CX+half);   // weißer Brustbalken
+      for(let x=x0;x<=x1;x++) pix(x,y, y===U(33)?P.bandD: x>=x1-2?P.bandD: P.band); } }
+  if(ch==='m'){ L(); rect(CX-7,U(46),15,2,P.belt); rect(CX-1,U(46),2,2,P.buckle); }   // schmaler Gürtel
+  else { L(); rect(CX-7,U(45),15,1,P.lowD); }                                   // Bund des Skorts
+  L(false); // Kragen + Knopfleiste
+  for(let i=0;i<4;i++){ pix(CX-5+i,U(25+i),P.collar); pix(CX-4+i,U(25+i),P.collar); pix(CX+5-i,U(25+i),P.collarD); pix(CX+4-i,U(25+i),P.collar); }
+  rect(CX,U(29),1,ch==='m'?2:4,P.topDD);
+  // ---------- Hals und Kopf ----------
+  L(false); rect(CX-3,U(21),7,5,P.skinD); rect(CX-3,U(23),2,2,P.skin);
+  L(); ell(CX,U(15),6.6,7.6,(x,y)=> x<CX-3?P.skinL: x>CX+3?P.skinD: P.skin);
+  L(); ell(CX-6.8,U(16),1.5,2.2,P.skinD); L(); ell(CX+6.8,U(16),1.5,2.2,P.skinDD);   // Ohren
   if(ch==='m'){
-    rect(14,U(10),2,5,P.hair); rect(25,U(10),2,5,P.hair); rect(14,U(13),1,3,P.hairD); rect(26,U(13),1,3,P.hairD);   // Koteletten
-    ell(20,U(8),7.6,5.2,null,(x,y)=> y>U(9)?null: x<17?P.cap: x>24?P.capD:P.cap);   // Kappe
-    for(let x=12;x<=29;x++) pix(x,U(9),P.capD); for(let x=13;x<=31;x++) pix(x,U(10),P.visor); for(let x=21;x<=32;x++) pix(x,U(11),P.visor);   // Schild
-    pix(20,U(3),P.capD);
+    L(false); rect(CX-6,U(11),2,6,P.hair); rect(CX+5,U(11),2,6,P.hairD);        // Koteletten
+    L(); ell(CX,U(9),7.8,5.6,(x,y)=> y>U(11)?null: x<CX-3?P.cap: x>CX+3?P.capD: P.capM);   // Kappe
+    for(let x=CX-8;x<=CX+8;x++) pix(x,U(11),P.capD);
+    L(); for(let x=CX-6;x<=CX+11;x++){ pix(x,U(12),P.brim); } for(let x=CX+1;x<=CX+12;x++) pix(x,U(13),P.brimD);   // Schild nach rechts (dunkel)
+    L(false); pix(CX,U(4),P.capD); pix(CX-3,U(6),P.capD); pix(CX+3,U(6),P.capD);
   } else {
-    ell(20,U(9),7.2,5.6,null,(x,y)=> y>U(11)?null: x<18?P.hair: x>24?P.hairD:P.hair);   // Haar oben
-    for(let x=13;x<=27;x++){ pix(x,U(8),P.cap); pix(x,U(9),P.cap); } for(let x=13;x<=31;x++) pix(x,U(10),P.visor); for(let x=22;x<=32;x++) pix(x,U(11),P.visor);   // Visor
-    rect(13,U(11),2,7,P.hair); rect(26,U(11),2,6,P.hairD);
-    thick(28,U(10),31,U(22),3,P.hair); thick(30,U(14),32,U(24),2,P.hairD); pix(28,U(10),P.capD);                // Pferdeschwanz
+    L(); ell(CX,U(10),7.4,5.8,(x,y)=> y>U(12)?null: x<CX-2?P.hairL: x>CX+3?P.hairD: P.hair);   // Haar oben
+    L(); for(let x=CX-8;x<=CX+8;x++){ pix(x,U(9),P.cap); pix(x,U(10),P.capM); }               // Visorband
+    L(); for(let x=CX-5;x<=CX+11;x++) pix(x,U(11),P.brim); for(let x=CX+1;x<=CX+12;x++) pix(x,U(12),P.brimD);  // Schirm
+    L(); limb(CX-6,U(12),CX-7,U(24),3,2,sh3(P.hairL,P.hair,P.hairD));                       // Haar seitlich (schulterlang)
+    L(); limb(CX+6,U(12),CX+7,U(23),3,2,sh3(P.hair,P.hair,P.hairD));
+    L(); limb(CX+7,U(10),CX+10,U(22),3,2,sh3(P.hair,P.hairD,P.hairD));                      // Pferdeschwanz hinten
   }
-  // Gesicht
-  rect(16,U(13),2,1,ch==='m'?P.hair:P.hairD); rect(22,U(13),2,1,ch==='m'?P.hair:P.hairD);    // Augenbrauen
-  rect(16,U(14),2,2,P.eye); rect(22,U(14),2,2,P.eye); pix(16,U(14),'#ffffff'); pix(22,U(14),'#ffffff');
-  pix(20,U(16),P.skinD); pix(19,U(17),P.skinD);
-  rect(18,U(18),4,1,P.mouth); pix(17,U(17),P.mouth); pix(22,U(17),P.mouth);
-  pix(15,U(17),'#f2a79a'); pix(24,U(17),'#f2a79a');                                    // Wangen
-  // --- Schläger (Driver), Kopf rechts am Boden ---
-  const lift = frame===2 ? 2 : 0;
-  const hx=20, hy=U(38), cx=31, cy=55-lift;
-  thick(hx,hy,cx,cy,1,'#c9ccd2'); for(let i=0;i<6;i++) pix(hx+(cx-hx)*i/14,hy+(cy-hy)*i/14,'#2a2a2a');   // Griff
-  ell(cx+2,cy+1,3,1.8,'#3a3d44'); pix(cx+1,cy,'#6a6e78'); pix(cx+2,cy,'#6a6e78');
-  // Handschuh (linke Hand oben) und rechte Hand
-  ell(19,U(37),1.6,1.6,P.glove); ell(21,U(39),1.5,1.5,P.skin);
-  // --- Umriss ---
+  // Gesicht (ohne Innenkanten)
+  L(false);
+  const br = ch==='m'?P.hairD:P.hairD;
+  // freundlich: leicht angehobene Brauen, offene Augen mit Glanzpunkt, rosige Wangen, Lächeln mit hochgezogenen Mundwinkeln
+  pix(CX-4,U(14),br); pix(CX-3,U(13),br); pix(CX-2,U(14),br); pix(CX+2,U(14),br); pix(CX+3,U(13),br); pix(CX+4,U(14),br);
+  rect(CX-4,U(15),2,1,P.eye); rect(CX+2,U(15),2,1,P.eye);                      // Lidstrich
+  pix(CX-4,U(16),P.iris); pix(CX-3,U(16),'#ffffff'); pix(CX+2,U(16),P.iris); pix(CX+3,U(16),'#ffffff');
+  pix(CX-4,U(17),P.eye); pix(CX+2,U(17),P.eye);
+  pix(CX,U(18),P.skinD); pix(CX,U(19),P.skinDD);                              // Nase
+  pix(CX-2,U(20),P.mouth); rect(CX-1,U(21),3,1,P.mouth); pix(CX+2,U(20),P.mouth);   // leichtes Lächeln
+  pix(CX-5,U(19),P.cheek); pix(CX+5,U(19),P.cheek);                            // Wangen
+  if(ch==='f'){ pix(CX-5,U(15),P.eye); pix(CX+4,U(15),P.eye); }               // Wimpern
+  // ---------- Arme ----------
+  // linker Arm hängt locker am Körper
+  L(); limb(CX-8,U(34),CX-9,U(47),4,3,sh3(P.skinL,P.skin,P.skinD));          // Unterarm
+  if(ch==='m'){ L(); limb(CX-7,U(26),CX-8.5,U(34),4,4,(t,s)=> s>.86?P.band: t<.5?P.topL:P.top); }   // Ärmel mit weißem Saum
+  else { L(); limb(CX-7,U(27),CX-8.5,U(34),4,4,sh3(P.skinL,P.skin,P.skinD)); }     // ärmellos: Oberarm
+  L(); ell(CX-9,U(48.5),2,2.3,(x,y)=>x>CX-9?P.skinD:P.skin);                 // Hand
+  // rechter Arm: Ellbogen nach außen, Hand liegt oben auf dem Griff
+  L(); limb(CX+9.5,U(33),sx-1,gy-2,4,3,sh3(P.skin,P.skinD,P.skinDD));          // Unterarm zum Griff
+  if(ch==='m'){ L(); limb(CX+7,U(26),CX+9.5,U(33),4,4,(t,s)=> s>.86?P.bandD: t<.5?P.topD:P.topDD); }
+  else { L(); limb(CX+7,U(27),CX+9.5,U(33),4,4,sh3(P.skin,P.skinD,P.skinDD)); }
+  L(); ell(sx+.5,gy-1.5,2.2,1.8,(x,y)=>y>gy-1?P.gloveD:P.glove);               // Handschuh auf dem Griff
+  // ---------- Umriss und Innenkanten ----------
+  const OUT='#17130f';
+  const mix=(a,b,f)=>{ const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)); const A=p(a),B=p(b); return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*f).toString(16).padStart(2,'0')).join(''); };
   const out=g.slice();
   for(let y=0;y<H;y++) for(let x=0;x<W;x++){
-    if(g[y*W+x]) continue;
-    const nb=(xx,yy)=>xx>=0&&yy>=0&&xx<W&&yy<H&&g[yy*W+xx];
-    if(nb(x+1,y)||nb(x-1,y)||nb(x,y+1)||nb(x,y-1)) out[y*W+x]='#14140f';
+    const i=y*W+x;
+    if(!g[i]){ const nb=(xx,yy)=>xx>=0&&yy>=0&&xx<W&&yy<H&&g[yy*W+xx]; if(nb(x+1,y)||nb(x-1,y)||nb(x,y+1)||nb(x,y-1)) out[i]=OUT; continue; }
+    if(noEdge.has(rg[i])) continue;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const xx=x+dx, yy=y+dy; if(xx<0||yy<0||xx>=W||yy>=H) continue; const j=yy*W+xx;
+      if(g[j] && rg[j]<rg[i] && !noEdge.has(rg[j])){ out[i]=mix(g[i],OUT,.62); break; } }
   }
   const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
   const c=cv.getContext('2d');
-  c.fillStyle='rgba(0,0,0,.25)'; for(let x=9;x<=33;x++) c.fillRect(x,58,1,1); for(let x=12;x<=30;x++) c.fillRect(x,59,1,1);   // Bodenschatten
+  c.fillStyle='rgba(0,0,0,.25)'; for(let x=11;x<=44;x++) c.fillRect(x,81,1,1); for(let x=14;x<=41;x++) c.fillRect(x,82,1,1);   // Bodenschatten
   out.forEach((col,i)=>{ if(col){ c.fillStyle=col; c.fillRect(i%W,Math.floor(i/W),1,1);} });
   return cv;
 }
