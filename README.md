@@ -21,7 +21,7 @@ Browser-Golfspiel (Hochformat, Pixel-Look aus der Vogelperspektive), Canvas + Va
 | Platz ansehen | mit dem Finger über den Platz ziehen | Maus ziehen oder Mausrad |
 | Schläger | ▲ ▼ | ↑ ↓ |
 | Hinweis | Driver nur vom Abschlag; Schläger: Driver, Holz 3/5, Eisen 2–9, P-/S-Wedge, Putter | |
-| Automatisches Ziel | Vor jedem Schlag wählt das Spiel Schläger und Richtung so, dass der Ball möglichst gut liegt (z. B. Fairway statt über den Wald, Vorlegen vor Wasser). Ändern wie gewohnt. | |
+| Automatisches Ziel | Vor jedem Schlag wählt das Spiel Schläger und Richtung so, dass der Ball möglichst gut liegt (z. B. Fairway statt über den Wald, Vorlegen vor Wasser). Dabei werden Aufsprung und Ausrollen samt Gefälle genau vorausberechnet; Stellen näher als 3–4 m am Wasser oder an einer steilen Böschung gelten als riskant (Wind bleibt Sache des Spielers). Ändern wie gewohnt. | |
 | Schlag | SCHLAG 3× tippen: Start → Stärke (Bogen, über 100 = roter Überzieh-Bereich) → Genauigkeit (grüne Zone unten) | Leertaste oder Klick |
 | Pause | II | P / Esc |
 

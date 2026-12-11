@@ -44,7 +44,8 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
 - Grüns ≈ 9 Figurenhöhen (`KG = 2.3`), einheitlich hellgrün; Gefälle-Pfeile nur dezent, Pixel nur waagrecht/senkrecht
   aneinander (schräg = Winkel, gerade = Treppen-Winkel).
 - Schläger: Driver (nur vom Abschlag), Holz 3/5 (nur Abschlag/Fairway), Eisen 2–9, P-/S-Wedge, Putter. Kein Hybrid.
-- Abschlag-Richtung immer entlang des Fairways (außer das Grün ist erreichbar).
+- Abschlag-Richtung immer entlang des Fairways (außer das Grün ist erreichbar). Zielautomatik (`autoAim`/`simLand`) rechnet Aufsprung und
+  Ausrollen mit Gefälle wie `stepBall` nach und meidet Wasser-Nähe (3–4 m) und steile Böschungen; Wind berücksichtigt sie nicht.
 - Regeln: Aus (Ball ruht hinter einer Aus-Linie) = +1 und Wiederholung mit Hinweis in der Bildmitte; Baum/Wald = Dialog
   „Droppen (+1)“ oder „vom Lie spielen“; Wasser = Drop am nächsten trockenen Punkt, nicht näher zur Fahne;
   Drop-Stellen: zuerst Richtung Fairway (`DROP_STEP` = 5 m, sonst erste freie Stelle), erst danach in Fahnenlinie zurück;

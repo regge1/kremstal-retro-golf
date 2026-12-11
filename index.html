@@ -1668,22 +1668,51 @@ function simLand(k, ang, pw){
     }
     if(z<=0) break;
   }
-  // grob ausrollen lassen (nur zur Bewertung)
-  const t0=hole.tAt(x,y), roll=Dd*c.roll*TUNE.roll*LIE[t0].keep*.25;
-  const rx=x+Math.cos(ang)*roll, ry=y+Math.sin(ang)*roll;
-  const t1=hole.tAt(rx,ry);
-  if(t0===T.WATER) return {x,y,res:'water'};
-  if(t1===T.WATER) return {x:rx,y:ry,res:'water'};
-  if(courseOut(rx,ry) || isOB(rx,ry)) return {x:rx,y:ry,res:"out"};
-  const own=pickAt(rx,ry);                                   // Landung auf einer fremden Bahn zählt nicht als gute Lage
-  return {x:rx, y:ry, res:'land', t:t1, foreign: !own || own.h.idx!==hole.idx};
+  // Aufsprung und Ausrollen wie in stepBall nachrechnen (ohne Gefälle, ohne Wind) – so merkt die Zielautomatik,
+  // wenn der Ball nach der Landung noch ins Wasser springt oder rollt (vorher nur grob geschätzt → perfekte Abschläge im Teich)
+  const lx=x, ly=y, ux=Math.cos(ang), uy=Math.sin(ang), stop=(px,py)=>courseOut(px,py)||isOB(px,py);
+  let sp=vh, vin=-vz, first=true;
+  for(let b=0;b<8;b++){                                      // Bodenkontakte (Sprünge)
+    const t=hole.tAt(x,y), L=LIE[t];
+    if(t===T.WATER) return {x,y,res:'water'};
+    if(t===T.DEEP||t===T.POT){ sp=0; break; }               // bleibt sofort stecken
+    const gr=t===T.GREEN||t===T.FRINGE; let up;
+    if(gr && first){ sp=(.15*sp+.16*vin)*TUNE.skidG*TUNE.roll/.95; up=vin*TUNE.bounceG; }
+    else { sp*= first ? c.roll*TUNE.roll*L.keep*BOUNCE1 : (gr ? .53 : L.keep*.75); up = gr ? 0 : vin*(first?TUNE.bounce:.3)*L.bnc; }
+    first=false;
+    if(up<1.5) break;
+    const ta=2*up/G; x+=ux*sp*ta; y+=uy*sp*ta; vin=up;      // Sprung: gleich hoch wieder herunter
+    if(stop(x,y)) return {x,y,res:'out'};
+  }
+  let rvx=ux*sp, rvy=uy*sp;
+  for(let n=0;n<1800 && sp>0;n++){                          // Ausrollen (mit Gefälle – Fairways können zum Wasser hin abfallen)
+    const t=hole.tAt(x,y);
+    if(t===T.WATER) return {x,y,res:'water'};
+    const onG=t===T.GREEN||t===T.FRINGE, gf=t===T.FRINGE?2.5:1;
+    const dec = onG ? (TUNE.gA*gf + TUNE.gK*gf*sp) : LIE[t].fr*.1 + .3*sp;
+    const ns=Math.max(0,sp-dec*dt); rvx*=ns/sp; rvy*=ns/sp;
+    if(ns>.02){ const [slx,sly]=hole.slopeAt(x,y), sf=onG?TUNE.slopeGr:TUNE.slopeFw; rvx+=slx*sf*dt; rvy+=sly*sf*dt; }
+    x+=rvx*dt; y+=rvy*dt; sp=Math.hypot(rvx,rvy);
+    if(stop(x,y)) return {x,y,res:'out'};
+    if(sp<(onG?.05:.3)) break;
+  }
+  const t1=hole.tAt(x,y);
+  if(t1===T.WATER) return {x,y,res:'water'};
+  // Sicherheitsabstand: liegt Wasser näher als ca. 4 m, gilt die Stelle als riskant (kleine Streuung reicht schon)
+  // (Ruhelage: 4 m, Landepunkt: 3 m)
+  let wet=false; for(let k=0;k<8 && !wet;k++){ const a=k*Math.PI/4, cx=Math.cos(a), cy=Math.sin(a);
+    wet = hole.tAt(x+cx*4, y+cy*4)===T.WATER || hole.tAt(lx+cx*3, ly+cy*3)===T.WATER;
+    // steile Böschung knapp neben der Ruhelage (Gefälle stärker als die Bremse): dort rollt der Ball von selbst weiter, oft ins Wasser
+    if(!wet && t1!==T.GREEN && t1!==T.FRINGE){ const [sx,sy]=hole.slopeAt(x+cx*2, y+cy*2); wet = Math.hypot(sx,sy)*TUNE.slopeFw > LIE[t1].fr*.1; } }
+  const own=pickAt(x,y);                                     // Landung auf einer fremden Bahn zählt nicht als gute Lage
+  return {x, y, lx, ly, res:'land', t:t1, wet, foreign: !own || own.h.idx!==hole.idx};
 }
 function scoreLand(r){
   const rem=Math.hypot(hole.cup.x-r.x, hole.cup.y-r.y);
   if(r.res==='out') return 1e4;
   if(r.res==='water') return rem+200;
   if(r.res==='tree') return rem+160;
-  return rem*(r.t===T.GREEN&&!r.foreign?.6:1) + (AIM_PEN[r.t]??20) + (r.foreign?80:0);
+  return rem*(r.t===T.GREEN&&!r.foreign?.6:1) + (AIM_PEN[r.t]??20) + (r.foreign?80:0) + (r.wet?45:0);
 }
 function autoAim(){
   const tb=hole.tAt(ball.x,ball.y), lie=LIE[tb], m0=minClub(), onTee=tb===T.TEE;
