@@ -1,4 +1,4 @@
-# Kremstal Pixel Golf – Version 1
+# GC Kremstal Golf – Version 1
 
 Browser-Golfspiel (Hochformat, Pixel-Look aus der Vogelperspektive), Canvas + Vanilla JS, keine externen Bibliotheken, kein Build. Alle Grafiken werden im Code erzeugt.
 

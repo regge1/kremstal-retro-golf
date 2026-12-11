@@ -1,4 +1,4 @@
-# Kremstal Pixel Golf – Hinweise für Claude
+# GC Kremstal Golf – Hinweise für Claude
 
 Browser-Golfspiel für den realen Golfclub Kremstal (18 Loch, Par 72). Canvas + Vanilla JS, kein Build.
 Live über GitHub Pages (Stand von `main`): https://regge1.github.io/kremstal-retro-golf/

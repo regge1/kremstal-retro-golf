@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#10241a">
-<title>Kremstal Pixel Golf</title>
+<title>GC Kremstal Golf</title>
 <style>
 :root{--panel:rgba(16,38,26,.9);--edge:#0a1810;--gold:#e0b04a;--txt:#f4eed6;--btn:#2f6b3f;--btnHi:#3d8650;--red:#c8553d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -197,7 +197,7 @@ input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:4px;b
   <!-- Startbildschirm -->
   <div class="screen" id="scrStart">
     <div class="box">
-      <div class="title"><div class="t1">KREMSTAL</div><div class="t2">PIXEL GOLF</div><div class="t3">GOLFCLUB KREMSTAL &middot; 18 LOCH &middot; PAR 72</div></div>
+      <div class="title"><div class="t1">GC KREMSTAL</div><div class="t2">GOLF</div><div class="t3">GOLFCLUB KREMSTAL &middot; 18 LOCH &middot; PAR 72</div></div>
       <div style="height:18px"></div>
       <button class="pbtn gold" id="btnNew">NEUE RUNDE</button>
       <button class="pbtn hidden" id="btnResume">RUNDE FORTSETZEN</button>
@@ -355,8 +355,8 @@ input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:4px;b
 </div>
 
 <!-- Platzdaten (Version ?v= bei jeder Änderung an bahnen.js / bahnen-edits.js erhöhen, sonst lädt das Handy alte Daten aus dem Cache) -->
-<script src="bahnen.js?v=2"></script>
-<script src="bahnen-edits.js?v=2"></script>
+<script src="bahnen.js?v=3"></script>
+<script src="bahnen-edits.js?v=3"></script>
 <script>
 if(typeof COURSE_EDITS==='undefined' || typeof LAYOUTS==='undefined'){
   document.body.innerHTML='<p style="color:#f4eed6;font:16px sans-serif;padding:24px">Platzdaten fehlen: bahnen.js und bahnen-edits.js müssen neben index.html liegen.</p>';
@@ -364,7 +364,7 @@ if(typeof COURSE_EDITS==='undefined' || typeof LAYOUTS==='undefined'){
 }
 'use strict';
 /* =====================================================================
-   KREMSTAL PIXEL GOLF  –  Version 1
+   GC KREMSTAL GOLF  –  Version 1
    Eine Datei, Canvas + Vanilla JS. Eigene Grafiken (prozedural).
    ===================================================================== */
 

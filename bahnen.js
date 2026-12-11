@@ -1,5 +1,5 @@
 /* =====================================================================
-   KREMSTAL PIXEL GOLF  –  Platzdaten (von Hand gepflegt)
+   GC KREMSTAL GOLF  –  Platzdaten (von Hand gepflegt)
    Wird von index.html vor dem Spielcode geladen. Enthält nur Daten, keinen Spielcode.
    Bahn-Anpassungen aus dem Werkzeug stehen in bahnen-edits.js (automatisch erzeugt).
    ===================================================================== */
