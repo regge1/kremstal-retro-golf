@@ -72,6 +72,7 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
 - Keine Cartwege; Bunker nie auf der Fairway/Rough-Kante.
 - Oberfläche: Pixelschrift Tiny5; Knöpfe weiß mit grüner Schrift (Hauptknöpfe `.gold` = grün mit weißer Schrift), Umriss per `--ol`
   (freie Ecken); Felder dunkelgrün mit Rasenstreifen (`--stripes` aus `makeStripes`); Schwunganzeige im Pixelraster der Karte.
+  **Meter nur in der runden Schwunganzeige** (kein „Zur Fahne“, keine Lochlänge, keine Schlägerweite, nicht bei Lochansage/Drop).
 - Figur: Rechtshänder, 4 Ansichten je nach Stand zum Ball (Seite rechts/links, vorn, hinten), Schwung als feste Bildfolge,
   Putten mit eigenem kurzen Pendel. Auf der Bahn kleine Figur (so lassen), in der Auswahl große Porträts mit Animation
   (48 × 84, Stil der Vorlage: schlank, auf den Schläger gestützt, Umriss + Innenkanten; freundliches Lächeln;

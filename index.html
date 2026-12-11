@@ -41,8 +41,7 @@ button{font-family:inherit;touch-action:manipulation}
 #topbar{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 6px) 6px 0;display:flex;gap:5px;align-items:flex-start}
 #holeInfo{min-width:92px}
 #holeInfo .big{color:var(--gold)}
-#pinInfo{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center}
-#lieInfo{padding:4px;flex:none}
+#lieInfo{padding:4px;flex:none;margin-left:auto}
 #lieCv{display:block;width:50px;height:50px;image-rendering:pixelated;border:2px solid var(--edge)}   /* Lage des Balles, Seitenansicht */
 #windInfo{text-align:center;min-width:62px}
 #windArrow{display:inline-block;width:22px;height:22px;transition:transform .4s}
@@ -55,7 +54,6 @@ button{font-family:inherit;touch-action:manipulation}
 #aimLbl{display:flex;align-items:center;justify-content:center;width:56px;font-size:12px}
 #clubBox{width:110px;text-align:center;display:flex;flex-direction:column;justify-content:center}
 #clubName{font-weight:bold;font-size:18px;color:var(--gold)}
-#clubDist{font-size:11px}
 .col{display:flex;flex-direction:column;gap:5px}
 .col .pbtn{padding:6px 0;min-width:44px}
 #rightCtl{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
@@ -147,9 +145,6 @@ input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:0;bor
         <div id="hShot">Schlag 1</div>
         <div class="small" id="hTotal">Gesamt E</div>
       </div>
-      <div class="panel" id="pinInfo">
-        <div><div class="small">ZUR FAHNE</div><div class="big" id="hDist">0 m</div></div>
-      </div>
       <div class="panel" id="lieInfo"><canvas id="lieCv" width="20" height="20"></canvas></div>
       <div class="panel" id="windInfo">
         <div class="small">WIND</div>
@@ -186,7 +181,7 @@ input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:0;bor
           <button class="pbtn" id="aimR">&#9654;</button>
         </div>
         <div class="row">
-          <div class="panel" id="clubBox"><div id="clubName">Driver</div><div id="clubDist">230 m</div></div>
+          <div class="panel" id="clubBox"><div id="clubName">Driver</div></div>
           <div class="col">
             <button class="pbtn" id="clubUp">&#9650;</button>
             <button class="pbtn" id="clubDn">&#9660;</button>
@@ -1624,7 +1619,7 @@ function loadHole(i){
   introDur=clamp(Math.hypot(hole.green[0]-hole.tee.x,hole.green[1]-hole.tee.y)/170, 1.6, 3.2);
   cam.x=introFrom.x; cam.y=introFrom.y; clampCam();
   const b=$('banner');
-  b.innerHTML=`<div class="small">${NINE_NAMES[i<9?0:1].toUpperCase()}</div><div class="big">LOCH ${i+1}</div><div>Par ${hole.par} &middot; ${hole.length} m &middot; HCP ${hole.hcp}</div>`;
+  b.innerHTML=`<div class="small">${NINE_NAMES[i<9?0:1].toUpperCase()}</div><div class="big">LOCH ${i+1}</div><div>Par ${hole.par} &middot; HCP ${hole.hcp}</div>`;
   b.classList.remove('hidden');
   state='intro';
   updateHUD();
@@ -1957,7 +1952,7 @@ function hzChoose(drop){
 function showDropPos(){
   const p=hz.cands[hz.i], last=hz.i===hz.cands.length-1;
   ball.x=p[0]; ball.y=p[1]; golfer={x:ball.x, y:ball.y};
-  $('hzPos').textContent = (last ? 'Abschlag · ' : '') + Math.round(Math.hypot(hole.cup.x-ball.x,hole.cup.y-ball.y)) + ' m zur Fahne · ' + LIE[hole.tAt(ball.x,ball.y)].n;
+  $('hzPos').textContent = (last ? 'Abschlag · ' : '') + LIE[hole.tAt(ball.x,ball.y)].n;     // Meter nur in der Schwunganzeige
   $('btnDropBack').disabled = last; $('btnDropFwd').disabled = hz.i===0;
   updateHUD();
 }
@@ -2582,19 +2577,16 @@ function drawLie(t){
 function updateHUD(){
   if(!hole) return;
   $('hHole').textContent='LOCH '+(holeIdx+1);
-  $('hPar').textContent='Par '+hole.par+' · '+hole.length+' m';
+  $('hPar').textContent='Par '+hole.par;                 // Meter nur in der runden Schwunganzeige
   const shotNo = state==='holed' ? strokes : Math.min(strokes+1, MAX_STROKES);
   $('hShot').textContent='Schlag '+shotNo;
   $('hTotal').textContent='Gesamt '+fmtPar(totalToPar());
-  const dist=Math.hypot(hole.cup.x-ball.x,hole.cup.y-ball.y)*UNIT_M;
-  $('hDist').textContent=(ball.inHole?0:Math.round(dist))+' m';
   const t=hole.tAt(ball.x,ball.y);
   drawLie(t);
   $('hWind').textContent=wind.s.toFixed(1);
   $('windArrow').style.transform=`rotate(${wind.a/DEG+90}deg)`;
   const c=CLUBS[clubIdx];
   $('clubName').textContent=c.n;
-  $('clubDist').textContent = c.putt ? 'bis '+c.c*UNIT_M+' m' : '≈ '+Math.round(c.c*LIE[t].mul*UNIT_M)+' m';
   const aim = state==='aim';
   ['aimL','aimR','clubUp','clubDn'].forEach(id=>$(id).disabled=!aim);
   const sw=$('btnSwing');
