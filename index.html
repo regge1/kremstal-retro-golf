@@ -2452,7 +2452,8 @@ function drawMeter(){
   // Zeiger
   if(state==='power'||state==='accuracy'||state==='strike'){
     const a=mAng(meter.v);
-    c.beginPath(); c.moveTo(cx+Math.cos(a)*(R-lw*.9),cy+Math.sin(a)*(R-lw*.9)); c.lineTo(cx+Math.cos(a)*(R+lw*.7),cy+Math.sin(a)*(R+lw*.7));
+    // wie in der Vorlage nur innerhalb des Rings (vom inneren zum äußeren Rand), nicht darüber hinaus
+    c.beginPath(); c.moveTo(cx+Math.cos(a)*(R-lw*.5),cy+Math.sin(a)*(R-lw*.5)); c.lineTo(cx+Math.cos(a)*(R+lw*.5),cy+Math.sin(a)*(R+lw*.5));
     c.strokeStyle='#0a1810'; c.lineWidth=W*.026; c.stroke();     // feiner Zeiger
     c.strokeStyle='#ffffff'; c.lineWidth=W*.011; c.stroke();
   }

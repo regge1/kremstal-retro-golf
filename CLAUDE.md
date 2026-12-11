@@ -35,7 +35,7 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
   liegend 2×1-Schatten direkt darunter (Boden 20 % dunkler), im Flug 2×2-Schatten am Boden. Loch wie Vorlage: 4×4 ohne Ecken
   (oben olive Graskante, braune Lochwand, helles Lochfutter 2 px, dunkelgrauer Boden; nur Grafik). Sichtbare Höhe `BALL_VZ` = 1,2 (doppelt wie früher, nur Grafik).
   Scrollen per Ziehen/Mausrad, im Spiel nur rund ums aktuelle Loch (Bildmitte max. `SCROLL_RAND` = 15 m über Abschlag, Grün, Spiellinie und Ball hinaus, ≈ ½ Bildschirm – spart Kachelaufbau); im Werkzeug ganze Karte. Sichtbreite Standard 175; Figur im selben Pixelraster wie die Karte (`SZ=Z`).
-- Schwung: Stärke-Strich `TUNE.pwr` = 65 %/s, bei Eisen 2–9 × `TUNE.pwrIron` (0,85) langsamer; langsamer Start wie Vorlage (`TUNE.pwrStart` 0,35, `TUNE.pwrRamp` 0,8 s, Zeit bis 100 % bleibt gleich). Nach dem Treffer-Tipp 0,3 s Abschwung (`STRIKE_T`, Zustand `strike`), dann Abflug. Die Schwunganzeige bleibt danach
+- Schwung: Stärke-Strich `TUNE.pwr` = 65 %/s, bei Eisen 2–9 × `TUNE.pwrIron` (0,85) langsamer; langsamer Start wie Vorlage (`TUNE.pwrStart` 0,35, `TUNE.pwrRamp` 0,8 s, Zeit bis 100 % bleibt gleich); Zeiger nur innerhalb des Rings. Nach dem Treffer-Tipp 0,3 s Abschwung (`STRIKE_T`, Zustand `strike`), dann Abflug. Die Schwunganzeige bleibt danach
   unverändert stehen bis zum nächsten Schlag (`meterFrozen`).
   Grüne Zone = Schläger-Breite (`CLUBS.win`) × Lage (`LIE.zw`): Wedge sehr breit, Driver am Abschlag breit, Holz im Rough ganz schmal.
   Ziellinie wie in der Vorlage: Markierungen (4×4 rund = Lochgröße, ohne Schatten) 25/50/75/100 % (alle rot), dunkler Punkt = Weite nach dem Ausrollen (`totalLen`).

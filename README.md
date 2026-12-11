@@ -54,6 +54,7 @@ Das Wasser ist etwas heller als früher (`#2c8acb` statt `#2f78c0`), aber bewuss
 - Stärke-Strich: läuft mit `TUNE.pwr` (65 %/s) nach oben; bei den Eisen (2–9) langsamer, × `TUNE.pwrIron` (0,85 ≈ 55 %/s).
   Wie in der Vorlage startet er langsam (`TUNE.pwrStart` = 0,35 des Höchsttempos) und wird in `TUNE.pwrRamp` = 0,8 s gleichmäßig
   schneller; `TUNE.pwr` ist der Durchschnitt bis 100 % (Driver ≈ 1,5 s, Eisen ≈ 1,8 s bis 100 %).
+  Der Strich (Zeiger) läuft wie in der Vorlage nur innerhalb des Rings, nicht darüber hinaus.
 - Nach dem Treffer-Tipp schwingt die Figur erst sichtbar durch (Abschwung), der Ball fliegt nach 0,3 s ab (`STRIKE_T`).
 - Danach bleibt die runde Schwunganzeige unverändert stehen (Zonen, Striche, Weite) bis zum nächsten Schlag.
 - Die grüne Zone (gerader Schlag) hängt von Schläger und Lage ab: Wedges breit (leicht zu treffen), Driver vom Abschlag breit,
