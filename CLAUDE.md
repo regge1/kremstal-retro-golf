@@ -52,7 +52,8 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
   Weite wie tiefes Rough. Dort bleibt der Ball bei der Landung sofort stecken und ist auf der Bahn unsichtbar.
   Waste Area verhält sich wie ein Bunker (gleiche `LIE`-Werte, `TUNE.bunker`).
   Putter nur auf Fairway/Vorgrün/Grün. Fahne nur beim Putten vom Grün draußen (bleibt nach dem Einlochen draußen), sonst echte Stange (Ball prallt leicht ab, kann einfallen).
-  Treffer im Flug wie gezeichnet (`PIN_TX`, `PIN_RF`, `PIN_H` = `PIN_TX`/(TEX·`BALL_VZ`) ≈ 6,1 m aus der Zeichnung) – kein „Durchfliegen“; rollend dünne Stange (`PIN_R`).
+  Treffer im Flug wie gezeichnet (`PIN_TX`, `PIN_RF`, `PIN_TX` = 15, `PIN_H` = `PIN_TX`/(TEX·`BALL_VZ`) ≈ 4,2 m aus der Zeichnung) – kein „Durchfliegen“; rollend dünne Stange (`PIN_R`).
+  Fahne wie Vorlage: Stange 2 px schwarz-weiß geringelt (`PIN`), kleiner roter Wimpel (`FLAG`), kein Schatten.
   Liegt/rollt der Ball hinter dem Loch (im Bild darüber), verdeckt die Fahnenstange den Ball (`drawPin` nach dem Ball).
 - Driver/Hölzer: Abflugwinkel × `TUNE.woodH` (Standard 1,0; kleiner = flachere Flugbahn).
   Flug der Hölzer schneller abgespielt (`TUNE.woodSpd` = 1,15, nur in der Luft; Physik unverändert).

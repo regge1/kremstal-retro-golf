@@ -1982,12 +1982,12 @@ function outOfBounds(){ return courseOut(ball.x,ball.y); }
 /* Fahnenstange: steckt im Loch, außer es wird vom Grün geputtet (dann herausgenommen).
    Wirkt wie eine echte Stange: Ball prallt nur leicht ab (Tempo quer zur Stange bleibt größtenteils, frontal nur ¼ zurück) –
    bei frontalem Treffer ist er danach so langsam, dass er ins Loch fällt. */
-// Stange so „stark“ wie sie gezeichnet ist: 22 Texel hoch (Ballhöhe wird mit 0,6 × z dargestellt → ≈ 12 m Flughöhe),
+// Stange so „stark“ wie sie gezeichnet ist: 15 Texel über dem Loch wie in der Vorlage (Ballhöhe mit BALL_VZ dargestellt → ≈ 4,2 m Flughöhe),
 // 2 Texel breit. Im Flug zählt daher ein Treffer, wenn Ball und gezeichnete Stange sich berühren (PIN_RF);
 // rollt der Ball, gilt weiter die dünne Stange (PIN_R), damit nicht mehr Bälle als bisher am Stock ins Loch fallen.
 // BALL_VZ: sichtbare Höhe des Balls (Texel je Meter Höhe ÷ TEX) – wie in der Vorlage deutlich über dem Schatten
 const BALL_VZ = 1.2;
-const PIN_TX = 22, PIN_R = .18, PIN_RF = .4, PIN_H = PIN_TX/(TEX*BALL_VZ);
+const PIN_TX = 15, PIN_R = .18, PIN_RF = .4, PIN_H = PIN_TX/(TEX*BALL_VZ);
 function flagIsOut(){
   if(ball.putt && ball.puttG) return true;          // vom Grün geputtet: Fahne bleibt draußen – auch nach dem Einlochen (wie eingelocht wurde)
   const t=hole.tAt(ball.x,ball.y);
@@ -2279,16 +2279,21 @@ function render(){
   const HOLE=[".OO.","OBBO","BWWB",".GG."], HC={O:'#3a4714',B:'#3f330e',W:'#e4e4e3',G:'#2f2f2e'};
   HOLE.forEach((r,yy)=>[...r].forEach((v,xx)=>{ if(v!=='.') tp(hx-1+xx,hy-2+yy,1,1,HC[v]); }));
   const flagOut = flagIsOut();
+  // Fahne wie in der Vorlage: Stange 2 px breit, schwarz-weiß geringelt (von oben: 3 dunkel, 3 weiß, 3 schwarz, 3 weiß,
+  // 2 schwarz, dann im Loch), steckt bis in die Lochmitte (deckt dort das helle Lochfutter); kleiner roter Wimpel
+  // nach rechts unten (3 px breit, rechts/unten dunkler Rand); kein Schatten. Zeilen von oben (hy-PIN_TX … hy), je [links, rechts].
+  const PIN=[['#6d6f6f',null],['#323b3b',null],['#3a363b',null],
+    ['#e5e6e6','#fdfdfd'],['#e5e6e6','#fdfdfd'],['#e5e6e6','#fdfdfd'],
+    ['#39393a','#626164'],['#39393a','#626164'],['#39393a','#626164'],
+    ['#e6e6e7','#fffefe'],['#e6e6e7','#fffefe'],['#e6e6e7','#fffefe'],
+    ['#39393a','#626164'],['#39393a','#626164'],['#3a3838','#636062'],['#010002','#393938']];
+  const FLAG=[[[1,'#ea453a']],[[1,'#c1291f'],[2,'#ec321f']],[[1,'#992a1c'],[2,'#e53325'],[3,'#ec3120']],
+    [[2,'#9a2c0c'],[3,'#e7332a']],[[3,'#9d290e']]];                               // [Spalte ab hx, Farbe]
   const drawPin=()=>{
-    tp(hx,hy-PIN_TX,1,PIN_TX,'#f4f4f0'); tp(hx+1,hy-PIN_TX,1,PIN_TX,'#b9bcc2');    // Stange
-    tp(hx,hy-23,2,1,'#e0b04a');                                                    // Knauf
-    for(let r=0;r<6;r++){ const w=r<3?9:9-(r-2); tp(hx+2,hy-22+r,w,1,r===0?'#ff6a5e':r>=4?'#a82a22':'#e8453c'); tp(hx+1+w,hy-22+r,1,1,'#a82a22'); }
-    tp(hx+5,hy-20,3,2,'#f4f4f0');                                                  // Lochnummer-Feld
+    PIN.forEach(([l,r],i)=>{ const y=hy-PIN_TX+i; tp(hx,y,1,1,l); if(r) tp(hx+1,y,1,1,r); });
+    FLAG.forEach((row,i)=>row.forEach(([dx,col])=>tp(hx+dx,hy-PIN_TX+i,1,1,col)));
   };
-  if(!flagOut){
-    tp(hx+1,hy+1,7,1,'rgba(0,0,0,.22)'); tp(hx+4,hy+2,6,1,'rgba(0,0,0,.15)');      // Schatten der Stange
-    drawPin();
-  }
+  if(!flagOut) drawPin();
 
   // Zielhilfe
   if(state==='aim'||state==='power'||state==='accuracy'||state==='strike'){
@@ -2347,7 +2352,7 @@ function render(){
     const bp=(x,y,w,h,col,Y)=>{ ctx.fillStyle=col; ctx.fillRect(gX+x*Z, (Y??aY)+y*Z, w*Z, h*Z); };
     // wie in der Vorlage: Ball = weißes 2×2-Quadrat (immer gleich groß); liegt er, ein 2×1-Schatten direkt darunter
     // (Boden ca. 20 % dunkler), im Flug ein gleich großes 2×2-Quadrat am Boden
-    if(ball.z>0.3) bp(0,0,2,2,'rgba(0,0,0,.4)',gY); else bp(0,2,2,1,'rgba(0,0,0,.2)',gY);
+    if(ball.z>0.3) bp(0,0,2,2,'rgba(0,0,0,.4)',gY); else bp(0,2,2,1,'rgba(0,0,0,.22)',gY);
     bp(0,0,2,2,'#ffffff');
     coverTrees(ox,oy,Z, gX-3*Z, aY-3*Z, 6*Z, gY-aY+6*Z, by, ball.z, TREE_SEE);   // Ball unter Baumkronen / hinter Büschen (leicht durchscheinend)
     // Ball liegt (vom Betrachter aus) hinter dem Loch: die Fahnenstange steht davor und verdeckt ihn

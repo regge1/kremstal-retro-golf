@@ -173,9 +173,10 @@ Der Ordner `referenz/` enthält nur Kopien der Referenzvideos plus einen kleinen
 ## Spielregeln (Sonderfälle)
 - **Aus:** +1 Strafschlag, erneut von der letzten Position (Hinweis „AUS – 1 Strafschlag“ in der Bildmitte).
 - **Putter:** nur auf Fairway, Vorgrün oder Grün wählbar.
-- **Fahnenstange:** steckt im Loch und wird nur herausgenommen, wenn vom Grün geputtet wird (nicht beim Putten vom Fairway
+- **Fahnenstange:** wie in der Vorlage 2 px breit, schwarz-weiß geringelt, 15 px über dem Loch, kleiner roter Wimpel, kein Schatten;
+  steckt im Loch und wird nur herausgenommen, wenn vom Grün geputtet wird (nicht beim Putten vom Fairway
   oder Vorgrün, nicht bei Annäherungsschlägen). Nach dem Einlochen bleibt sie so, wie eingelocht wurde (nach einem Putt vom Grün draußen). Sie ist so „stark“, wie sie gezeichnet ist: Im Flug trifft der Ball sie, wenn er sie im Bild berührt
-  (bis ca. 6 m Flughöhe – so hoch, wie sie neben dem Ball gezeichnet ist –, 0,4 m Abstand); rollend gilt die dünne Stange. Ein Ball, der sie trifft, prallt
+  (bis ca. 4,2 m Flughöhe – so hoch, wie sie neben dem Ball gezeichnet ist –, 0,4 m Abstand); rollend gilt die dünne Stange. Ein Ball, der sie trifft, prallt
   nur leicht ab – quer zur Stange bleibt sein Tempo größtenteils, frontal kommt nur ¼ zurück. Ist er danach langsam genug,
   fällt er direkt ins Loch („An die Stange – und drin!“); zu schnell oder seitlich gestreift springt er weg.
   Rollt der Ball hinter dem Loch vorbei, verdeckt ihn die Stange (er rollt „darunter“ durch).
