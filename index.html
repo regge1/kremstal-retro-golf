@@ -9,24 +9,32 @@
 <meta name="theme-color" content="#10241a">
 <title>GC Kremstal Golf</title>
 <style>
-:root{--panel:rgba(16,38,26,.9);--edge:#0a1810;--gold:#e0b04a;--txt:#f4eed6;--btn:#2f6b3f;--btnHi:#3d8650;--red:#c8553d}
+/* Pixelschrift „Tiny5“ (SIL Open Font License, siehe schrift/OFL.txt) – liegt im Repository, geht auch ohne Internet */
+@font-face{font-family:"Tiny5";font-weight:400;font-display:swap;src:url("schrift/tiny5-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Tiny5";font-weight:700;font-display:swap;src:url("schrift/tiny5-latin-700-normal.woff2") format("woff2")}
+/* Stil: weiße Knöpfe mit grüner Schrift, dunkelgrüne Anzeigen mit Rasenstreifen (--stripes wird im Code als Pixelmuster erzeugt),
+   Umriss 2 px außen per box-shadow (--ol), die Ecken bleiben frei → pixelige, abgerundete Ecken */
+:root{--panel:#163a23;--edge:#0a1810;--gold:#b9ec84;--txt:#f4f7ee;--btn:#f3f6ee;--btnTxt:#1d5a30;--btnShade:#bccab5;--pri:#2f8a45;--priTxt:#ffffff;--red:#c8553d;
+  --stripes:none;--stripesSize:16px;
+  --ol:0 -2px 0 0 var(--edge),0 2px 0 0 var(--edge),-2px 0 0 0 var(--edge),2px 0 0 0 var(--edge)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#0b1a12;overflow:hidden;overscroll-behavior:none;touch-action:none;
-  font-family:"Lucida Console","Courier New",monospace;color:var(--txt);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  font-family:"Tiny5","Lucida Console","Courier New",monospace;color:var(--txt);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #app{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100vw;overflow:hidden;background:#24491f}
 canvas#game{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
 .hidden{display:none!important}
 button{font-family:inherit;touch-action:manipulation}
-.pbtn{background:var(--btn);color:var(--txt);border:2px solid var(--edge);border-radius:4px;font-weight:bold;font-size:15px;
-  padding:8px 12px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.12),0 2px 0 var(--edge);cursor:pointer;letter-spacing:1px}
-.pbtn:active,.pbtn.on{transform:translateY(2px);box-shadow:inset 0 -1px 0 rgba(0,0,0,.35),0 0 0 var(--edge)}
-.pbtn.gold{background:var(--gold);color:#2a1d07}
-.pbtn.red{background:var(--red)}
+.pbtn{background:var(--btn);color:var(--btnTxt);border:0;border-radius:0;font-weight:bold;font-size:16px;margin:2px;
+  padding:8px 12px;box-shadow:var(--ol),inset 0 -4px 0 var(--btnShade),inset 0 2px 0 #ffffff,inset -2px 0 0 var(--btnShade);cursor:pointer;letter-spacing:1px}
+.pbtn:active,.pbtn.on{transform:translateY(2px);box-shadow:var(--ol),inset 0 2px 0 var(--btnShade)}
+.pbtn.gold{background:var(--pri);color:var(--priTxt);box-shadow:var(--ol),inset 0 -4px 0 #1f6332,inset 0 2px 0 #5cbb70,inset -2px 0 0 #1f6332}
+.pbtn.gold:active{box-shadow:var(--ol),inset 0 2px 0 #1f6332}
+.pbtn.red{background:var(--red);color:#fff;box-shadow:var(--ol),inset 0 -4px 0 #8e3322,inset 0 2px 0 #e07a62,inset -2px 0 0 #8e3322}
 .pbtn:disabled{opacity:.45}
-.panel{background:var(--panel);border:2px solid var(--edge);outline:1px solid rgba(224,176,74,.45);outline-offset:-4px;border-radius:4px;
-  padding:5px 8px;font-size:12px;line-height:1.3;box-shadow:0 2px 0 rgba(0,0,0,.45)}
-.small{font-size:10px;opacity:.8;letter-spacing:1px}
-.big{font-size:17px;font-weight:bold}
+.panel{background:var(--panel) var(--stripes);background-size:var(--stripesSize) var(--stripesSize);border:0;border-radius:0;margin:2px;
+  box-shadow:var(--ol),inset 0 2px 0 rgba(255,255,255,.18),inset 0 -2px 0 rgba(0,0,0,.25);padding:5px 8px;font-size:13px;line-height:1.25}
+.small{font-size:11px;opacity:.85;letter-spacing:1px}
+.big{font-size:18px;font-weight:bold}
 /* HUD */
 #hud{position:absolute;inset:0;pointer-events:none}
 #hud button{pointer-events:auto}
@@ -35,7 +43,7 @@ button{font-family:inherit;touch-action:manipulation}
 #holeInfo .big{color:var(--gold)}
 #pinInfo{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center}
 #lieInfo{padding:4px;flex:none}
-#lieCv{display:block;width:50px;height:50px;image-rendering:pixelated;border:2px solid var(--edge);border-radius:3px}   /* Lage des Balles, Seitenansicht */
+#lieCv{display:block;width:50px;height:50px;image-rendering:pixelated;border:2px solid var(--edge)}   /* Lage des Balles, Seitenansicht */
 #windInfo{text-align:center;min-width:62px}
 #windArrow{display:inline-block;width:22px;height:22px;transition:transform .4s}
 #topbtns{position:absolute;left:6px;top:calc(env(safe-area-inset-top) + 82px);display:flex;gap:5px}
@@ -46,7 +54,7 @@ button{font-family:inherit;touch-action:manipulation}
 .row .pbtn{min-width:44px;padding:8px 0}
 #aimLbl{display:flex;align-items:center;justify-content:center;width:56px;font-size:12px}
 #clubBox{width:110px;text-align:center;display:flex;flex-direction:column;justify-content:center}
-#clubName{font-weight:bold;font-size:14px;color:var(--gold)}
+#clubName{font-weight:bold;font-size:18px;color:var(--gold)}
 #clubDist{font-size:11px}
 .col{display:flex;flex-direction:column;gap:5px}
 .col .pbtn{padding:6px 0;min-width:44px}
@@ -63,7 +71,7 @@ button{font-family:inherit;touch-action:manipulation}
 #cardTitle{display:flex;align-items:center;gap:12px;justify-content:center}
 .cardFig{width:70px;height:77px;image-rendering:pixelated}
 #toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 130px);transform:translateX(-50%);white-space:nowrap;
-  background:var(--panel);border:2px solid var(--edge);padding:6px 12px;border-radius:4px;font-weight:bold;opacity:0;transition:opacity .25s}
+  background:var(--panel) var(--stripes);background-size:var(--stripesSize) var(--stripesSize);border:0;box-shadow:var(--ol);padding:6px 12px;font-weight:bold;opacity:0;transition:opacity .25s}
 #toast.show{opacity:1}
 #banner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;padding:10px 18px;pointer-events:none}
 #banner .big{font-size:24px;color:var(--gold)}
@@ -77,8 +85,8 @@ button{font-family:inherit;touch-action:manipulation}
 .box{width:100%;max-width:370px;display:flex;flex-direction:column;gap:10px;align-items:stretch}
 .box .pbtn{width:100%}
 .title{text-align:center;line-height:1}
-.title .t1{font-size:34px;font-weight:bold;color:var(--gold);letter-spacing:3px;text-shadow:3px 3px 0 #3a2a08,-1px -1px 0 #000}
-.title .t2{font-size:26px;font-weight:bold;letter-spacing:6px;text-shadow:3px 3px 0 #000}
+.title .t1{font-size:38px;font-weight:bold;color:#fff;letter-spacing:3px;text-shadow:3px 3px 0 #1d5a30,6px 6px 0 #0a1810}
+.title .t2{font-size:30px;font-weight:bold;color:var(--gold);letter-spacing:8px;text-shadow:3px 3px 0 #0a1810}
 .title .t3{font-size:11px;margin-top:10px;letter-spacing:2px;opacity:.85}
 h2{margin:0;text-align:center;color:var(--gold);font-size:20px;letter-spacing:2px}
 .chars{display:flex;gap:10px}
@@ -107,7 +115,7 @@ table.card td.cur{outline:2px solid var(--gold);outline-offset:-2px}
 .lb td.r{text-align:right}
 .lb tr.me td{background:rgba(224,176,74,.25);color:#fff}
 .status{font-size:11px;text-align:center;opacity:.8}
-input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:4px;border:2px solid var(--edge);background:#f4eed6;color:#111;
+input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:0;border:2px solid var(--edge);background:#f4eed6;color:#111;
   width:100%;-webkit-user-select:text;user-select:text;touch-action:auto}
 #lbList{max-height:46vh;overflow-y:auto;touch-action:pan-y}
 #scrTune{justify-content:flex-start}
@@ -1536,6 +1544,16 @@ function resize(){
   cv.width=Math.round(w*dpr); cv.height=Math.round(vh*dpr);
   Z=Math.max(2, Math.round(cv.width/(TUNE.view*TEX/2)));   // TUNE.view = Sichtbreite in alten Einheiten (2 Texel/m)
   SZ=Z;                                                      // Spielfigur im selben Pixelraster wie die Karte
+  makeStripes();
+}
+// Rasenstreifen für die Anzeigefelder: diagonale Mähstreifen als Pixelmuster (gleiches Pixelraster wie die Karte, je Feld Z Gerätepixel)
+let stripesZ=0;
+function makeStripes(){
+  if(stripesZ===Z) return; stripesZ=Z;
+  const N=8, c=document.createElement('canvas'); c.width=c.height=N*Z; const x=c.getContext('2d');
+  for(let j=0;j<N;j++) for(let i=0;i<N;i++){ x.fillStyle = ((i+j)%N)<N/2 ? '#163a23' : '#1b4429'; x.fillRect(i*Z,j*Z,Z,Z); }
+  const st=document.documentElement.style;
+  st.setProperty('--stripes',`url(${c.toDataURL()})`); st.setProperty('--stripesSize',(N*Z/dpr)+'px');
 }
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', ()=>setTimeout(resize,200));
@@ -2418,16 +2436,16 @@ function drawResultFx(){
     ctx.globalAlpha=1;
   }
   const size=Math.round(Math.min(cw/ (resultText.length*.62+1), 34*dpr*1.8) * (0.6+0.4*k));
-  ctx.font=`bold ${size}px "Lucida Console","Courier New",monospace`;
+  ctx.font=`bold ${size}px "Tiny5","Lucida Console",monospace`;
   ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.lineWidth=Math.max(4,size*.18); ctx.strokeStyle='#14140f'; ctx.lineJoin='round';
-  ctx.strokeText(resultText,cx,cy);
-  ctx.fillStyle= good ? '#ffd75a' : resultCls==='r-par' ? '#f4eed6' : '#ff9a7a';
-  ctx.fillText(resultText,cx,cy);
-  ctx.font=`bold ${Math.round(size*.42)}px "Lucida Console","Courier New",monospace`;
-  ctx.lineWidth=Math.max(3,size*.08);
+  // Pixel-Umriss: Schrift dunkel in 8 Richtungen versetzt, darüber die Farbe (statt runder Kontur – passt zur Pixelschrift)
+  const pixText=(t,x,y,o,col)=>{ ctx.fillStyle='#14140f';
+    for(const [dx,dy] of [[-o,0],[o,0],[0,-o],[0,o],[-o,-o],[o,-o],[-o,o],[o,o],[o,o*2],[0,o*2]]) ctx.fillText(t,x+dx,y+dy);
+    ctx.fillStyle=col; ctx.fillText(t,x,y); };
+  pixText(resultText,cx,cy,Math.max(2*dpr,Math.round(size*.06)), good ? '#ffd75a' : resultCls==='r-par' ? '#f4f7ee' : '#ff9a7a');
+  ctx.font=`bold ${Math.round(size*.42)}px "Tiny5","Lucida Console",monospace`;
   const sub=`${scores[holeIdx]} ${scores[holeIdx]===1?"Schlag":"Schläge"} · Par ${hole.par}`;
-  ctx.strokeText(sub,cx,cy+size*.9); ctx.fillStyle='#f4eed6'; ctx.fillText(sub,cx,cy+size*.9);
+  pixText(sub,cx,cy+size*.9,Math.max(dpr,Math.round(size*.03)),'#f4f7ee');
   ctx.restore();
 }
 // Kacheln rund um die Kamera im Hintergrund vorbereiten (Zeitbudget pro Bild)
@@ -2444,6 +2462,9 @@ function prefetch(){
    Die grüne Genauigkeitszone liegt unten bei 0. */
 const mcv=$('meterCv'), mctx=mcv.getContext('2d');
 const mAng = v => (90+v*2.1)*DEG;
+// Ring, Zonen, Striche und Zeiger werden im Pixelraster der Karte gezeichnet (kleine Leinwand, je Pixel Z Gerätepixel, ohne Glätten)
+// → Pixelkanten wie auf dem Platz. Zahlen und Weite kommen danach scharf in der Pixelschrift darüber.
+const mOff=document.createElement('canvas'), mOctx=mOff.getContext('2d');
 function drawMeter(){
   const css=mcv.clientWidth||124, W=Math.round(css*dpr);
   if(meterFrozen && mcv.width===W) return;          // nach dem Schlag bleibt alles so stehen, wie es war
@@ -2452,51 +2473,55 @@ function drawMeter(){
   if(!hole) return;
   if(state==='strike') meterFrozen=true;            // dieses Bild ist das letzte bis zum nächsten Schlag
   const cx=W/2, cy=W/2, R=W*.32, lw=W*.11;
-  const arc=(a,b,col,w,r)=>{ c.beginPath(); c.arc(cx,cy,r||R,mAng(a),mAng(b)); c.strokeStyle=col; c.lineWidth=w||lw; c.stroke(); };
-  c.lineCap="butt";
-  c.beginPath(); c.arc(cx,cy,R+lw*.5,0,Math.PI*2); c.fillStyle="rgba(16,38,26,.72)"; c.fill();
-  arc(-22,OVER+2,'#0a1810',lw+W*.04);
-  arc(-21,OVER+1,'#1d3324');
+  const k=Math.max(1,Z), n=Math.ceil(W/k);
+  if(mOff.width!==n){ mOff.width=n; mOff.height=n; }
+  const o=mOctx; o.setTransform(1,0,0,1,0,0); o.clearRect(0,0,n,n); o.setTransform(1/k,0,0,1/k,0,0);
+  const arc=(a,b,col,w,r)=>{ o.beginPath(); o.arc(cx,cy,r||R,mAng(a),mAng(b)); o.strokeStyle=col; o.lineWidth=w||lw; o.stroke(); };
+  const ray=(v,r0,r1,col,w)=>{ const a=mAng(v); o.beginPath(); o.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0); o.lineTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1); o.strokeStyle=col; o.lineWidth=w; o.stroke(); };
+  o.lineCap="butt";
+  o.beginPath(); o.arc(cx,cy,R+lw*.5,0,Math.PI*2); o.fillStyle="#123020"; o.fill();
+  arc(-22,OVER+2,'#0a1810',lw+W*.05);
+  arc(-21,OVER+1,'#24502f');
   // Genauigkeitszone
   // grün = Treffer gerade, orange = leichter Hook/Slice (4 breit), rot = starker Hook/Slice
   const win=Math.min(curWin()/2,13), ow=Math.min(win+4,19);
-  arc(-20,14,'#b8352a'); arc(-ow,Math.min(ow,14),'#df8a2a'); arc(-win,Math.min(win,14),'#46c450');
+  arc(-20,14,'#c23a2c'); arc(-ow,Math.min(ow,14),'#e8922c'); arc(-win,Math.min(win,14),'#55d35f');
   // Überzieh-Bereich
-  arc(100,OVER,'#c8362a');
-  // Skala
-  c.fillStyle='#f4eed6'; c.font=`bold ${Math.round(W*.085)}px "Lucida Console","Courier New",monospace`;
-  c.textAlign='center'; c.textBaseline='middle';
-  for(const v of [25,50,75,100]){
-    const a=mAng(v);
-    c.beginPath(); c.moveTo(cx+Math.cos(a)*(R-lw/2),cy+Math.sin(a)*(R-lw/2)); c.lineTo(cx+Math.cos(a)*(R+lw/2),cy+Math.sin(a)*(R+lw/2));
-    c.strokeStyle='rgba(10,24,16,.9)'; c.lineWidth=Math.max(1,W*.012); c.stroke();
-    c.fillText(String(v), cx+Math.cos(a)*(R+lw*1.3), cy+Math.sin(a)*(R+lw*1.3));
-  }
-  // kein grüner Hilfspfeil (Stärke bis zur Fahne) – wie in der Vorlage schätzt man die Stärke über die Ziellinie
-  const cl=CLUBS[clubIdx], lie=LIE[hole.tAt(ball.x,ball.y)];
+  arc(100,OVER,'#d23c2e');
+  // Skala-Striche
+  for(const v of [25,50,75,100]) ray(v,R-lw/2,R+lw/2,'#0a1810',W*.02);
   // Striche: wo Aufschwung (Stärke) und Schlag (Treffer) getippt wurden
   if(swingMarks) for(const v of [swingMarks.p, swingMarks.a]){
     if(v==null) continue;
-    const a=mAng(v);
-    c.beginPath(); c.moveTo(cx+Math.cos(a)*(R-lw*.55),cy+Math.sin(a)*(R-lw*.55)); c.lineTo(cx+Math.cos(a)*(R+lw*.55),cy+Math.sin(a)*(R+lw*.55));
-    c.strokeStyle="#0a1810"; c.lineWidth=W*.032; c.stroke(); c.strokeStyle="#ffe27a"; c.lineWidth=W*.014; c.stroke();
+    ray(v,R-lw*.5,R+lw*.5,'#0a1810',W*.05); ray(v,R-lw*.5,R+lw*.5,'#ffe27a',W*.022);
   }
-  // Zeiger
+  // Zeiger – wie in der Vorlage nur innerhalb des Rings (vom inneren zum äußeren Rand), nicht darüber hinaus
   if(state==='power'||state==='accuracy'||state==='strike'){
-    const a=mAng(meter.v);
-    // wie in der Vorlage nur innerhalb des Rings (vom inneren zum äußeren Rand), nicht darüber hinaus
-    c.beginPath(); c.moveTo(cx+Math.cos(a)*(R-lw*.5),cy+Math.sin(a)*(R-lw*.5)); c.lineTo(cx+Math.cos(a)*(R+lw*.5),cy+Math.sin(a)*(R+lw*.5));
-    c.strokeStyle='#0a1810'; c.lineWidth=W*.026; c.stroke();     // feiner Zeiger
-    c.strokeStyle='#ffffff'; c.lineWidth=W*.011; c.stroke();
+    ray(meter.v,R-lw*.5,R+lw*.5,'#0a1810',W*.045); ray(meter.v,R-lw*.5,R+lw*.5,'#ffffff',W*.02);
   }
+  // harte Pixelkanten: halbdurchsichtige Randpixel ganz weg oder ganz deckend
+  const img=o.getImageData(0,0,n,n), d=img.data;
+  for(let i=3;i<d.length;i+=4) d[i] = d[i]>=110 ? 255 : 0;
+  o.putImageData(img,0,0);
+  c.imageSmoothingEnabled=false; c.globalAlpha=.9; c.drawImage(mOff,0,0,n*k,n*k); c.globalAlpha=1;
+  // Skala-Zahlen (scharf in der Pixelschrift)
+  c.fillStyle='#f4f7ee'; c.font=`bold ${Math.round(W*.095)}px "Tiny5","Lucida Console",monospace`;
+  c.textAlign='center'; c.textBaseline='middle';
+  c.lineJoin='round'; c.lineWidth=W*.025; c.strokeStyle='#0a1810';
+  for(const v of [25,50,75,100]){
+    const a=mAng(v), tx=cx+Math.cos(a)*(R+lw*1.35), ty=cy+Math.sin(a)*(R+lw*1.35);
+    c.strokeText(String(v),tx,ty); c.fillText(String(v),tx,ty);
+  }
+  // kein grüner Hilfspfeil (Stärke bis zur Fahne) – wie in der Vorlage schätzt man die Stärke über die Ziellinie
+  const cl=CLUBS[clubIdx], lie=LIE[hole.tAt(ball.x,ball.y)];
   // Distanz in der Mitte
   const showP = state==='power' ? meter.v : state==='accuracy'||state==='strike' ? power : 100;
   const dm = (cl.putt ? puttLen(showP) : cl.c*lie.mul*effPower(showP)/100)*UNIT_M;
-  c.fillStyle='#f4eed6';
-  c.font=`bold ${Math.round(W*.15)}px "Lucida Console","Courier New",monospace`;
-  c.fillText(dm<100?dm.toFixed(1):String(Math.round(dm)), cx+W*.02, cy-W*.03);
-  c.font=`${Math.round(W*.08)}px "Lucida Console","Courier New",monospace`;
-  c.fillText('m', cx+W*.02, cy+W*.09);
+  c.fillStyle='#f4f7ee';
+  c.font=`bold ${Math.round(W*.16)}px "Tiny5","Lucida Console",monospace`;
+  c.fillText(dm<100?dm.toFixed(1):String(Math.round(dm)), cx+W*.01, cy-W*.03);
+  c.font=`${Math.round(W*.09)}px "Tiny5","Lucida Console",monospace`;
+  c.fillText('m', cx+W*.01, cy+W*.1);
 }
 
 /* ---------- Lage-Bild (oben im Panel, ohne Text) ----------

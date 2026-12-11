@@ -8,6 +8,7 @@ Live über GitHub Pages (Stand von `main`): https://regge1.github.io/kremstal-re
 - `bahnen.js` – Platzdaten, von Hand gepflegt: `COURSE`, `NINE_NAMES`, `LAYOUTS`, `PLAN`, `PLAN_M`, `PLAN_X0/Y0`.
 - `bahnen-edits.js` – `COURSE_EDITS`, **automatisch erzeugt** (nie von Hand bearbeiten, nur bei Bedarf gezielt mit grep lesen – groß).
 - `werkzeug/bahnen-uebernehmen.py` – schreibt `bahnen-edits.js` aus einem Werkzeug-Export.
+- `schrift/` – Pixelschrift Tiny5 (woff2, OFL-Lizenz `OFL.txt`), per `@font-face` eingebunden.
 - Nach jeder Änderung an `bahnen.js` oder `bahnen-edits.js` in `index.html` die Version `?v=` der beiden
   `<script src>` erhöhen (sonst lädt das Handy alte Daten aus dem Cache).
 Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachrichten auf Deutsch.
@@ -69,6 +70,8 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
 - Wasserufer wie im Vorbild: Nordufer mit Erdböschung + türkisem Saum + Schaumlinie, sonst dunkler Umriss + schmaler Saum (nur Grafik).
   Wasser etwas heller (`#2c8acb`), aber nicht so hell wie im Vorbild.
 - Keine Cartwege; Bunker nie auf der Fairway/Rough-Kante.
+- Oberfläche: Pixelschrift Tiny5; Knöpfe weiß mit grüner Schrift (Hauptknöpfe `.gold` = grün mit weißer Schrift), Umriss per `--ol`
+  (freie Ecken); Felder dunkelgrün mit Rasenstreifen (`--stripes` aus `makeStripes`); Schwunganzeige im Pixelraster der Karte.
 - Figur: Rechtshänder, 4 Ansichten je nach Stand zum Ball (Seite rechts/links, vorn, hinten), Schwung als feste Bildfolge,
   Putten mit eigenem kurzen Pendel. Auf der Bahn kleine Figur (so lassen), in der Auswahl große Porträts mit Animation
   (48 × 84, Stil der Vorlage: schlank, auf den Schläger gestützt, Umriss + Innenkanten; freundliches Lächeln;
@@ -87,5 +90,5 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
 
 ## Offen / später
 - Cloud-Rangliste noch nicht eingerichtet, echter iPhone-Test.
-- Grafik erst nach Spielablauf und Bahnen. Vorgemerkt (Vergleich mit der Vorlage: wirkt feiner): kräftigere Farben/Kontraste, klarere Umrisse (Figur, Sand-/Grünkanten), Pixelschrift und
-  gemusterte Felder für Knöpfe und Anzeigen. Auflösung selbst nicht erhöhen.
+- Grafik erst nach Spielablauf und Bahnen. Vorgemerkt (Vergleich mit der Vorlage: wirkt feiner): kräftigere Farben/Kontraste,
+  klarere Umrisse (Figur, Sand-/Grünkanten). Auflösung selbst nicht erhöhen.

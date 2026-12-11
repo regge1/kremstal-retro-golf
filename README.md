@@ -8,6 +8,7 @@ Browser-Golfspiel (Hochformat, Pixel-Look aus der Vogelperspektive), Canvas + Va
 | `bahnen.js` | Platzdaten, von Hand gepflegt: Scorecard (`COURSE`), Bahn-Layouts (`LAYOUTS`), Lage im Übersichtsplan (`PLAN`) |
 | `bahnen-edits.js` | Bahn-Anpassungen aus dem Werkzeug (`COURSE_EDITS`) – **automatisch erzeugt**, nicht von Hand bearbeiten |
 | `werkzeug/bahnen-uebernehmen.py` | übernimmt einen Werkzeug-Export in `bahnen-edits.js` |
+| `schrift/` | Pixelschrift „Tiny5“ (normal + fett, woff2) mit Lizenz `OFL.txt` (SIL Open Font License) |
 
 ## Starten
 - Lokal: `index.html` im Browser öffnen (`bahnen.js` und `bahnen-edits.js` müssen daneben liegen).
@@ -24,6 +25,13 @@ Browser-Golfspiel (Hochformat, Pixel-Look aus der Vogelperspektive), Canvas + Va
 | Automatisches Ziel | Vor jedem Schlag wählt das Spiel Schläger und Richtung so, dass der Ball möglichst gut liegt (z. B. Fairway statt über den Wald, Vorlegen vor Wasser). Dabei werden Aufsprung und Ausrollen samt Gefälle genau vorausberechnet; Stellen näher als 3–4 m am Wasser oder an einer steilen Böschung gelten als riskant (Wind bleibt Sache des Spielers). Ändern wie gewohnt. | |
 | Schlag | SCHLAG 3× tippen: Start → Stärke (Bogen, über 100 = roter Überzieh-Bereich) → Genauigkeit (grüne Zone unten) | Leertaste oder Klick |
 | Pause | II | P / Esc |
+
+## Anzeigen und Knöpfe
+- Pixelschrift **Tiny5** (liegt im Repository, geht auch ohne Internet).
+- Knöpfe weiß mit grüner Schrift, Hauptknöpfe (SCHLAG, Neue Runde, Weiter …) grün mit weißer Schrift, Runde beenden rot;
+  2-px-Umriss mit freien Ecken (pixelig abgerundet), helle Kante oben, dunkle unten.
+- Anzeigefelder dunkelgrün mit diagonalen Rasenstreifen (Pixelmuster im Raster der Karte, `makeStripes`).
+- Die runde Schwunganzeige wird im Pixelraster der Karte gezeichnet (harte Kanten), Zahlen scharf darüber.
 
 ## Spielfigur
 Die Figur (Rechtshänder) steht immer seitlich zum Ball und schaut quer zur Schlagrichtung – je nach Richtung von der Seite
