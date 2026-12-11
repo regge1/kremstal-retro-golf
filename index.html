@@ -1709,7 +1709,7 @@ function autoAim(){
   if(best){ clubIdx=best.k; aimAngle=best.a; } else { clubIdx=m0; aimAngle=toCup; }
 }
 function prepareShot(first){
-  camFree=false; aimT=0; swingMarks=null; meterFrozen=false;   // Striche vom letzten Schlag weg
+  camFree=false; aimT=0; camL=null; swingMarks=null; meterFrozen=false;   // Striche vom letzten Schlag weg
   ball.vx=ball.vy=ball.vz=0; ball.z=0;
   golfer={x:ball.x, y:ball.y};
   pose='addr';
@@ -1722,7 +1722,7 @@ function prepareShot(first){
   state='aim';
   updateHUD();
 }
-function beginPlay(){ $('banner').classList.add('hidden'); state='aim'; aimT=0; updateHUD(); }
+function beginPlay(){ $('banner').classList.add('hidden'); state='aim'; aimT=0; camL=null; updateHUD(); }
 
 let swingMarks=null;       // Striche am Bogen: wo Stärke (p) und Treffer (a) getippt wurden (bleiben bis zum nächsten Schwung)
 let meterFrozen=false;     // nach dem Treffer-Tipp bleibt die Schwunganzeige unverändert stehen bis zum nächsten Schlag
@@ -2177,10 +2177,13 @@ function shotLen(){
 // Kamera-Ablauf vor dem Schlag: erst bei der Spielfigur, nach kurzer Pause Schwenk zum Zielpunkt.
 // Beim Schwung (SCHLAG) schwenkt sie zurück zur Figur, im Flug folgt sie dem Ball.
 let aimT=0;                 // Sekunden seit Beginn des Zielens
+let camL=null;              // Länge zum Kamera-Zielpunkt (fest ab Beginn des Zielens)
 let AIM_HOLD=.9;            // so lange bleibt die Kamera zuerst bei der Figur
 function camTarget(){
   const vw=cv.width/sPM(), vh=cv.height/sPM();
-  const L=shotLen(), dx=Math.cos(aimAngle), dy=Math.sin(aimAngle);
+  // Länge zum Zielpunkt beim Beginn des Zielens merken: Schlägerwechsel bewegt die Kamera nicht (wie in der Vorlage)
+  if(camL==null) camL=shotLen();
+  const L=camL, dx=Math.cos(aimAngle), dy=Math.sin(aimAngle);
   if(state==='aim' && aimT>=AIM_HOLD) return {x:ball.x+dx*L, y:ball.y+dy*L};      // Zielpunkt
   // bei der Figur, leicht in Schlagrichtung versetzt
   return {x:ball.x+clamp(dx*L*.3,-vw*.2,vw*.2), y:ball.y+clamp(dy*L*.3,-vh*.18,vh*.18)};
