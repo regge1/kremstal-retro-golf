@@ -2768,9 +2768,19 @@ cv.addEventListener('pointermove',e=>{
     cam.x=drag.cx-dx*k; cam.y=drag.cy-dy*k; clampCamHole();
   }
 });
+// Tipp auf ein Bedienfeld (Schläger, ZIEL, Schwunganzeige, Lochinfo …) oder knapp daneben: Ziel nicht verstellen –
+// die Felder lassen Tipps zur Karte durch, sonst springt die Kamera z. B. beim Schlägerwechsel.
+function onHud(e){
+  const M=10;
+  for(const el of document.querySelectorAll('#hud .panel, #hud button, #meterCv')){
+    const r=el.getBoundingClientRect(); if(!r.width) continue;
+    if(e.clientX>=r.left-M && e.clientX<=r.right+M && e.clientY>=r.top-M && e.clientY<=r.bottom+M) return true;
+  }
+  return false;
+}
 const endDrag=e=>{
   if(state==='edit'){ edUp(); return; }
-  if(dragging && e && e.type==='pointerup' && !drag.moved && state==='aim') aimAt(e);
+  if(dragging && e && e.type==='pointerup' && !drag.moved && state==='aim' && !onHud(e)) aimAt(e);
   dragging=false;
 };
 cv.addEventListener('wheel',e=>{

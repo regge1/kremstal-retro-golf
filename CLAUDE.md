@@ -31,7 +31,7 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
 - Nur die Spielmechanik eines bekannten Pixel-Golf-Spiels ist Vorbild; Grafik und Name sind eigen. Keine Originalinhalte nachbauen.
 - Scorecard: Abschlag **WEISS** (Längen und Par aus der echten Scorecard, `COURSE`). Scorecard ohne HCP und ohne IN/OUT.
 - Platz = **eine große Karte** nach dem Übersichtsplan des Clubs (Norden oben, `PLAN`), Länge aus der Scorecard.
-- Kamera: vor jedem Schlag bei der Figur → Schwenk zum Zielpunkt (Schlägerwechsel bewegt die Kamera nicht, `camL`) → steht, bis Stärke und Treffer fixiert sind → nach dem Treffer-Tipp gleichmäßig zurück zur Figur (`camBack`, Schlag erst nach Ankunft) → im Flug dem Schatten (Bodenpunkt) folgen –
+- Kamera: vor jedem Schlag bei der Figur → Schwenk zum Zielpunkt (Schlägerwechsel bewegt die Kamera nicht, `camL`; Tipps auf/neben Bedienfelder setzen kein Ziel, `onHud`) → steht, bis Stärke und Treffer fixiert sind → nach dem Treffer-Tipp gleichmäßig zurück zur Figur (`camBack`, Schlag erst nach Ankunft) → im Flug dem Schatten (Bodenpunkt) folgen –
   der Ball steigt sichtbar darüber auf (wie in der Vorlage). Ball = schlichtes weißes 2×2-Quadrat (immer gleich groß, wie Vorlage),
   liegend 2×1-Schatten direkt darunter (Boden 20 % dunkler), im Flug 2×2-Schatten am Boden. Loch wie Vorlage: 4×4 ohne Ecken
   (oben olive Graskante, braune Lochwand, helles Lochfutter 2 px, dunkelgrauer Boden; nur Grafik). Sichtbare Höhe `BALL_VZ` = 1,2 (doppelt wie früher, nur Grafik).
