@@ -8,6 +8,7 @@ Live über GitHub Pages (Stand von `main`): https://regge1.github.io/kremstal-re
 - `physik.js` – Platz, Gelände, Bäume, Ballphysik, Regeln, `TUNE_DEF`/`TUNE` und Nachrechnen (`replayHole`), ohne DOM/Canvas –
   wird später auch vom Server für die Rangliste genutzt. Spiel und Nachrechnen müssen exakt gleich rechnen: kein `Math.random`
   in der Physik (nur `rng` mit Startwert), nach Physik-Änderungen eine Bot-Runde im Browser mit `replayHole` in Node vergleichen.
+  In `physik.js` nur `DM.sin/cos/atan2/log/pow/hypot` statt `Math.*` (bitgenau gleich auf jedem Gerät).
 - `bahnen.js` – Platzdaten, von Hand gepflegt: `COURSE`, `NINE_NAMES`, `LAYOUTS`, `PLAN`, `PLAN_M`, `PLAN_X0/Y0`.
 - `bahnen-edits.js` – `COURSE_EDITS`, **automatisch erzeugt** (nie von Hand bearbeiten, nur bei Bedarf gezielt mit grep lesen – groß).
 - `werkzeug/bahnen-uebernehmen.py` – schreibt `bahnen-edits.js` aus einem Werkzeug-Export.

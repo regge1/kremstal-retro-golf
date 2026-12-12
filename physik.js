@@ -1,6 +1,65 @@
 /* GC Kremstal Golf – Platz, Gelände und Physik (ohne Grafik, ohne Bedienung).
    Wird vom Spiel (index.html) und später vom Server (Nachrechnen der Ranglisten-Runden) gleich verwendet.
    Braucht vorher bahnen.js und bahnen-edits.js. Kein Zugriff auf document/Canvas. */
+/* ---------- Eigene Rechenfunktionen (bitgenau gleich auf jedem Gerät) ----------
+   Math.sin/cos/atan2/log/pow können je nach Browser (iPhone/Safari, Chrome, Server) in der letzten Stelle
+   abweichen. Damit der Server eine Runde exakt nachrechnen kann, nutzt die Physik nur + − × ÷ und Wurzel
+   (überall exakt gleich) und diese daraus gebauten Funktionen (Verfahren wie fdlibm). */
+const DM = (()=>{
+  const PIO2_1=1.57079632673412561417e+00, PIO2_1T=6.07710050650619224932e-11, INVPIO2=6.36619772367581382433e-01;
+  const kSin=x=>{ const z=x*x, r=8.33333333332248946124e-03+z*(-1.98412698298579493134e-04+z*(2.75573137070700676789e-06+z*(-2.50507602534068634195e-08+z*1.58969099521155010221e-10)));
+    return x+z*x*(-1.66666666666666324348e-01+z*r); };
+  const kCos=x=>{ const z=x*x, r=z*(4.16666666666666019037e-02+z*(-1.38888888888741095749e-03+z*(2.48015872894767294178e-05+z*(-2.75573143513906633035e-07+z*(2.08757232129817482790e-09+z*-1.13596475577881948265e-11)))));
+    return 1-(.5*z-z*r); };
+  const red=x=>{ const n=Math.floor(x*INVPIO2+.5); return [x-n*PIO2_1-n*PIO2_1T, ((n%4)+4)%4]; };
+  const sin=x=>{ const [r,q]=red(x); return q===0?kSin(r):q===1?kCos(r):q===2?-kSin(r):-kCos(r); };
+  const cos=x=>{ const [r,q]=red(x); return q===0?kCos(r):q===1?-kSin(r):q===2?-kCos(r):kSin(r); };
+  const AH=[4.63647609000806093515e-01,7.85398163397448278999e-01,9.82793723247329054082e-01,1.57079632679489655800e+00];
+  const AL=[2.26987774529616870924e-17,3.06161699786838301793e-17,1.39033110312309984516e-17,6.12323399573676603587e-17];
+  const AT=[3.33333333333329318027e-01,-1.99999999998764832476e-01,1.42857142725034663711e-01,-1.11111104054623557880e-01,9.09088713343650656196e-02,
+    -7.69187620504482999495e-02,6.66107313738753120669e-02,-5.83357013379057348645e-02,4.97687799461593236017e-02,-3.65315727442169155270e-02,1.62858201153657823623e-02];
+  const atan=x=>{
+    const neg=x<0; let a=neg?-x:x, id=-1;
+    if(a>=7.378697629483821e19) return neg?-AH[3]-AL[3]:AH[3]+AL[3];
+    if(a>=.4375){
+      if(a<1.1875){ if(a<.6875){ id=0; a=(2*a-1)/(2+a); } else { id=1; a=(a-1)/(a+1); } }
+      else if(a<2.4375){ id=2; a=(a-1.5)/(1+1.5*a); } else { id=3; a=-1/a; }
+    }
+    const z=a*a, w=z*z;
+    const s1=z*(AT[0]+w*(AT[2]+w*(AT[4]+w*(AT[6]+w*(AT[8]+w*AT[10])))));
+    const s2=w*(AT[1]+w*(AT[3]+w*(AT[5]+w*(AT[7]+w*AT[9]))));
+    const r = id<0 ? a-a*(s1+s2) : AH[id]-((a*(s1+s2)-AL[id])-a);
+    return neg?-r:r;
+  };
+  const PI=3.14159265358979311600e+00;
+  const atan2=(y,x)=>{
+    if(x!==x||y!==y) return NaN;
+    if(x===0) return y>0?PI/2:y<0?-PI/2:0;
+    if(y===0) return x>0?0:PI;
+    const z=atan(Math.abs(y/x));
+    return x>0 ? (y>0?z:-z) : (y>0?PI-z:z-PI);
+  };
+  const LN2H=6.93147180369123816490e-01, LN2L=1.90821492927058770002e-10, SQ2=1.4142135623730951;
+  const log=x=>{
+    if(!(x>0)) return x===0?-Infinity:NaN;
+    if(x===Infinity) return x;
+    let k=0, m=x;
+    while(m>=SQ2){ m*=.5; k++; } while(m<SQ2/2){ m*=2; k--; }       // exakt (Zweierpotenzen)
+    const s=(m-1)/(m+1), z=s*s;
+    let p=1/25; for(let n=23;n>=1;n-=2) p=1/n+z*p;                  // 2·artanh(s) = log(m)
+    return k*LN2H+(k*LN2L+2*s*p);
+  };
+  const exp=x=>{
+    if(x!==x) return NaN; if(x>709) return Infinity; if(x<-745) return 0;
+    const k=Math.floor(x/(LN2H+LN2L)+.5), r=(x-k*LN2H)-k*LN2L;
+    let t=1; for(let n=22;n>=1;n--) t=1+r*t/n;                      // Taylor-Reihe, |r| ≤ 0,35
+    let f=1, b=k<0?.5:2; for(let i=Math.abs(k);i>0;i--) f*=b;      // exakt
+    return t*f;
+  };
+  const pow=(a,b)=>{ if(b===0) return 1; if(a===0) return b>0?0:Infinity; if(a<0) return NaN; return exp(b*log(a)); };
+  const hypot=(x,y)=>Math.sqrt(x*x+y*y);
+  return {sin, cos, atan2, log, exp, pow, hypot};
+})();
 /* ---------- Konstanten ---------- */
 let WINF=2.5;            // Breite der grünen Genauigkeitszone (Faktor auf CLUBS.win)
 const UNIT_M = 1;            // 1 Welt-Einheit (= 1 Grafik-Pixel) = 1 Meter
@@ -61,7 +120,7 @@ const TEX = 3;                 // Texel pro Meter (Grafik-Auflösung)
 
 function resolveHole(i){
   const C=COURSE[i], L=LAYOUTS[C.lay], target=C.len/UNIT_M, WU=240, X0=40;
-  const len=S=>{let s=0;for(let k=1;k<L.pts.length;k++) s+=Math.hypot((L.pts[k][0]-L.pts[k-1][0])*WU,(L.pts[k][1]-L.pts[k-1][1])*S); return s;};
+  const len=S=>{let s=0;for(let k=1;k<L.pts.length;k++) s+=DM.hypot((L.pts[k][0]-L.pts[k-1][0])*WU,(L.pts[k][1]-L.pts[k-1][1])*S); return s;};
   let lo=5, hi=1200;
   for(let k=0;k<50;k++){ const m=(lo+hi)/2; if(len(m)<target) lo=m; else hi=m; }
   const S=(lo+hi)/2, GY=120;
@@ -74,8 +133,8 @@ function resolveHole(i){
   // Lage auf der Karte
   const [ptx,pty,pgx,pgy]=PLAN[i];
   const tx=X(L.pts[0][0]), ty=Y(0);
-  const th=Math.atan2(pgy-pty,pgx-ptx)-Math.atan2(gy-ty,gx-tx);
-  const place={c:Math.cos(th), s:Math.sin(th), th, tx, ty, wx:(ptx-PLAN_X0)*PLAN_M+WSX, wy:(pty-PLAN_Y0)*PLAN_M+WSY, dir:Math.atan2(pgy-pty,pgx-ptx)};
+  const th=DM.atan2(pgy-pty,pgx-ptx)-DM.atan2(gy-ty,gx-tx);
+  const place={c:DM.cos(th), s:DM.sin(th), th, tx, ty, wx:(ptx-PLAN_X0)*PLAN_M+WSX, wy:(pty-PLAN_Y0)*PLAN_M+WSY, dir:DM.atan2(pgy-pty,pgx-ptx)};
   return {
     par:C.par, len:C.len, hcp:C.hcp, lay:C.lay, place,
     pts:L.pts.map(p=>[X(p[0]),Y(p[1])]), fw:L.fw*K, rw:(L.rw==null?17:L.rw)*K,
@@ -136,7 +195,7 @@ let WORLD_W=0, WORLD_H=0;
 for(const ED of [COURSE_EDITS, EDITS]) for(const [i,rec] of Object.entries(ED.holes||{})){
   const m=rec._pm; if(!m) continue; delete rec._pm;
   const [cx,cy]=toWorld(HOLES[i].place,m.gx,m.gy);
-  for(const p of rec.patches||[]) if(Math.hypot(p.x-cx,p.y-cy)<m.R){ p.x=cx+(p.x-cx)*m.f; p.y=cy+(p.y-cy)*m.f; p.r=Math.max(3,p.r*m.f); }
+  for(const p of rec.patches||[]) if(DM.hypot(p.x-cx,p.y-cy)<m.R){ p.x=cx+(p.x-cx)*m.f; p.y=cy+(p.y-cy)*m.f; p.r=Math.max(3,p.r*m.f); }
 }
 
 
@@ -155,7 +214,7 @@ function vnoise(x, y, s){
 function makePath(pts){
   const segs=[]; let s=0;
   for(let i=0;i<pts.length-1;i++){
-    const [ax,ay]=pts[i], [bx,by]=pts[i+1], len=Math.hypot(bx-ax,by-ay);
+    const [ax,ay]=pts[i], [bx,by]=pts[i+1], len=DM.hypot(bx-ax,by-ay);
     segs.push({ax,ay,bx,by,len,s0:s}); s+=len;
   }
   return {segs,total:s};
@@ -165,7 +224,7 @@ function pathDist(P, x, y){
   for(const g of P.segs){
     const dx=g.bx-g.ax, dy=g.by-g.ay;
     let t=((x-g.ax)*dx+(y-g.ay)*dy)/(g.len*g.len); t=clamp(t,0,1);
-    const d=Math.hypot(x-(g.ax+dx*t), y-(g.ay+dy*t));
+    const d=DM.hypot(x-(g.ax+dx*t), y-(g.ay+dy*t));
     if(d<best){best=d; bs=g.s0+t*g.len;}
   }
   return {d:best, s:bs};
@@ -195,7 +254,7 @@ function geoOf(D,i){
 const GEO = HOLES.map(geoOf);
 function holeDist(G,x,y){
   const [lx,ly]=toLocal(G.p,x,y);
-  const d=pathDist(G.P,lx,ly).d, dg=Math.hypot(lx-G.g[0],ly-G.g[1])-G.gr, dt=Math.hypot(lx-G.tl[0],ly-G.tl[1])-G.tr;
+  const d=pathDist(G.P,lx,ly).d, dg=DM.hypot(lx-G.g[0],ly-G.g[1])-G.gr, dt=DM.hypot(lx-G.tl[0],ly-G.tl[1])-G.tr;
   return Math.min(d,Math.max(0,dg),Math.max(0,dt));
 }
 // Zu welcher Bahn gehört ein Punkt? -> {G, d} oder null
@@ -212,7 +271,7 @@ function holeRT(i){
   if(RT[i]) return RT[i];
   const D=HOLES[i], seed=i*7919+13, PL=D.place;
   const P=makePath(D.pts);
-  const TD=teeOf(D), teeL={x:TD[0], y:TD[1]}, teeHW=TD[2], teeHD=TD[3], teeC=Math.cos(TD[4]*DEG), teeS=Math.sin(TD[4]*DEG);
+  const TD=teeOf(D), teeL={x:TD[0], y:TD[1]}, teeHW=TD[2], teeHD=TD[3], teeC=DM.cos(TD[4]*DEG), teeS=DM.sin(TD[4]*DEG);
   const g=D.green;
   const cupL={x:g[0]+D.pin[0]+.25, y:g[1]+D.pin[1]+.25};
   const inE=(x,y,e,amp,s)=>{
@@ -228,8 +287,8 @@ function holeRT(i){
     const p=pathDist(P,cx,cy);
     const nz=vnoise(cx*.03,cy*.03,seed);
     let t=T.FOREST;
-    const gd=Math.hypot((cx-g[0])/(g[2]+28),(cy-g[1])/(g[3]+28));
-    if(p.d < D.fw+D.rw+nz*18 || gd<1 || Math.hypot(cx-teeL.x,cy-teeL.y)<Math.max(teeHW,teeHD)+17.5) t=T.ROUGH;
+    const gd=DM.hypot((cx-g[0])/(g[2]+28),(cy-g[1])/(g[3]+28));
+    if(p.d < D.fw+D.rw+nz*18 || gd<1 || DM.hypot(cx-teeL.x,cy-teeL.y)<Math.max(teeHW,teeHD)+17.5) t=T.ROUGH;
     if(D.fw>0 && p.d < D.fw+(nz-.5)*10 && p.s>fwStart) t=T.FAIRWAY;
     for(const e of D.deep) if(inE(cx,cy,e,.5,seed+1)) t=T.DEEP;
     for(const e of D.flowers) if(inE(cx,cy,e,.25,seed+2)) t=T.FLOWERS;
@@ -282,12 +341,12 @@ function holeRT(i){
   const patches=[];
   { const prnd=mulberry32(i*7919+555), gr=Math.max(g[2],g[3]);
     const addP=(lx,ly,r,deg,str)=>{
-      const q=Math.round((deg*DEG+PL.th)/(Math.PI/4)), dx=Math.round(Math.cos(q*Math.PI/4)), dy=Math.round(Math.sin(q*Math.PI/4));
-      const n=Math.hypot(dx,dy), p=W(lx,ly);
+      const q=Math.round((deg*DEG+PL.th)/(Math.PI/4)), dx=Math.round(DM.cos(q*Math.PI/4)), dy=Math.round(DM.sin(q*Math.PI/4));
+      const n=DM.hypot(dx,dy), p=W(lx,ly);
       patches.push({x:p.x, y:p.y, r, dx, dy, ux:dx/n, uy:dy/n, str, deg:((q%8)+8)%8*45});
     };
     for(const [zx,zy,zr,deg,str] of D.slopes){
-      const onGreen=Math.hypot(zx-g[0],zy-g[1])<gr;
+      const onGreen=DM.hypot(zx-g[0],zy-g[1])<gr;
       addP(zx,zy, onGreen?zr*.5:zr, deg, str);
     }
     // Gefälle rund um die Fahne – bei etwa jedem zweiten Loch
@@ -296,15 +355,15 @@ function holeRT(i){
     for(let k=0;k<3;k++){
       // Stelle suchen, die sich nicht mit anderen Feldern überschneidet
       for(let tries=0;tries<14;tries++){
-        const a=prnd()*6.283, f=.25+prnd()*.5, r=6+prnd()*6, [wx,wy]=toWorld(PL,g[0]+Math.cos(a)*g[2]*f, g[1]+Math.sin(a)*g[3]*f);
-        if(patches.some(P=>Math.hypot(P.x-wx,P.y-wy)<P.r+r+1)) continue;
-        addP(g[0]+Math.cos(a)*g[2]*f, g[1]+Math.sin(a)*g[3]*f, r, prnd()*360, [.65,.95,1.35][k]); break;
+        const a=prnd()*6.283, f=.25+prnd()*.5, r=6+prnd()*6, [wx,wy]=toWorld(PL,g[0]+DM.cos(a)*g[2]*f, g[1]+DM.sin(a)*g[3]*f);
+        if(patches.some(P=>DM.hypot(P.x-wx,P.y-wy)<P.r+r+1)) continue;
+        addP(g[0]+DM.cos(a)*g[2]*f, g[1]+DM.sin(a)*g[3]*f, r, prnd()*360, [.65,.95,1.35][k]); break;
       }
     }
   }
   // Im Werkzeug bearbeitete Gefälle-Felder ersetzen die automatisch erzeugten
   { const EP=EDITS.holes[i] && EDITS.holes[i].patches;
-    if(EP){ patches.length=0; for(const p of EP){ const q=Math.round(p.deg/45), dx=Math.round(Math.cos(q*Math.PI/4)), dy=Math.round(Math.sin(q*Math.PI/4)), n=Math.hypot(dx,dy);
+    if(EP){ patches.length=0; for(const p of EP){ const q=Math.round(p.deg/45), dx=Math.round(DM.cos(q*Math.PI/4)), dy=Math.round(DM.sin(q*Math.PI/4)), n=DM.hypot(dx,dy);
       patches.push({x:p.x, y:p.y, r:p.r, dx, dy, ux:dx/n, uy:dy/n, str:p.str, deg:((q%8)+8)%8*45}); } } }
   const slopeAt=(x,y)=>{
     const t=tAtWorld(x,y); if(!slopeOk(t)) return [0,0];
@@ -312,7 +371,7 @@ function holeRT(i){
     let sx=0, sy=0; const sk=LIE[t].sk;
     // bei Überschneidung zählt nur das Feld, in dessen Mitte man am ehesten ist (wie bei den Pfeilen)
     let best=null, bq=1;
-    for(const P of patches){ const q=Math.hypot(x-P.x,y-P.y)/P.r; if(q<bq){ bq=q; best=P; } }
+    for(const P of patches){ const q=DM.hypot(x-P.x,y-P.y)/P.r; if(q<bq){ bq=q; best=P; } }
     if(best){ sx=best.ux*best.str*sk; sy=best.uy*best.str*sk; }
     return [sx,sy];
   };
@@ -323,14 +382,14 @@ function holeRT(i){
   const feat=[];
   { const rnd=mulberry32(i*7919+99);
     for(const [x1,y1,x2,y2,step,kind] of D.rows){
-      const n=Math.max(1,Math.round(Math.hypot(x2-x1,y2-y1)/step));
+      const n=Math.max(1,Math.round(DM.hypot(x2-x1,y2-y1)/step));
       for(let k=0;k<=n;k++){ const p=W(x1+(x2-x1)*k/n+(rnd()-.5)*2, y1+(y2-y1)*k/n+(rnd()-.5)*2); feat.push([p.x,p.y,10+Math.floor(rnd()*4),kind,rnd()]); }
     }
     for(const [cx,cy,Rr,kind] of D.clusters){
       if(Rr<3){ const p=W(cx,cy); feat.push([p.x,p.y,12,kind,rnd()]); continue; }
       for(let yy=cy-Rr;yy<=cy+Rr;yy+=6) for(let xx=cx-Rr;xx<=cx+Rr;xx+=6){
         const x=xx+rnd()*2, y=yy+rnd()*2;
-        if(Math.hypot(x-cx,y-cy)<=Rr){ const p=W(x,y); feat.push([p.x,p.y,10+Math.floor(rnd()*4),kind,rnd()]); }
+        if(DM.hypot(x-cx,y-cy)<=Rr){ const p=W(x,y); feat.push([p.x,p.y,10+Math.floor(rnd()*4),kind,rnd()]); }
       }
     }
   }
@@ -345,7 +404,7 @@ const PRIO=[]; PRIO[T.FOREST]=0; PRIO[T.ROUGH]=2; PRIO[T.PATH]=2; PRIO[T.DEEP]=3
 PRIO[T.TEE]=10; PRIO[T.BUNKER]=6; PRIO[T.POT]=6; PRIO[T.WASTE]=6; PRIO[T.WATER]=7; PRIO[T.FRINGE]=8; PRIO[T.GREEN]=9;
 function pickAt(x,y){
   // rund um jeden Abschlag gilt nur die eigene Bahn (kein fremder Teich/Bunker auf dem Abschlag)
-  for(const G of GEO){ const [tx,ty]=G.tw, r=G.tr+5.5; if(Math.abs(x-tx)<r && Math.abs(y-ty)<r && Math.hypot(x-tx,y-ty)<r){ const h=holeRT(G.i), [lx,ly]=toLocal(G.p,x,y); return {h, t:h.classifyL(lx,ly)}; } }
+  for(const G of GEO){ const [tx,ty]=G.tw, r=G.tr+5.5; if(Math.abs(x-tx)<r && Math.abs(y-ty)<r && DM.hypot(x-tx,y-ty)<r){ const h=holeRT(G.i), [lx,ly]=toLocal(G.p,x,y); return {h, t:h.classifyL(lx,ly)}; } }
   let bh=null, bt=T.FOREST, bp=-1, bd=1e9;
   for(const G of GEO){
     if(x<G.x0||x>G.x1||y<G.y0||y>G.y1) continue;
@@ -368,7 +427,7 @@ function courseOut(x,y){ return x<2||y<2||x>WORLD_W-2||y>WORLD_H-2 || !ownerAt(x
    r = Kronenradius in Texeln. cx/cy/cr = Kollision in Metern, h = Höhe in Metern.
    Bäume werden in 64-m-Blöcken berechnet und zwischengespeichert. */
 const TCH=64, treeChunks=new Map();
-function nearTee(x,y){ for(const G of GEO) if(Math.hypot(x-G.tw[0],y-G.tw[1])<G.tr+11.5) return true; return false; }
+function nearTee(x,y){ for(const G of GEO) if(DM.hypot(x-G.tw[0],y-G.tw[1])<G.tr+11.5) return true; return false; }
 // Baumarten: Laubbaum, Tanne, Pappel, Busch (+ Obstbaum für die Apfelbaumreihen der Layouts), je in mehreren Größen
 const TREE_TYPES=['laub','tanne','pappel','busch','obst'];
 // Darstellung wie im Vorbild: Bäume ≈ 4 Figurenhöhen hoch, Krone ≈ 2 Figurenhöhen breit (nur Grafik, Kollision unverändert)
@@ -412,7 +471,7 @@ function chunkTrees(cx,cy){
       // Umgebung wie im Vorbild: Baumgruppen und Einzelbäume im Rough – nicht zu nah am Fairway
       const o=pickAt(x,y); if(!o) continue;
       const [lx,ly]=toLocal(o.h.place,x,y), dd=pathDist(o.h.path,lx,ly).d-o.h.D.fw;
-      if(dd<4 || Math.hypot(x-o.h.cup.x,y-o.h.cup.y)<o.h.green[2]+7) continue;   // wie im Vorbild: Bäume dicht an Fairway und Grün
+      if(dd<4 || DM.hypot(x-o.h.cup.x,y-o.h.cup.y)<o.h.green[2]+7) continue;   // wie im Vorbild: Bäume dicht an Fairway und Grün
       const grp=vnoise(x*.035,y*.035,77), chance = grp>.45 ? .85 : grp>.35 ? .45 : .12;
       if(hash2(gx,gy,405)>chance) continue;
     } else continue;
@@ -460,9 +519,9 @@ function seedRng(s){ rng=mulberry32(s|0); }
 // Hinweise der Physik ans Spiel (z. B. „Fahnenstange!“): im Spiel = toast, beim Nachrechnen = nichts
 let physMsg=()=>{};
 function newWind(){
-  wind.a=rng()*Math.PI*2; wind.s=Math.round(Math.pow(rng(),1.2)*90)/10; applyWind();
+  wind.a=rng()*Math.PI*2; wind.s=Math.round(DM.pow(rng(),1.2)*90)/10; applyWind();
 }
-function applyWind(){ wind.x=Math.cos(wind.a)*wind.s; wind.y=Math.sin(wind.a)*wind.s; }
+function applyWind(){ wind.x=DM.cos(wind.a)*wind.s; wind.y=DM.sin(wind.a)*wind.s; }
 // Wind dreht vor jedem weiteren Schlag etwas (nicht vor dem ersten Schlag eines Lochs)
 function nextShotWind(){ wind.s=clamp(Math.round((wind.s+(rng()-.5)*.8)*10)/10,0,10); wind.a+=(rng()-.5)*.3; applyWind(); }
 // Loch beginnen: Ball auf den Abschlag, eigener Zufall, Wind
@@ -499,9 +558,9 @@ function zoneWin(pw){
   return c.win*WINF*(c.putt?1:LIE[t].zw)*(wood?.2:1)*(1-.5*overF(pw));
 }
 // Putten: Weite aus der Stärke (bei wenig Kraft feiner dosierbar) und nötiges Anfangstempo auf dem Grün
-const puttLen = p => CLUBS[PUTTER].c*Math.pow(clamp(effPower(p),0,130)/100, TUNE.putExp);
+const puttLen = p => CLUBS[PUTTER].c*DM.pow(clamp(effPower(p),0,130)/100, TUNE.putExp);
 function puttV0(D){
-  const a=TUNE.gA, k=TUNE.gK, X=v=>v/k-(a/(k*k))*Math.log(1+v*k/a);
+  const a=TUNE.gA, k=TUNE.gK, X=v=>v/k-(a/(k*k))*DM.log(1+v*k/a);
   let lo=0, hi=80; for(let n=0;n<40;n++){ const m=(lo+hi)/2; if(X(m)<D) lo=m; else hi=m; }
   return (lo+hi)/2;
 }
@@ -518,12 +577,12 @@ function launch(v){
   const pw=effPower(power);
   if(c.putt){
     const v0=puttV0(puttLen(power));
-    ball.vx=Math.cos(ang)*v0; ball.vy=Math.sin(ang)*v0; ball.vz=0; ball.z=0; ball.sx=ball.sy=0;
+    ball.vx=DM.cos(ang)*v0; ball.vy=DM.sin(ang)*v0; ball.vz=0; ball.z=0; ball.sx=ball.sy=0;
   } else {
     const Dd=Math.max(1, c.c*pw/100*lie.mul), th=launchA(clubIdx, pw);
-    const v0=Math.sqrt(Dd*G/Math.sin(2*th)), vh=v0*Math.cos(th);
-    ball.vx=Math.cos(ang)*vh; ball.vy=Math.sin(ang)*vh; ball.vz=v0*Math.sin(th); ball.z=.01;
-    const lx=Math.sin(ang), ly=-Math.cos(ang);
+    const v0=Math.sqrt(Dd*G/DM.sin(2*th)), vh=v0*DM.cos(th);
+    ball.vx=DM.cos(ang)*vh; ball.vy=DM.sin(ang)*vh; ball.vz=v0*DM.sin(th); ball.z=.01;
+    const lx=DM.sin(ang), ly=-DM.cos(ang);
     ball.sx=lx*e*c.curve*TUNE.curve; ball.sy=ly*e*c.curve*TUNE.curve; ball.roll=c.roll*TUNE.roll;
   }
   flightT=0;
@@ -536,7 +595,7 @@ const nearTrees=(x,y,rad)=>treesIn(Math.floor((x-rad)*TEX), Math.floor((y-rad)*T
 function freeSpot(x,y,pad){
   if(courseOut(x,y)) return false;
   if(hole.tAt(x,y)===T.WATER) return false;
-  for(const tr of nearTrees(x,y,8)) if(Math.hypot(x-tr.cx,y-tr.cy)<tr.cr+pad) return false;
+  for(const tr of nearTrees(x,y,8)) if(DM.hypot(x-tr.cx,y-tr.cy)<tr.cr+pad) return false;
   return true;
 }
 /* ---------- Hindernisse: Baum, Wald, Wasser ----------
@@ -554,41 +613,41 @@ function fairwayDrop(ref, water){
   let F=null;
   for(let r=2; r<=150 && !F; r+=2){
     let bd=1e9;
-    for(let k=0;k<48;k++){ const a=k*Math.PI/24, x=ref[0]+Math.cos(a)*r, y=ref[1]+Math.sin(a)*r;
+    for(let k=0;k<48;k++){ const a=k*Math.PI/24, x=ref[0]+DM.cos(a)*r, y=ref[1]+DM.sin(a)*r;
       if(hole.tAt(x,y)!==T.FAIRWAY || courseOut(x,y) || isOB(x,y)) continue;
-      const d=Math.hypot(hole.cup.x-x,hole.cup.y-y); if(d<bd){ bd=d; F=[x,y,r]; } }
+      const d=DM.hypot(hole.cup.x-x,hole.cup.y-y); if(d<bd){ bd=d; F=[x,y,r]; } }
   }
   if(!F) return null;
-  const ux=(F[0]-ref[0])/F[2], uy=(F[1]-ref[1])/F[2], dc=Math.hypot(hole.cup.x-ref[0],hole.cup.y-ref[1]);
+  const ux=(F[0]-ref[0])/F[2], uy=(F[1]-ref[1])/F[2], dc=DM.hypot(hole.cup.x-ref[0],hole.cup.y-ref[1]);
   for(let d=Math.min(DROP_STEP,F[2]); d<=F[2]+3; d+=1){
     const x=ref[0]+ux*d, y=ref[1]+uy*d;
-    if(water && Math.hypot(hole.cup.x-x,hole.cup.y-y)<dc-.01) continue;
+    if(water && DM.hypot(hole.cup.x-x,hole.cup.y-y)<dc-.01) continue;
     if(dropOk(x,y)) return [x,y];
   }
   return null;
 }
 function dropCands(ref, water){
-  const cx=hole.cup.x, cy=hole.cup.y, dx=ref[0]-cx, dy=ref[1]-cy, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L;
-  const maxD=Math.max(0, Math.hypot(hole.tee.x-cx,hole.tee.y-cy)+25-L);
+  const cx=hole.cup.x, cy=hole.cup.y, dx=ref[0]-cx, dy=ref[1]-cy, L=DM.hypot(dx,dy)||1, ux=dx/L, uy=dy/L;
+  const maxD=Math.max(0, DM.hypot(hole.tee.x-cx,hole.tee.y-cy)+25-L);
   const fw=fairwayDrop(ref, water), out=fw?[fw]:[];
   for(let d=0; d<=maxD && out.length<60; d+=1){
     const x=ref[0]+ux*d, y=ref[1]+uy*d;
     if(!dropOk(x,y)) continue;
     const pv=out[out.length-1];
-    if(fw && Math.hypot(x-fw[0],y-fw[1])<3) continue;      // nicht doppelt neben dem Fairway-Drop
-    if(!pv || pv===fw || Math.hypot(x-pv[0],y-pv[1])>=DROP_STEP) out.push([x,y]);
+    if(fw && DM.hypot(x-fw[0],y-fw[1])<3) continue;      // nicht doppelt neben dem Fairway-Drop
+    if(!pv || pv===fw || DM.hypot(x-pv[0],y-pv[1])>=DROP_STEP) out.push([x,y]);
   }
   out.push([hole.tee.x+.25, hole.tee.y]);
   return out;
 }
 function waterRef(ex,ey){
-  const dc=Math.hypot(hole.cup.x-ex,hole.cup.y-ey);
+  const dc=DM.hypot(hole.cup.x-ex,hole.cup.y-ey);
   for(let r=.5;r<=90;r+=.5){
     let best=null, bd=1e9;
     for(let k=0;k<32;k++){
-      const a=k*Math.PI/16, x=ex+Math.cos(a)*r, y=ey+Math.sin(a)*r;
+      const a=k*Math.PI/16, x=ex+DM.cos(a)*r, y=ey+DM.sin(a)*r;
       if(hole.tAt(x,y)===T.WATER || courseOut(x,y)) continue;
-      const d=Math.hypot(hole.cup.x-x,hole.cup.y-y); if(d<dc-.01) continue;
+      const d=DM.hypot(hole.cup.x-x,hole.cup.y-y); if(d<dc-.01) continue;
       if(d<bd){ bd=d; best=[x,y]; }
     }
     if(best) return best;
@@ -606,7 +665,7 @@ function treeEnd(){
   const ex=ball.x, ey=ball.y;
   let lie=null;
   for(let r=0; r<=10 && !lie; r+=.5) for(let k=0;k<16;k++){
-    const a=k*Math.PI/8, x=ex+Math.cos(a)*r, y=ey+Math.sin(a)*r;
+    const a=k*Math.PI/8, x=ex+DM.cos(a)*r, y=ey+DM.sin(a)*r;
     if(freeSpot(x,y,.2)){ lie=[x,y]; break; }
   }
   return {r:'tree', lie, ref:[ex,ey]};
@@ -617,10 +676,10 @@ function treeCollide(){
   for(const tr of nearTrees(ball.x,ball.y,5)){
     const dx=ball.x-tr.cx, dy=ball.y-tr.cy;
     if(Math.abs(dx)>tr.cr||Math.abs(dy)>tr.cr) continue;
-    const d=Math.hypot(dx,dy);
+    const d=DM.hypot(dx,dy);
     if(d>=tr.cr || ball.z>=tr.h) continue;
     // Bäume direkt am Abschlagpunkt (Schlag aus dem Wald) blockieren nicht
-    if(Math.hypot(tr.cx-lastPos.x,tr.cy-lastPos.y)<tr.cr+.8) continue;
+    if(DM.hypot(tr.cx-lastPos.x,tr.cy-lastPos.y)<tr.cr+.8) continue;
     if(ball.z>0.05 || ball.vz>0) return treeEnd();
     const nx=d>0?dx/d:1, ny=d>0?dy/d:0;
     const dot=ball.vx*nx+ball.vy*ny;
@@ -648,7 +707,7 @@ function crossesOB(x0,y0,x1,y1){
 function isOB(x,y){
   if(!EDITS.ob[holeIdx]) return false;
   const [lx,ly]=toLocal(hole.place,x,y), P=hole.path; let best=1e9, bx=lx, by=ly;
-  for(const g of P.segs){ const dx=g.bx-g.ax, dy=g.by-g.ay; const t=clamp(((lx-g.ax)*dx+(ly-g.ay)*dy)/(g.len*g.len),0,1); const qx=g.ax+dx*t, qy=g.ay+dy*t, d=Math.hypot(lx-qx,ly-qy); if(d<best){ best=d; bx=qx; by=qy; } }
+  for(const g of P.segs){ const dx=g.bx-g.ax, dy=g.by-g.ay; const t=clamp(((lx-g.ax)*dx+(ly-g.ay)*dy)/(g.len*g.len),0,1); const qx=g.ax+dx*t, qy=g.ay+dy*t, d=DM.hypot(lx-qx,ly-qy); if(d<best){ best=d; bx=qx; by=qy; } }
   const [rx,ry]=toWorld(hole.place,bx,by);
   return crossesOB(x,y,rx,ry);
 }
@@ -666,10 +725,10 @@ function pinHit(px,py){
   if((ball.putt && ball.puttG) || ball.z>PIN_H || ball.inHole) return false;
   const cx=hole.cup.x, cy=hole.cup.y, dx=ball.x-px, dy=ball.y-py, L2=dx*dx+dy*dy;
   const u = L2>0 ? clamp(((cx-px)*dx+(cy-py)*dy)/L2,0,1) : 1;            // nächster Punkt der Bahn dieses Schritts
-  let nx=px+dx*u-cx, ny=py+dy*u-cy, d=Math.hypot(nx,ny);
+  let nx=px+dx*u-cx, ny=py+dy*u-cy, d=DM.hypot(nx,ny);
   const pr = ball.z>.3 ? PIN_RF : PIN_R;
   if(d>=pr) return false;
-  if(d<1e-6){ nx=-dx; ny=-dy; d=Math.hypot(nx,ny)||1; }
+  if(d<1e-6){ nx=-dx; ny=-dy; d=DM.hypot(nx,ny)||1; }
   nx/=d; ny/=d;
   const vn=ball.vx*nx+ball.vy*ny; if(vn>=0) return false;                // fliegt schon weg
   const tx=ball.vx-vn*nx, ty=ball.vy-vn*ny;
@@ -677,17 +736,17 @@ function pinHit(px,py){
   ball.vx=tx*.75-vn*.25*nx; ball.vy=ty*.75-vn*.25*ny;                     // leichter Abprall
   ball.sx=ball.sy=0;
   // Ball ist jetzt direkt über dem Loch: ist er nach dem Abprall langsam genug und tief genug, fällt er hinein
-  if(ball.z<.3 && Math.hypot(ball.vx,ball.vy)<TUNE.cup*1.5){ ball.inHole=true; ball.vx=ball.vy=0; ball.z=0; physMsg('An die Stange – und drin!',1200); return true; }
+  if(ball.z<.3 && DM.hypot(ball.vx,ball.vy)<TUNE.cup*1.5){ ball.inHole=true; ball.vx=ball.vy=0; ball.z=0; physMsg('An die Stange – und drin!',1200); return true; }
   physMsg('Fahnenstange!',800);
   return true;
 }
 function cupCheck(speed){
-  const dx=hole.cup.x-ball.x, dy=hole.cup.y-ball.y, d=Math.hypot(dx,dy);
+  const dx=hole.cup.x-ball.x, dy=hole.cup.y-ball.y, d=DM.hypot(dx,dy);
   if(d<.62){                                  // genauer: Ball muss das Loch wirklich treffen
     if(speed<TUNE.cup){ ball.inHole=true; ball.vx=ball.vy=0; return true; }
     const toPin = !(ball.putt && ball.puttG) && speed>0 && Math.abs(dx*ball.vy-dy*ball.vx)/speed<PIN_R && dx*ball.vx+dy*ball.vy>0;
     if(ball.lipT<=0 && !toPin){                 // Fahne steckt und Ball läuft auf die Stange zu: kein Auslippen, die Stange bremst ihn
-      const a=(rng()-.5)*70*DEG, cs=Math.cos(a), sn=Math.sin(a);
+      const a=(rng()-.5)*70*DEG, cs=DM.cos(a), sn=DM.sin(a);
       const vx=ball.vx*cs-ball.vy*sn, vy=ball.vx*sn+ball.vy*cs;
       ball.vx=vx*.7; ball.vy=vy*.7; ball.lipT=.3;
     }
@@ -714,8 +773,8 @@ function stepBall(dt){
       if(t===T.WATER) return waterEnd();
       // tiefes Rough / tiefer Bunker: der Ball bleibt sofort stecken (verschwindet im Gras bzw. Sand)
       if(t===T.DEEP||t===T.POT){ ball.vx=ball.vy=ball.vz=0; ball.sx=ball.sy=0; ball.bounces++; return null; }
-      const sp=Math.hypot(ball.vx,ball.vy);
-      if(Math.hypot(hole.cup.x-ball.x,hole.cup.y-ball.y)<.5 && sp<14){ ball.inHole=true; return {r:'holed'}; }
+      const sp=DM.hypot(ball.vx,ball.vy);
+      if(DM.hypot(hole.cup.x-ball.x,hole.cup.y-ball.y)<.5 && sp<14){ ball.inHole=true; return {r:'holed'}; }
       // Aufsprung wie in der Vorlage (aus Videos vermessen).
       // Fairway/Rough: beim ersten Bodenkontakt ein deutlicher Sprung (Höhe = TUNE.bounce × Aufpralltempo), dabei bleibt
       // je nach Schläger ein Teil des Tempos (c.roll × Ausrollen); danach kaum noch Sprünge, nur Ausrollen.
@@ -742,21 +801,21 @@ function stepBall(dt){
   if(t===T.WATER) return waterEnd();
   const lie=LIE[t];
   const [slx,sly]=hole.slopeAt(ball.x,ball.y);
-  let sp=Math.hypot(ball.vx,ball.vy);
+  let sp=DM.hypot(ball.vx,ball.vy);
   // Grün/Vorgrün: Grundbremse + geschwindigkeitsabhängige Dämpfung → Ball läuft am Ende langsam aus
   const onG = t===T.GREEN||t===T.FRINGE, gf = t===T.FRINGE ? 2.5 : 1;
   // abseits vom Grün: Grundreibung je Lage + Bremse mit dem Tempo → schnell langsamer, dann sanftes Auslaufen
   const dec = onG ? (TUNE.gA*gf + TUNE.gK*gf*sp) : lie.fr*.1 + .3*sp;
   if(sp>0){ const ns=Math.max(0,sp-dec*dt); ball.vx*=ns/sp; ball.vy*=ns/sp; }
   const sf = onG ? TUNE.slopeGr : TUNE.slopeFw;                // Gefälle-Wirkung getrennt: Fairway bzw. Grün + Vorgrün
-  if(onG && sp<.05 && Math.hypot(slx,sly)*sf < TUNE.gA*gf*2.2){ ball.vx=ball.vy=0; sp=0; }   // erst kurz vor dem Stillstand anhalten
+  if(onG && sp<.05 && DM.hypot(slx,sly)*sf < TUNE.gA*gf*2.2){ ball.vx=ball.vy=0; sp=0; }   // erst kurz vor dem Stillstand anhalten
   if(sp>0.02){ ball.vx+=slx*sf*dt; ball.vy+=sly*sf*dt; }
   const px=ball.x, py=ball.y;
   ball.x+=ball.vx*dt; ball.y+=ball.vy*dt;
   { const tc=treeCollide(); if(tc) return tc; }
   if(pinHit(px,py) && ball.inHole) return {r:'holed'};
   if(outOfBounds(px,py)) return {r:'ob'};
-  sp=Math.hypot(ball.vx,ball.vy);
+  sp=DM.hypot(ball.vx,ball.vy);
   if(cupCheck(sp)) return {r:'holed'};
   if(sp<(onG?.05:.3) || flightT>30){                     // auf dem Grün bis fast 0 auslaufen lassen
     ball.vx=ball.vy=0;

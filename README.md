@@ -145,6 +145,8 @@ Dann http://localhost:8766 öffnen.
   (oder einen Fehler bei unzulässigen Eingaben). Getestet: Bot-Runden im Browser und in Node ergeben exakt dieselben Scores.
 - Die Physik meldet das Ende eines Schlags als Ergebnis (`stepBall` → Aus / Wasser / Baum / Wald / eingelocht / liegt);
   Hinweise, Dialoge und Kamera macht `index.html`.
+- Für Sinus, Kosinus, Winkel, Logarithmus und Potenz nutzt `physik.js` eigene Funktionen (`DM`, Verfahren wie fdlibm, nur
+  + − × ÷ und Wurzel). So rechnen iPhone (Safari), Android/Chrome und Server bitgenau gleich.
 ## Cloud-Rangliste einrichten
 Ohne Einrichtung speichert das Spiel die Rangliste **lokal** im Browser. Für eine gemeinsame Cloud-Rangliste
 oben im `<script>` den Block `CLOUD` ausfüllen.
