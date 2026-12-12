@@ -4,14 +4,15 @@ Browser-Golfspiel (Hochformat, Pixel-Look aus der Vogelperspektive), Canvas + Va
 
 | Datei | Inhalt |
 |---|---|
-| `index.html` | das ganze Spiel (Code, Oberfläche, Testmodus, Werkzeug) |
+| `index.html` | das Spiel: Grafik, Oberfläche, Steuerung, Testmodus-Anzeige, Werkzeug |
+| `physik.js` | Platz, Gelände, Bäume, Ballphysik, Regeln und Nachrechnen einer Runde – ohne Grafik; vom Spiel und später vom Server genutzt (`TUNE_DEF` steht hier) |
 | `bahnen.js` | Platzdaten, von Hand gepflegt: Scorecard (`COURSE`), Bahn-Layouts (`LAYOUTS`), Lage im Übersichtsplan (`PLAN`) |
 | `bahnen-edits.js` | Bahn-Anpassungen aus dem Werkzeug (`COURSE_EDITS`) – **automatisch erzeugt**, nicht von Hand bearbeiten |
 | `werkzeug/bahnen-uebernehmen.py` | übernimmt einen Werkzeug-Export in `bahnen-edits.js` |
 | `schrift/` | Pixelschrift „Tiny5“ (normal + fett, woff2) mit Lizenz `OFL.txt` (SIL Open Font License) |
 
 ## Starten
-- Lokal: `index.html` im Browser öffnen (`bahnen.js` und `bahnen-edits.js` müssen daneben liegen).
+- Lokal: `index.html` im Browser öffnen (`bahnen.js`, `bahnen-edits.js` und `physik.js` müssen daneben liegen).
 - iPhone: Datei auf einen beliebigen Webserver/Hosting legen (z. B. GitHub Pages, Netlify) und in Safari öffnen.
   Tipp: „Zum Home-Bildschirm“ → läuft dann im Vollbild.
 
@@ -135,6 +136,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File referenz/serve.ps1 -Root . -
 ```
 Dann http://localhost:8766 öffnen.
 
+## Nachrechnen einer Runde (Vorbereitung geschützte Rangliste)
+- Jede Runde hat einen Startwert (`roundSeed`, im Training zufällig, später vom Server); jedes Loch bekommt daraus einen eigenen
+  (`holeSeed`). Wind, Streuung, Abpraller an Bäumen und Auslippen kommen nur aus diesem Zufall (`rng`), nicht aus `Math.random`.
+- Das Spiel schreibt je Loch die Eingaben mit (`roundLog`): Schlag `{c: Schläger, a: Richtung, p: Stärke, v: Treffer}`,
+  nach Baum/Wald/Wasser die Entscheidung `{h:'lie'}` oder `{h:'drop', i: Drop-Stelle}`.
+- `replayHole(loch, startwert, eingaben)` in `physik.js` spielt ein Loch ohne Grafik nach und liefert die Schläge
+  (oder einen Fehler bei unzulässigen Eingaben). Getestet: Bot-Runden im Browser und in Node ergeben exakt dieselben Scores.
+- Die Physik meldet das Ende eines Schlags als Ergebnis (`stepBall` → Aus / Wasser / Baum / Wald / eingelocht / liegt);
+  Hinweise, Dialoge und Kamera macht `index.html`.
 ## Cloud-Rangliste einrichten
 Ohne Einrichtung speichert das Spiel die Rangliste **lokal** im Browser. Für eine gemeinsame Cloud-Rangliste
 oben im `<script>` den Block `CLOUD` ausfüllen.

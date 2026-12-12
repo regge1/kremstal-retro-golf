@@ -4,12 +4,15 @@ Browser-Golfspiel für den realen Golfclub Kremstal (18 Loch, Par 72). Canvas + 
 Live über GitHub Pages (Stand von `main`): https://regge1.github.io/kremstal-retro-golf/
 
 ## Dateien
-- `index.html` – das ganze Spiel (Code, Oberfläche, Testmodus mit `TUNE_DEF`, Werkzeug „Bahnen prüfen“).
+- `index.html` – das Spiel: Grafik, Oberfläche, Steuerung, Testmodus-Anzeige, Werkzeug „Bahnen prüfen“.
+- `physik.js` – Platz, Gelände, Bäume, Ballphysik, Regeln, `TUNE_DEF`/`TUNE` und Nachrechnen (`replayHole`), ohne DOM/Canvas –
+  wird später auch vom Server für die Rangliste genutzt. Spiel und Nachrechnen müssen exakt gleich rechnen: kein `Math.random`
+  in der Physik (nur `rng` mit Startwert), nach Physik-Änderungen eine Bot-Runde im Browser mit `replayHole` in Node vergleichen.
 - `bahnen.js` – Platzdaten, von Hand gepflegt: `COURSE`, `NINE_NAMES`, `LAYOUTS`, `PLAN`, `PLAN_M`, `PLAN_X0/Y0`.
 - `bahnen-edits.js` – `COURSE_EDITS`, **automatisch erzeugt** (nie von Hand bearbeiten, nur bei Bedarf gezielt mit grep lesen – groß).
 - `werkzeug/bahnen-uebernehmen.py` – schreibt `bahnen-edits.js` aus einem Werkzeug-Export.
 - `schrift/` – Pixelschrift Tiny5 (woff2, OFL-Lizenz `OFL.txt`), per `@font-face` eingebunden.
-- Nach jeder Änderung an `bahnen.js` oder `bahnen-edits.js` in `index.html` die Version `?v=` der beiden
+- Nach jeder Änderung an `bahnen.js`, `bahnen-edits.js` oder `physik.js` in `index.html` die Version `?v=` des jeweiligen
   `<script src>` erhöhen (sonst lädt das Handy alte Daten aus dem Cache).
 Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachrichten auf Deutsch.
 
@@ -92,5 +95,7 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
   Repository (gitignored) – in einer Cloud-Sitzung fehlt er. Neue Exporte gibt es nur vom Laptop.
 
 ## Offen / später
-- Cloud-Rangliste noch nicht eingerichtet, echter iPhone-Test.
+- Geschützte Rangliste (alle dürfen mitspielen, Wochen- und Gesamtwertung, keine Preise, ohne Login = „Training“):
+  Schritt 1 (Physik nachrechenbar) erledigt; offen: Supabase, Ranglisten-Modus mit festen Standardwerten und offiziellen Bahnen,
+  Login, Plausibilität. Echter iPhone-Test.
 - Auflösung nicht erhöhen.
