@@ -48,8 +48,8 @@ Schwung, Regeln, Oberfläche oder Figur die passenden Punkte hier lesen** und be
   Wasser etwas heller (`#2c8acb`), aber nicht so hell wie im Vorbild.
 - Keine Cartwege; Bunker nie auf der Fairway/Rough-Kante.
 - Oberfläche: Pixelschrift Tiny5; Knöpfe weiß mit grüner Schrift (Hauptknöpfe `.gold` = grün mit weißer Schrift), Umriss per `--ol`
-  (freie Ecken); Felder dunkelgrün mit Rasenstreifen (`--stripes` aus `makeStripes`); Schwunganzeige im Pixelraster der Karte.
-  Geländeränder pixelgenau (1-Pixel-Stufen, keine 2×2-Treppen).
+  (freie Ecken); Felder dunkelgrün mit Rasenstreifen (`--stripes` aus `makeStripes`); Schwunganzeige Pixel für Pixel im Raster der Karte (saubere Pixelkanten wie Vorlage, dunkler Außenrand 2 Pixel, kein weißer Rand, Zahlen im selben Raster, Skala-Zahlen
+  mit 2 Pixeln Abstand; Rad endet rechts unten bei `M_LO` = −14, roter Bereich kürzer, grüne Zone unverändert; verpasst = −20 wie bisher). Geländeränder pixelgenau (1-Pixel-Stufen, keine 2×2-Treppen).
   **Meter nur in der runden Schwunganzeige** (kein „Zur Fahne“, keine Lochlänge, keine Schlägerweite, nicht bei Lochansage/Drop).
 - Figur: Rechtshänder, 4 Ansichten je nach Stand zum Ball (Seite rechts/links, vorn, hinten), Schwung als feste Bildfolge,
   Putten mit eigenem kurzen Pendel. Auf der Bahn kleine Figur (so lassen), in der Auswahl große Porträts mit Animation
