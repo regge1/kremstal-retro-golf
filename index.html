@@ -383,7 +383,7 @@ table.card td.cur{outline:2px solid var(--gold);outline-offset:-2px}
 <!-- Platzdaten (Version ?v= bei jeder Änderung an bahnen.js / bahnen-edits.js erhöhen, sonst lädt das Handy alte Daten aus dem Cache) -->
 <script src="bahnen.js?v=3"></script>
 <script src="bahnen-edits.js?v=3"></script>
-<script src="physik.js?v=3"></script>
+<script src="physik.js?v=4"></script>
 <script>
 if(typeof COURSE_EDITS==='undefined' || typeof LAYOUTS==='undefined'){
   document.body.innerHTML='<p style="color:#f4eed6;font:16px sans-serif;padding:24px">Platzdaten fehlen: bahnen.js und bahnen-edits.js müssen neben index.html liegen.</p>';
@@ -1503,7 +1503,9 @@ function update(dt){
     case 'accuracy':{
       // Zeiger läuft zurück zur grünen Zone unten – immer etwa gleich lange wie bei einem vollen Schlag (ca. 1,2 s):
       // bei kurzen Schlägen (früh getippt) entsprechend langsamer, aber nie unter TUNE.accMin × Rücklauf-Tempo
-      meter.v-=TUNE.acc*clamp(power/100,TUNE.accMin,1)*(clubIdx===PUTTER?TUNE.accPutt:1)*dt;
+      // (Putter: eigenes, niedrigeres Mindesttempo TUNE.accPuttMin – sonst ist der Rückschwung bei kurzen Putts zu schnell)
+      const putt = clubIdx===PUTTER;
+      meter.v-=TUNE.acc*clamp(power/100,putt?TUNE.accPuttMin:TUNE.accMin,1)*(putt?TUNE.accPutt:1)*dt;
       if(meter.v<-20){ strike(-20); }
       break;
     }

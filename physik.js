@@ -886,6 +886,7 @@ const TUNE_DEF = [
   {k:'acc',                    l:'Rücklauf-Tempo (%/s, voller Schlag)', min:50, max:180, step:1,    d:85},
   {k:'accMin',                 l:'Rücklauf: Mindesttempo (Anteil)',    min:.1,  max:1,   step:.05,  d:.7},
   {k:'accPutt',                l:'Putter: Rücklauf-Tempo (Faktor)',    min:.5,  max:2.5, step:.05,  d:1.3},
+  {k:'accPuttMin',             l:'Putter: Rücklauf-Mindesttempo (Anteil)', min:.05, max:1, step:.05,  d:.2},
   {k:'win',                    l:'Grüne Zone (Breite)',                min:.5,  max:5,   step:.1,   d:3},
   {k:'over',                   l:'Bonus beim Überziehen',              min:0,   max:1.5, step:.05,  d:.5},
   {k:'curve',                  l:'Hook/Slice-Stärke',                  min:0,   max:2.5, step:.05,  d:.8},
