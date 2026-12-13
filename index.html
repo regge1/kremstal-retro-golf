@@ -58,7 +58,7 @@ button{font-family:inherit;touch-action:manipulation}
 .col .pbtn{padding:6px 0;min-width:44px}
 #rightCtl{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 #btnSwing{font-size:18px;padding:14px 18px;min-width:118px}
-#meterCv{width:148px;height:148px;margin:-12px;display:block;pointer-events:none}   /* etwas größer als der Platz (Rand ragt über), damit die Zahlen Abstand zum Rad haben */
+#meterCv{width:180px;height:180px;margin:-14px;display:block;pointer-events:none}   /* etwas größer als der Platz (Rand ragt über), damit die Zahlen Abstand zum Rad haben */
 #fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .45s}
 #treeDlg{position:absolute;left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom) + 150px);transform:translateX(-50%);max-width:92%;display:flex;flex-direction:column;gap:8px;align-items:stretch;
   text-align:center;padding:12px 16px;min-width:220px;pointer-events:auto}
@@ -1811,7 +1811,7 @@ function drawMeter(){
   const S=(x,y)=>(x<0||y<0||x>=n||y>=n)?0:shape[y*n+x];
   // Abstand (Pixel) eines Punkts zur Linie bei Wert v – für Striche und Zeiger
   const lineD=(px,py,v)=>{ const a=mAng(v), dx=px-cx, dy=py-cy; if(dx*Math.cos(a)+dy*Math.sin(a)<0) return 99; return Math.abs(-dx*Math.sin(a)+dy*Math.cos(a)); };
-  const marks = swingMarks ? [swingMarks.p, swingMarks.a].filter(v=>v!=null).map(v=>Math.max(v,LO+.6)) : [];   // −20 (verpasst) am Ende des Rads zeigen
+  const marks = swingMarks ? [swingMarks.p, swingMarks.a].filter(v=>v!=null).map(v=>Math.max(v,LO+1)) : [];   // −20 (verpasst) am Ende des Rads zeigen
   const ptr = state==='power'||state==='accuracy'||state==='strike';
   for(let y=0;y<n;y++) for(let x=0;x<n;x++){
     const sh=shape[y*n+x]; if(!sh) continue;
@@ -1826,8 +1826,12 @@ function drawMeter(){
       col = v>=100 ? OVR : v<=14 ? (Math.abs(v)<=win ? GRN : Math.abs(v)<=ow ? ORA : RED) : RING;
       if(v>14 && v<15.5) col=OL;                                                             // Kante oben an der Genauigkeitszone
       for(const t of [25,50,75,100]) if(lineD(px,py,t)<.5) col=OL;                           // Skala-Striche
-      for(const m of marks){ const e=lineD(px,py,m); if(e<.65) col=YEL; else if(e<1.5 && col!==YEL) col=OL; }
-      if(ptr){ const e=lineD(px,py,Math.max(meter.v,LO+.6)); if(e<.65) col=WHT; else if(e<1.5) col=OL; }     // Zeiger nur im Ring
+    }
+    // Tipp-Striche (gelb) und Zeiger (weiß): 2 Pixel breit mit dunklem Rand, über die ganze Ringbreite samt Umriss –
+    // gut sichtbar und ohne Lücken bei schrägem Winkel
+    if(sh===2){
+      for(const m of marks){ const e=lineD(px,py,m); if(e<1) col=YEL; else if(e<2 && col!==YEL) col=OL; }
+      if(ptr){ const e=lineD(px,py,Math.max(meter.v,LO+1)); if(e<1) col=WHT; else if(e<2) col=OL; }
     }
     const i=(y*n+x)*4; d[i]=col[0]; d[i+1]=col[1]; d[i+2]=col[2]; d[i+3]=230;
   }
