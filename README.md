@@ -9,6 +9,7 @@ Browser-Golfspiel (Hochformat, Pixel-Look aus der Vogelperspektive), Canvas + Va
 | `bahnen.js` | Platzdaten, von Hand gepflegt: Scorecard (`COURSE`), Bahn-Layouts (`LAYOUTS`), Lage im Übersichtsplan (`PLAN`) |
 | `bahnen-edits.js` | Bahn-Anpassungen aus dem Werkzeug (`COURSE_EDITS`) – **automatisch erzeugt**, nicht von Hand bearbeiten |
 | `werkzeug/bahnen-uebernehmen.py` | übernimmt einen Werkzeug-Export in `bahnen-edits.js` |
+| `VORGABEN.md` | Detail-Vorgaben zum Spiel (Grafik, Kamera, Schwung, Regeln, Oberfläche) – Arbeitsgrundlage für Claude |
 | `schrift/` | Pixelschrift „Tiny5“ (normal + fett, woff2) mit Lizenz `OFL.txt` (SIL Open Font License) |
 
 ## Starten
