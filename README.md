@@ -34,6 +34,7 @@ Browser-Golfspiel (Hochformat, Pixel-Look aus der Vogelperspektive), Canvas + Va
   2-px-Umriss mit freien Ecken (pixelig abgerundet), helle Kante oben, dunkle unten.
 - Anzeigefelder dunkelgrün mit diagonalen Rasenstreifen (Pixelmuster im Raster der Karte, `makeStripes`).
 - Die runde Schwunganzeige wird im Pixelraster der Karte gezeichnet (harte Kanten), Zahlen scharf darüber.
+- Geländeränder (Abschlag, Grün, Vorgrün, Fairway, Bunker …) werden pixelgenau bestimmt – 1-Pixel-Stufen statt 2×2-Blöcken.
 - **Meter-Angaben nur in der runden Schwunganzeige** – keine Entfernung zur Fahne, keine Lochlänge, keine Schlägerweite,
   keine Meter bei der Lochansage und beim Droppen.
 

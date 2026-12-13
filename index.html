@@ -453,11 +453,11 @@ function buildTile(tx,ty){
       const o=(wx<0||wy<0||wx>=WORLD_W||wy>=WORLD_H)?null:pickAt(wx,wy); v=o?o.t:T.FOREST; blk[bi]=v; blo[bi]=o?o.h.idx:-1; }
     typ[y*N+x]=v; own[y*N+x]=blo[bi]; } }
   {
-    // Bunkerränder texelgenau statt in 2×2-Blöcken – glatte, feine Kante ohne Treppenstufen
-    const fix=[], isBk=v=>v===T.BUNKER||v===T.POT;
+    // Alle Geländeränder texelgenau statt in 2×2-Blöcken – feine Kante mit 1-Pixel-Stufen (Abschlag, Grün, Vorgrün, Fairway, Bunker …)
+    const fix=[];
     for(let y=2;y<N-2;y++) for(let x=2;x<N-2;x++){
-      const i=y*N+x, b=isBk(typ[i]); let edge=false;
-      for(let d=1;d<=2&&!edge;d++) if(b!==isBk(typ[i+d])||b!==isBk(typ[i-d])||b!==isBk(typ[i+d*N])||b!==isBk(typ[i-d*N])) edge=true;
+      const i=y*N+x, v=typ[i]; let edge=false;
+      for(let d=1;d<=2&&!edge;d++) if(v!==typ[i+d]||v!==typ[i-d]||v!==typ[i+d*N]||v!==typ[i-d*N]) edge=true;
       if(edge) fix.push(i);
     }
     for(const i of fix){ const x=i%N, y=(i-x)/N, wx=(X0+x+.5)/TEX, wy=(Y0+y+.5)/TEX;
