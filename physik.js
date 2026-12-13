@@ -169,7 +169,9 @@ function migrateGreens(ED){
   return ED;
 }
 migrateGreens(COURSE_EDITS);
-let EDITS = (()=>{ try{ const s=typeof localStorage!=='undefined' && localStorage.getItem('kpg_edits'); if(s) return migrateGreens(JSON.parse(s)); }catch(e){} return JSON.parse(JSON.stringify(COURSE_EDITS)); })();
+// Ranglisten-Runde: nur offizielle Bahnen – eigene Bahn-Änderungen im Browser für diese Sitzung ausblenden
+const OFFICIAL = (()=>{ try{ return typeof sessionStorage!=='undefined' && sessionStorage.getItem('kpg_official')==='1'; }catch(e){ return false; } })();
+let EDITS = (()=>{ try{ const s=!OFFICIAL && typeof localStorage!=='undefined' && localStorage.getItem('kpg_edits'); if(s) return migrateGreens(JSON.parse(s)); }catch(e){} return JSON.parse(JSON.stringify(COURSE_EDITS)); })();
 EDITS.holes=EDITS.holes||{}; EDITS.trees=EDITS.trees||{add:[],del:[]}; EDITS.ob=EDITS.ob||{}; EDITS.signs=EDITS.signs||{};
 let WSX=0, WSY=0;          // Verschiebung Plan → Welt (wird einmal beim Start bestimmt)
 const EDIT_KEYS=['pts','fw','rw','green','pin','bunkers','pots','water','deep','flowers','waste','tee'];

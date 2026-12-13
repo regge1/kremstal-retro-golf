@@ -115,6 +115,9 @@ table.card td.cur{outline:2px solid var(--gold);outline-offset:-2px}
 .status{font-size:11px;text-align:center;opacity:.8}
 input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:0;border:2px solid var(--edge);background:#f4eed6;color:#111;
   width:100%;-webkit-user-select:text;user-select:text;touch-action:auto}
+#hMode{font-size:11px;padding:6px 8px;letter-spacing:1px;align-self:center}   /* RANGLISTE / TRAINING im Spiel */
+#hMode.rank{color:var(--gold)}
+.modeTxt{font-size:11px;line-height:1.4;margin-top:-6px}
 #lbList{max-height:46vh;overflow-y:auto;touch-action:pan-y}
 #scrTune{justify-content:flex-start}
 #editor{position:absolute;right:8px;top:8px;width:290px;max-height:calc(100% - 16px);overflow-y:auto;display:flex;flex-direction:column;gap:6px;pointer-events:auto;touch-action:pan-y;z-index:5}
@@ -155,6 +158,7 @@ input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:0;bor
     <div id="topbtns">
       <button class="pbtn" id="btnCard">KARTE</button>
       <button class="pbtn" id="btnPause">II</button>
+      <div class="panel" id="hMode">TRAINING</div>
     </div>
     <div id="toast"></div>
     <div id="banner" class="panel hidden"></div>
@@ -209,6 +213,20 @@ input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:0;bor
     </div>
   </div>
 
+  <!-- Rundenwahl: Ranglisten-Runde oder Training -->
+  <div class="screen hidden" id="scrMode">
+    <div class="box">
+      <h2>RUNDE WÄHLEN</h2>
+      <button class="pbtn gold" id="btnModeRank">RANGLISTEN-RUNDE</button>
+      <div class="panel modeTxt" id="modeRankTxt"></div>
+      <button class="pbtn" id="btnModeTrain">TRAINING</button>
+      <div class="panel modeTxt">Frei üben mit deinen eigenen Einstellungen. Zählt nicht für die Rangliste, kann später fortgesetzt werden.</div>
+      <div class="panel modeTxt hidden" id="modeEdits"></div>
+      <button class="pbtn hidden" id="btnModeEdits"></button>
+      <button class="pbtn" data-back>ZURÜCK</button>
+    </div>
+  </div>
+
   <!-- Charakterwahl -->
   <div class="screen hidden" id="scrChar">
     <div class="box">
@@ -227,6 +245,8 @@ input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:0;bor
       <h2>ANLEITUNG</h2>
       <div class="panel help">
         <b>Ziel:</b> 18 Loch mit möglichst wenigen Schlägen spielen.<br><br>
+        <b>Ranglisten-Runde:</b> zählt für die Wochen- und Gesamtwertung. Feste Spielwerte, offizielle Bahnen; wer abbricht, gibt auf.<br>
+        <b>Training:</b> frei üben, zählt nicht für die Rangliste.<br><br>
         <b>Zielen:</b> Auf den Platz tippen/klicken – oder mit &#9664; &#9654; fein justieren.<br>
         <b>Umschauen:</b> Mit Finger/Maus über den Platz ziehen (Mausrad geht auch). Beim Schlag springt die Ansicht zurück zur Figur.<br>
         <b>Schläger:</b> &#9650; &#9660; wechseln. Der Kreis zeigt die Landeweite bei voller Kraft (ohne Wind).<br><br>
@@ -257,6 +277,7 @@ input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:0;bor
       <button class="pbtn" id="btnPauseHelp">ANLEITUNG</button>
       <button class="pbtn" id="btnTune">TESTMODUS</button>
       <button class="pbtn red" id="btnQuit">RUNDE BEENDEN</button>
+      <div class="status hidden" id="quitInfo"></div>
     </div>
   </div>
 
@@ -360,7 +381,7 @@ input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:0;bor
 <!-- Platzdaten (Version ?v= bei jeder Änderung an bahnen.js / bahnen-edits.js erhöhen, sonst lädt das Handy alte Daten aus dem Cache) -->
 <script src="bahnen.js?v=3"></script>
 <script src="bahnen-edits.js?v=3"></script>
-<script src="physik.js?v=2"></script>
+<script src="physik.js?v=3"></script>
 <script>
 if(typeof COURSE_EDITS==='undefined' || typeof LAYOUTS==='undefined'){
   document.body.innerHTML='<p style="color:#f4eed6;font:16px sans-serif;padding:24px">Platzdaten fehlen: bahnen.js und bahnen-edits.js müssen neben index.html liegen.</p>';
@@ -1153,9 +1174,21 @@ function fadeTo(fn){
   setTimeout(()=>{ try{ fn(); } finally { requestAnimationFrame(()=>requestAnimationFrame(()=>{ f.style.opacity='0'; fading=false; })); } }, 480);
 }
 
+// Rundenart: 'rank' = Ranglisten-Runde (feste Standardwerte, offizielle Bahnen, kein Fortsetzen), 'train' = Training
+let roundMode='train', nextMode='train', tuneUser=null;
+function rankTune(on){
+  if(on && !tuneUser){ tuneUser={...TUNE}; for(const d of TUNE_DEF) TUNE[d.k]=d.d; applyTune(); }
+  else if(!on && tuneUser){ Object.assign(TUNE,tuneUser); tuneUser=null; applyTune(); }
+}
 function startRound(ch, resume){
   charKey=ch;
-  roundSeed=(Math.random()*4294967296)>>>0; roundLog=[];      // Training: zufälliger Startwert
+  roundMode = resume ? 'train' : nextMode;
+  rankTune(roundMode==='rank');
+  const rk=roundMode==='rank';
+  $('hMode').textContent = rk ? 'RANGLISTE' : 'TRAINING'; $('hMode').classList.toggle('rank', rk);
+  $('btnTune').classList.toggle('hidden', rk);
+  $('btnQuit').textContent = rk ? 'RUNDE AUFGEBEN' : 'RUNDE BEENDEN'; quitArmed=false; $('quitInfo').classList.add('hidden');
+  roundSeed=(Math.random()*4294967296)>>>0; roundLog=[];      // Startwert: Training zufällig, Ranglisten-Runde später vom Server
   scores = resume ? resume.scores.slice() : new Array(18).fill(null);
   holeIdx = resume ? resume.next : 0;
   paused=false;
@@ -1382,6 +1415,7 @@ function finishHole(s, maxed){
   updateHUD();
 }
 function saveProgress(){
+  if(roundMode!=='train') return;             // Ranglisten-Runden lassen sich nicht fortsetzen
   try{
     if(holeIdx<17) localStorage.setItem('kpg_round', JSON.stringify({char:charKey, scores, next:holeIdx+1}));
     else localStorage.removeItem('kpg_round');
@@ -1942,6 +1976,7 @@ $('btnCardNext').addEventListener('click',()=>{
 /* ---------- Finale & Rangliste ---------- */
 function showFinal(){
   state='final'; $('hud').classList.add('hidden');
+  if(roundMode==='rank') rankTune(false);
   const tot=scores.reduce((a,b)=>a+(b||0),0), d=totalToPar();
   const cnt={}; scores.forEach((s,i)=>{ const n=resultName(s,HOLES[i].par)[0].replace('!',''); cnt[n]=(cnt[n]||0)+1; });
   const parts=['Hole in One','Albatross','Eagle','Birdie','Par','Bogey','Double Bogey','Monster Bogey'].filter(n=>cnt[n]).map(n=>`${cnt[n]}× ${n}`);
@@ -2129,7 +2164,18 @@ $('btnResumeGame').addEventListener('click',resumeGame);
 $('btnCard').addEventListener('click',()=>{ if(state==='menu') return; paused=true; showCard('peek'); });
 $('btnPauseCard').addEventListener('click',()=>showCard('pause'));
 $('btnPauseHelp').addEventListener('click',()=>{ helpBack='scrPause'; showScreen('scrHelp'); });
-$('btnQuit').addEventListener('click',()=>{ paused=false; goMenu(); });
+// Ranglisten-Runde: zweimal tippen = aufgeben (zählt dann nicht)
+let quitArmed=false, quitT=0;
+$('btnQuit').addEventListener('click',()=>{
+  if(roundMode==='rank' && !quitArmed){
+    quitArmed=true; $('btnQuit').textContent='WIRKLICH AUFGEBEN?';
+    $('quitInfo').textContent='Die Runde zählt dann nicht. Nochmal tippen zum Aufgeben.'; $('quitInfo').classList.remove('hidden');
+    clearTimeout(quitT); quitT=setTimeout(()=>{ quitArmed=false; $('btnQuit').textContent='RUNDE AUFGEBEN'; $('quitInfo').classList.add('hidden'); },4000);
+    return;
+  }
+  clearTimeout(quitT); quitArmed=false; $('quitInfo').classList.add('hidden');
+  paused=false; goMenu();
+});
 document.addEventListener('visibilitychange',()=>{ if(document.hidden && hole && !paused && state!=='menu' && state!=='final' && $('scrCard').classList.contains('hidden')) pauseGame(); });
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('dblclick',e=>e.preventDefault());
@@ -2139,13 +2185,32 @@ let helpBack='scrStart';
 function goMenu(){
   state='menu'; $('hud').classList.add('hidden'); $('banner').classList.add('hidden'); $('treeDlg').classList.add('hidden');
   hole=holeRT(0); menuT=0;
+  rankTune(false); roundMode='train';
   let saved=null; try{ saved=JSON.parse(localStorage.getItem('kpg_round')||'null'); }catch(e){}
   const rb=$('btnResume');
   if(saved && saved.next>0 && saved.next<18 && Array.isArray(saved.scores)){ rb.classList.remove('hidden'); rb.textContent=`RUNDE FORTSETZEN (LOCH ${saved.next+1})`; }
   else rb.classList.add('hidden');
   showScreen('scrStart');
 }
-$('btnNew').addEventListener('click',()=>showScreen('scrChar'));
+$('btnNew').addEventListener('click',showMode);
+// Eigene Bahn-Änderungen (Werkzeug) auf diesem Gerät? Ranglisten-Runden brauchen die offiziellen Bahnen.
+function localEdits(){ try{ return !OFFICIAL && !!localStorage.getItem('kpg_edits'); }catch(e){ return false; } }
+function showMode(){
+  $('modeRankTxt').textContent = 'Zählt für Woche und Gesamt. Feste Spielwerte, offizielle Bahnen, wer abbricht, gibt auf.'
+    + ' Probe: Die Rangliste wird noch eingerichtet, noch keine Wertung.';
+  const me=$('modeEdits'), mb=$('btnModeEdits');
+  if(localEdits()){ me.textContent='Auf diesem Gerät sind eigene Bahn-Änderungen gespeichert. Für die Ranglisten-Runde werden die offiziellen Bahnen geladen (die Seite lädt dafür neu, deine Änderungen bleiben erhalten).'; mb.textContent='OFFIZIELLE BAHNEN LADEN'; }
+  else if(OFFICIAL){ me.textContent='Offizielle Bahnen geladen – deine eigenen Bahn-Änderungen sind ausgeblendet.'; mb.textContent='EIGENE BAHNEN LADEN'; }
+  me.classList.toggle('hidden', !localEdits() && !OFFICIAL); mb.classList.toggle('hidden', !localEdits() && !OFFICIAL);
+  $('btnModeRank').disabled=localEdits();
+  showScreen('scrMode');
+}
+$('btnModeRank').addEventListener('click',()=>{ if(localEdits()) return; nextMode='rank'; showScreen('scrChar'); });
+$('btnModeTrain').addEventListener('click',()=>{ nextMode='train'; showScreen('scrChar'); });
+$('btnModeEdits').addEventListener('click',()=>{
+  try{ if(OFFICIAL) sessionStorage.removeItem('kpg_official'); else { sessionStorage.setItem('kpg_official','1'); sessionStorage.setItem('kpg_go','mode'); } }catch(e){}
+  location.reload();
+});
 $('btnResume').addEventListener('click',()=>{
   let saved=null; try{ saved=JSON.parse(localStorage.getItem('kpg_round')||'null'); }catch(e){}
   if(saved) startRound(saved.char==='f'?'f':'m', saved); else showScreen('scrChar');
@@ -2153,15 +2218,15 @@ $('btnResume').addEventListener('click',()=>{
 $('btnBoard').addEventListener('click',()=>showBoard(null));
 $('btnHelp').addEventListener('click',()=>{ helpBack='scrStart'; showScreen('scrHelp'); });
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>{
-  showScreen(b.closest('#scrHelp') ? helpBack : 'scrStart');
+  showScreen(b.closest('#scrHelp') ? helpBack : b.closest('#scrChar') ? 'scrMode' : 'scrStart');
 }));
-$('btnBoardNew').addEventListener('click',()=>showScreen('scrChar'));
+$('btnBoardNew').addEventListener('click',showMode);
 $('btnBoardBack').addEventListener('click',goMenu);
 for(const [id,ch] of [['charM','m'],['charF','f']]){
   const el=$(id), c=el.querySelector('canvas').getContext('2d');
   c.drawImage(PORTRAITS[ch][0],0,0);
   el._ctx=c;
-  el.addEventListener('click',()=>{ try{localStorage.removeItem('kpg_round');}catch(e){} startRound(ch,null); });
+  el.addEventListener('click',()=>{ if(nextMode==='train') try{localStorage.removeItem('kpg_round');}catch(e){} startRound(ch,null); });   // Ranglisten-Runde lässt ein gespeichertes Training stehen
 }
 
 // Leerlauf-Animation der Porträts: ruhig atmen, ab und zu den Schläger antippen (nur solange die Auswahl sichtbar ist)
@@ -2225,7 +2290,7 @@ planImg.onload=()=>{ planOk=true; }; planImg.onerror=()=>{ planOk=false; };
 planImg.src='referenz/'+encodeURIComponent('Übersichtsplan-GC-Kremstal.png');
 const DIR_NAMES=['→','↘','↓','↙','←','↖','↑','↗'];
 
-function saveEdits(){ try{ localStorage.setItem('kpg_edits', JSON.stringify(EDITS)); }catch(e){} }
+function saveEdits(){ if(OFFICIAL) return; try{ localStorage.setItem('kpg_edits', JSON.stringify(EDITS)); }catch(e){} }   // offizielle Bahnen: eigene Änderungen nicht überschreiben
 // Bearbeitungs-Datensatz eines Lochs anlegen (vollständige Kopie der aktuellen Werte)
 function edRec(i){
   const D=HOLES[i]; let E=EDITS.holes[i]; if(!E) E=EDITS.holes[i]={};
@@ -2441,6 +2506,8 @@ function frame(now){
 }
 applyTune();
 goMenu();
+// nach „Offizielle Bahnen laden“ (Seite neu geladen) direkt zur Rundenwahl
+try{ if(sessionStorage.getItem('kpg_go')==='mode'){ sessionStorage.removeItem('kpg_go'); showMode(); } }catch(e){}
 requestAnimationFrame(frame);
 </script>
 </body>
