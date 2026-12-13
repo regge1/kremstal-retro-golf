@@ -84,6 +84,10 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
   (48 × 84, Stil der Vorlage: schlank, auf den Schläger gestützt, Umriss + Innenkanten; freundliches Lächeln;
   moderne Golfmode ohne Markenlogos: Herr Funktions-Polo kobaltblau mit weißem Brustbalken, anthrazit Jogger, weiße Sneaker, Kappe mit dunklem Schild;
   Dame ärmelloses Polo koralle, hoher weißer Faltenskort, weiße Sneaker, Visor, Pferdeschwanz).
+- Rundenarten: NEUE RUNDE → Auswahl RANGLISTEN-RUNDE / TRAINING → Figur. Ranglisten-Runde = feste `TUNE_DEF`-Werte (`rankTune`),
+  offizielle Bahnen (bei lokalen `kpg_edits` erst „OFFIZIELLE BAHNEN LADEN“, `OFFICIAL` in `physik.js`), kein Testmodus/Werkzeug,
+  kein Fortsetzen, Abbruch = aufgegeben (zweimal tippen), oben im Spiel „RANGLISTE“ bzw. „TRAINING“.
+  Rangliste mit Reitern WOCHE / GESAMT / MEINE (nur Gerät). Bis der Server steht: `RANK_READY = false` = Probe-Runden.
 - Bäume/Büsche, deren Stamm weiter unten im Bild steht, verdecken Figur und Ball leicht durchscheinend
   (`TREE_SEE` = 0,5, wie im Vorbild), Aus-Pfähle und OB-Schilder ganz.
 
@@ -97,6 +101,6 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
 
 ## Offen / später
 - Geschützte Rangliste (alle dürfen mitspielen, Wochen- und Gesamtwertung, keine Preise, ohne Login = „Training“):
-  Schritt 1 (Physik nachrechenbar) erledigt; offen: Supabase, Ranglisten-Modus mit festen Standardwerten und offiziellen Bahnen,
+  Schritt 1 (Physik nachrechenbar) und Spiel-Seite (Rundenwahl, Reiter, Probe-Modus) erledigt; offen: Supabase, Ranglisten-Modus mit festen Standardwerten und offiziellen Bahnen,
   Login, Plausibilität. Echter iPhone-Test.
 - Auflösung nicht erhöhen.

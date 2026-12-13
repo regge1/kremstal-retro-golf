@@ -147,37 +147,22 @@ Dann http://localhost:8766 öffnen.
   Hinweise, Dialoge und Kamera macht `index.html`.
 - Für Sinus, Kosinus, Winkel, Logarithmus und Potenz nutzt `physik.js` eigene Funktionen (`DM`, Verfahren wie fdlibm, nur
   + − × ÷ und Wurzel). So rechnen iPhone (Safari), Android/Chrome und Server bitgenau gleich.
-## Cloud-Rangliste einrichten
-Ohne Einrichtung speichert das Spiel die Rangliste **lokal** im Browser. Für eine gemeinsame Cloud-Rangliste
-oben im `<script>` den Block `CLOUD` ausfüllen.
-
-### Variante A: Supabase (empfohlen, kostenloser Plan reicht)
-1. Projekt auf supabase.com anlegen.
-2. Im SQL-Editor ausführen:
-```sql
-create table public.scores (
-  id bigint generated always as identity primary key,
-  name text not null check (char_length(name) between 1 and 16),
-  strokes int not null check (strokes between 18 and 162),
-  to_par int not null,
-  player text check (player in ('m','f')),
-  created_at timestamptz not null default now()
-);
-alter table public.scores enable row level security;
-create policy "public read"   on public.scores for select using (true);
-create policy "public insert" on public.scores for insert with check (true);
-```
-3. Unter *Project Settings → API* die Project-URL und den **anon public** Key kopieren:
-```js
-const CLOUD = { provider:'supabase', supabaseUrl:'https://xxxx.supabase.co', supabaseKey:'eyJ...', table:'scores', firebaseUrl:'' };
-```
-
-### Variante B: Firebase Realtime Database
-Datenbank anlegen, Regeln z. B. `{"rules":{"scores":{".read":true,".write":true}}}` und
-`provider:'firebase', firebaseUrl:'https://<projekt>-default-rtdb.europe-west1.firebasedatabase.app'` setzen.
-
-Hinweis: Beide Varianten sind „offene“ Ranglisten (jeder kann Einträge schreiben). Für V1 okay –
-Schutz gegen manipulierte Scores wäre ein Thema für später.
+## Rundenarten und Rangliste
+- **NEUE RUNDE** öffnet die Auswahl **RANGLISTEN-RUNDE** oder **TRAINING**, danach die Figurenwahl.
+- **Ranglisten-Runde:** feste Standardwerte (`TUNE_DEF`, eigene Testmodus-Werte gelten nicht und bleiben gespeichert),
+  offizielle Bahnen (`bahnen-edits.js`, ohne lokale Werkzeug-Änderungen), kein Testmodus/Werkzeug im Pausemenü,
+  kein Fortsetzen. „RUNDE AUFGEBEN“ (zweimal tippen) beendet sie, sie zählt dann nicht. Im Spiel steht oben „RANGLISTE“.
+  Die letzte Ranglisten-Runde wird mit Startwert und Eingaben in `kpg_last_rank` aufgehoben (zum Nachrechnen).
+- Sind im Browser eigene Bahn-Änderungen gespeichert (`kpg_edits`), lädt „OFFIZIELLE BAHNEN LADEN“ die Seite für diese
+  Sitzung mit den offiziellen Bahnen neu (`sessionStorage` `kpg_official`); die eigenen Änderungen bleiben erhalten
+  und werden in dieser Sitzung nicht überschrieben. „EIGENE BAHNEN LADEN“ schaltet zurück.
+- **Training:** eigene Einstellungen, zählt nicht, lässt sich fortsetzen. Oben steht „TRAINING“.
+- **Rangliste** mit den Reitern WOCHE (Kalenderwoche Montag–Sonntag), GESAMT und MEINE (eigene Runden auf diesem
+  Gerät, `kpg_scores`, Training und Ranglisten-Runden gekennzeichnet).
+- Solange der Server nicht eingerichtet ist (`RANK_READY = false` in `index.html`), sind Ranglisten-Runden **Proben**:
+  spielbar, aber nicht gewertet; WOCHE und GESAMT zeigen „wird gerade eingerichtet“.
+- Geplant: Supabase (EU), Anmeldung per E-Mail-Link, der Server gibt den Startwert vor und rechnet jede Runde mit
+  `physik.js` nach (siehe „Nachrechnen einer Runde“). Die frühere offene Cloud-Rangliste (`CLOUD`) ist entfernt.
 
 ## Platz anpassen
 Alle Platzdaten stehen in `bahnen.js`.

@@ -113,11 +113,14 @@ table.card td.cur{outline:2px solid var(--gold);outline-offset:-2px}
 .lb td.r{text-align:right}
 .lb tr.me td{background:rgba(224,176,74,.25);color:#fff}
 .status{font-size:11px;text-align:center;opacity:.8}
-input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:0;border:2px solid var(--edge);background:#f4eed6;color:#111;
-  width:100%;-webkit-user-select:text;user-select:text;touch-action:auto}
 #hMode{font-size:11px;padding:6px 8px;letter-spacing:1px;align-self:center}   /* RANGLISTE / TRAINING im Spiel */
 #hMode.rank{color:var(--gold)}
 .modeTxt{font-size:11px;line-height:1.4;margin-top:-6px}
+.tabs{display:flex;gap:4px}
+.tabs .pbtn{flex:1;font-size:13px;padding:7px 0}
+.lb td.d{font-size:11px;opacity:.85;white-space:nowrap}
+.lb td.m{font-size:10px;letter-spacing:1px;white-space:nowrap}
+.lb td.m.rank{color:var(--gold)}
 #lbList{max-height:46vh;overflow-y:auto;touch-action:pan-y}
 #scrTune{justify-content:flex-start}
 #editor{position:absolute;right:8px;top:8px;width:290px;max-height:calc(100% - 16px);overflow-y:auto;display:flex;flex-direction:column;gap:6px;pointer-events:auto;touch-action:pan-y;z-index:5}
@@ -357,12 +360,9 @@ input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:0;bor
       <h2>RUNDE BEENDET</h2>
       <div class="panel" id="finalSum" style="text-align:center"></div>
       <div class="panel" id="finalTable"></div>
-      <div class="panel">
-        <div class="small" style="margin-bottom:6px">NAME FÜR DIE RANGLISTE</div>
-        <input id="nameIn" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Dein Name">
-      </div>
-      <button class="pbtn gold" id="btnConfirm">SCORE BESTÄTIGEN</button>
-      <div class="status" id="finalStatus"></div>
+      <div class="panel modeTxt" id="finalNote" style="margin-top:0"></div>
+      <button class="pbtn gold" id="btnFinalBoard">ZUR RANGLISTE</button>
+      <button class="pbtn" id="btnFinalMenu">ZUM START</button>
     </div>
   </div>
 
@@ -370,6 +370,8 @@ input#nameIn{font-family:inherit;font-size:16px;padding:10px;border-radius:0;bor
   <div class="screen hidden" id="scrBoard">
     <div class="box">
       <h2>RANGLISTE</h2>
+      <div class="tabs"><button class="pbtn" data-tab="week">WOCHE</button><button class="pbtn" data-tab="all">GESAMT</button><button class="pbtn" data-tab="mine">MEINE</button></div>
+      <div class="status" id="lbHead"></div>
       <div class="panel" id="lbList"></div>
       <div class="status" id="lbStatus"></div>
       <button class="pbtn gold" id="btnBoardNew">NEUE RUNDE</button>
@@ -393,18 +395,10 @@ if(typeof COURSE_EDITS==='undefined' || typeof LAYOUTS==='undefined'){
    Eine Datei, Canvas + Vanilla JS. Eigene Grafiken (prozedural).
    ===================================================================== */
 
-/* ---------- CLOUD-RANGLISTE (siehe README.md) ----------
-   provider: ''          -> nur lokal (localStorage)
-             'supabase'  -> supabaseUrl + supabaseKey (anon key) + table
-             'firebase'  -> firebaseUrl (Realtime Database, z.B. https://xyz-default-rtdb.europe-west1.firebasedatabase.app)
-*/
-const CLOUD = {
-  provider: '',
-  supabaseUrl: '',
-  supabaseKey: '',
-  table: 'scores',
-  firebaseUrl: ''
-};
+/* ---------- Rangliste ----------
+   Ranglisten-Runden werden später vom Server nachgerechnet (Supabase, siehe README.md). Bis dahin: Probe-Runden.
+   RANK_READY = true, sobald der Server eingerichtet ist. */
+const RANK_READY = false;
 
 /* Konstanten, Schläger, Lagen, Platzdaten: physik.js */
 
@@ -1976,92 +1970,78 @@ $('btnCardNext').addEventListener('click',()=>{
 /* ---------- Finale & Rangliste ---------- */
 function showFinal(){
   state='final'; $('hud').classList.add('hidden');
-  if(roundMode==='rank') rankTune(false);
-  const tot=scores.reduce((a,b)=>a+(b||0),0), d=totalToPar();
+  const tot=scores.reduce((a,b)=>a+(b||0),0), d=totalToPar(), rk=roundMode==='rank';
   const cnt={}; scores.forEach((s,i)=>{ const n=resultName(s,HOLES[i].par)[0].replace('!',''); cnt[n]=(cnt[n]||0)+1; });
   const parts=['Hole in One','Albatross','Eagle','Birdie','Par','Bogey','Double Bogey','Monster Bogey'].filter(n=>cnt[n]).map(n=>`${cnt[n]}× ${n}`);
-  $('finalSum').innerHTML=`<div class="big" style="font-size:28px;color:var(--gold)">${tot} Schläge</div><div>${fmtPar(d)} zu Par 72</div><div class="small" style="margin-top:6px">${parts.join(' · ')}</div>`;
+  $('finalSum').innerHTML=`<div class="small">${rk?'RANGLISTEN-RUNDE':'TRAINING'}</div><div class="big" style="font-size:28px;color:var(--gold)">${tot} Schläge</div><div>${fmtPar(d)} zu Par 72</div><div class="small" style="margin-top:6px">${parts.join(' · ')}</div>`;
   $('finalTable').innerHTML=cardHTML(scores,-1);
-  try{ $('nameIn').value=localStorage.getItem('kpg_name')||''; }catch(e){}
-  $('finalStatus').textContent='';
-  $('btnConfirm').disabled=false;
+  $('finalNote').textContent = rk
+    ? (RANK_READY ? '' : 'Probe-Runde: Die Rangliste wird gerade eingerichtet, dieser Score wird noch nicht gewertet. Er steht unter MEINE.')
+    : 'Trainingsrunde – zählt nicht für die Rangliste. Sie steht unter MEINE.';
+  const entry={mode:roundMode, strokes:tot, toPar:d, char:charKey, date:new Date().toISOString()};
+  MyRounds.add(entry); lastEntry=entry;
+  // letzte Ranglisten-Runde mit Startwert und Eingaben aufheben (zum Nachrechnen, z. B. Test am iPhone)
+  if(rk) try{ localStorage.setItem('kpg_last_rank', JSON.stringify({seed:roundSeed, log:roundLog, strokes:tot, date:entry.date})); }catch(e){}
+  if(!rk) try{ localStorage.removeItem('kpg_round'); }catch(e){}
+  rankTune(false);
   showScreen('scrFinal');
 }
-$('btnConfirm').addEventListener('click', async ()=>{
-  const name=($('nameIn').value||'').trim().replace(/[<>]/g,'').slice(0,16) || 'Spieler';
-  try{ localStorage.setItem('kpg_name',name); localStorage.removeItem('kpg_round'); }catch(e){}
-  const strokesTot=scores.reduce((a,b)=>a+(b||0),0);
-  const entry={name, strokes:strokesTot, toPar:totalToPar(), char:charKey, date:new Date().toISOString()};
-  $('btnConfirm').disabled=true; $('finalStatus').textContent='Wird gespeichert …';
-  const ok=await Board.add(entry);
-  showBoard(entry, ok);
-});
-async function showBoard(mine, savedCloud){
+let lastEntry=null, boardTab='week';
+$('btnFinalBoard').addEventListener('click',()=>showBoard(roundMode==='rank'&&RANK_READY?'week':'mine'));
+$('btnFinalMenu').addEventListener('click',goMenu);
+const MONTHS=['JAN.','FEB.','MÄRZ','APR.','MAI','JUNI','JULI','AUG.','SEP.','OKT.','NOV.','DEZ.'];
+// Kalenderwoche (ISO, Montag–Sonntag) für die Wochenwertung
+function weekInfo(now=new Date()){
+  const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()), mon=new Date(day);
+  mon.setDate(day.getDate()-(day.getDay()+6)%7);
+  const sun=new Date(mon); sun.setDate(mon.getDate()+6);
+  const thu=new Date(mon); thu.setDate(mon.getDate()+3);
+  const jan1=new Date(thu.getFullYear(),0,1), week=1+Math.floor(Math.round((thu-jan1)/864e5)/7);
+  const range = mon.getMonth()===sun.getMonth() ? `${mon.getDate()}.–${sun.getDate()}. ${MONTHS[sun.getMonth()]}`
+    : `${mon.getDate()}. ${MONTHS[mon.getMonth()]} – ${sun.getDate()}. ${MONTHS[sun.getMonth()]}`;
+  return {week, mon, label:`WOCHE ${week} · ${range}`};
+}
+function showBoard(tab){
+  boardTab=tab||boardTab;
   showScreen('scrBoard');
-  $('lbList').innerHTML='<div class="status">Lade Rangliste …</div>';
-  $('lbStatus').textContent='';
-  const res=await Board.list();
-  const rows=res.rows.slice(0,100);
-  const tbl=document.createElement('table'); tbl.className='lb';
-  let marked=false;
-  rows.forEach((r,i)=>{
-    const tr=document.createElement('tr');
-    if(mine && !marked && r.name===mine.name && r.strokes===mine.strokes){ tr.className='me'; marked=true; }
-    const cells=[[`${i+1}.`,'r'],[ (r.char==='f'?'♀ ':'♂ ')+r.name,'n'],[String(r.strokes),'r'],[fmtPar(r.toPar),'r']];
-    for(const [txt,cls] of cells){ const td=document.createElement('td'); td.className=cls; td.textContent=txt; tr.appendChild(td); }
-    tbl.appendChild(tr);
-  });
-  $('lbList').innerHTML='';
-  if(!rows.length) $('lbList').innerHTML='<div class="status">Noch keine Einträge.</div>'; else $('lbList').appendChild(tbl);
-  let st = res.cloud ? 'Cloud-Rangliste' : (Board.enabled() ? 'Cloud nicht erreichbar – lokale Rangliste' : 'Lokale Rangliste (Cloud nicht konfiguriert)');
-  if(mine && Board.enabled() && !savedCloud) st+=' · Eintrag nur lokal gespeichert';
-  $('lbStatus').textContent=st;
+  document.querySelectorAll('#scrBoard [data-tab]').forEach(b=>b.classList.toggle('gold', b.dataset.tab===boardTab));
+  const L=$('lbList'); L.innerHTML='';
+  if(boardTab!=='mine'){
+    $('lbHead').textContent = boardTab==='week' ? weekInfo().label : 'ALLE RANGLISTEN-RUNDEN';
+    L.innerHTML='<div class="status" style="padding:14px 4px;line-height:1.5">Die Rangliste wird gerade eingerichtet.<br>Bald stehen hier die Ranglisten-Runden aller Spieler.</div>';
+    $('lbStatus').textContent = boardTab==='week' ? 'Wertung Montag bis Sonntag' : 'Beste Runden aller Zeiten';
+    return;
+  }
+  $('lbHead').textContent='DEINE RUNDEN AUF DIESEM GERÄT';
+  const rows=MyRounds.list().slice(0,100);
+  if(!rows.length){ L.innerHTML='<div class="status" style="padding:14px 4px">Noch keine Runden gespielt.</div>'; }
+  else {
+    const tbl=document.createElement('table'); tbl.className='lb';
+    rows.forEach((r,i)=>{
+      const tr=document.createElement('tr');
+      if(lastEntry && r.date===lastEntry.date) tr.className='me';
+      const dt=new Date(r.date), ds=isNaN(dt)?'':`${dt.getDate()}.${dt.getMonth()+1}.`;
+      const cells=[[`${i+1}.`,'r'],[ds,'d'],[r.mode==='rank'?'RANGLISTE':'TRAINING', r.mode==='rank'?'m rank':'m'],[String(r.strokes),'r'],[fmtPar(r.toPar),'r']];
+      for(const [txt,cls] of cells){ const td=document.createElement('td'); td.className=cls; td.textContent=txt; tr.appendChild(td); }
+      tbl.appendChild(tr);
+    });
+    L.appendChild(tbl);
+  }
+  $('lbStatus').textContent = RANK_READY ? 'Nur auf diesem Gerät gespeichert' : 'Nur auf diesem Gerät gespeichert · Ranglisten-Runden sind noch Proben';
 }
-function fetchT(url, opt={}, ms=8000){
-  const ac=new AbortController(); const t=setTimeout(()=>ac.abort(),ms);
-  return fetch(url,{...opt,signal:ac.signal}).finally(()=>clearTimeout(t));
-}
-function sanitizeRows(rows){
-  return rows.filter(r=>r && typeof r.strokes==='number' && r.strokes>=18 && r.strokes<=162)
-    .map(r=>({name:String(r.name||'?').slice(0,16), strokes:r.strokes|0, toPar:(r.toPar|0), char:r.char==='f'?'f':'m', date:String(r.date||'')}))
-    .sort((a,b)=>a.strokes-b.strokes || (a.date<b.date?-1:1));
-}
-const Board={
-  enabled(){ return (CLOUD.provider==='supabase' && CLOUD.supabaseUrl && CLOUD.supabaseKey) || (CLOUD.provider==='firebase' && CLOUD.firebaseUrl); },
+document.querySelectorAll('#scrBoard [data-tab]').forEach(b=>b.addEventListener('click',()=>showBoard(b.dataset.tab)));
+// Eigene Runden (nur dieses Gerät)
+const MyRounds={
   mem:[],
-  local(){ try{ return JSON.parse(localStorage.getItem('kpg_scores')||'[]'); }catch(e){ return this.mem.slice(); } },
-  async list(){
-    if(!this.enabled()) return {rows:sanitizeRows(this.local()), cloud:false};
-    try{
-      let rows;
-      if(CLOUD.provider==='supabase'){
-        const u=CLOUD.supabaseUrl.replace(/\/$/,''), k=CLOUD.supabaseKey;
-        const r=await fetchT(`${u}/rest/v1/${CLOUD.table}?select=name,strokes,to_par,player,created_at&order=strokes.asc,created_at.asc&limit=100`,{headers:{apikey:k,Authorization:'Bearer '+k}});
-        if(!r.ok) throw new Error(r.status);
-        rows=(await r.json()).map(o=>({name:o.name,strokes:o.strokes,toPar:o.to_par,char:o.player,date:o.created_at}));
-      } else {
-        const r=await fetchT(CLOUD.firebaseUrl.replace(/\/$/,'')+'/scores.json');
-        if(!r.ok) throw new Error(r.status);
-        rows=Object.values((await r.json())||{});
-      }
-      return {rows:sanitizeRows(rows), cloud:true};
-    }catch(e){ return {rows:sanitizeRows(this.local()), cloud:false}; }
+  raw(){ try{ return JSON.parse(localStorage.getItem('kpg_scores')||'[]'); }catch(e){ return this.mem.slice(); } },
+  list(){
+    return this.raw().filter(r=>r && typeof r.strokes==='number' && r.strokes>=18 && r.strokes<=162)
+      .map(r=>({mode:r.mode==='rank'?'rank':'train', strokes:r.strokes|0, toPar:r.toPar|0, char:r.char==='f'?'f':'m', date:String(r.date||'')}))
+      .sort((a,b)=>a.strokes-b.strokes || (a.date<b.date?-1:1));
   },
-  async add(entry){
-    this.mem.push(entry);
-    try{ const l=JSON.parse(localStorage.getItem('kpg_scores')||'[]'); l.push(entry); localStorage.setItem('kpg_scores',JSON.stringify(l.slice(-200))); }catch(e){}
-    if(!this.enabled()) return false;
-    try{
-      let r;
-      if(CLOUD.provider==='supabase'){
-        const u=CLOUD.supabaseUrl.replace(/\/$/,''), k=CLOUD.supabaseKey;
-        r=await fetchT(`${u}/rest/v1/${CLOUD.table}`,{method:'POST',headers:{apikey:k,Authorization:'Bearer '+k,'Content-Type':'application/json',Prefer:'return=minimal'},
-          body:JSON.stringify({name:entry.name,strokes:entry.strokes,to_par:entry.toPar,player:entry.char})});
-      } else {
-        r=await fetchT(CLOUD.firebaseUrl.replace(/\/$/,'')+'/scores.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(entry)});
-      }
-      return r.ok;
-    }catch(e){ return false; }
+  add(e){
+    this.mem.push(e);
+    try{ const l=this.raw(); l.push(e); localStorage.setItem('kpg_scores',JSON.stringify(l.slice(-200))); }catch(err){}
   }
 };
 
@@ -2197,7 +2177,7 @@ $('btnNew').addEventListener('click',showMode);
 function localEdits(){ try{ return !OFFICIAL && !!localStorage.getItem('kpg_edits'); }catch(e){ return false; } }
 function showMode(){
   $('modeRankTxt').textContent = 'Zählt für Woche und Gesamt. Feste Spielwerte, offizielle Bahnen, wer abbricht, gibt auf.'
-    + ' Probe: Die Rangliste wird noch eingerichtet, noch keine Wertung.';
+    + (RANK_READY ? '' : ' Probe: Die Rangliste wird noch eingerichtet, noch keine Wertung.');
   const me=$('modeEdits'), mb=$('btnModeEdits');
   if(localEdits()){ me.textContent='Auf diesem Gerät sind eigene Bahn-Änderungen gespeichert. Für die Ranglisten-Runde werden die offiziellen Bahnen geladen (die Seite lädt dafür neu, deine Änderungen bleiben erhalten).'; mb.textContent='OFFIZIELLE BAHNEN LADEN'; }
   else if(OFFICIAL){ me.textContent='Offizielle Bahnen geladen – deine eigenen Bahn-Änderungen sind ausgeblendet.'; mb.textContent='EIGENE BAHNEN LADEN'; }
@@ -2215,7 +2195,7 @@ $('btnResume').addEventListener('click',()=>{
   let saved=null; try{ saved=JSON.parse(localStorage.getItem('kpg_round')||'null'); }catch(e){}
   if(saved) startRound(saved.char==='f'?'f':'m', saved); else showScreen('scrChar');
 });
-$('btnBoard').addEventListener('click',()=>showBoard(null));
+$('btnBoard').addEventListener('click',()=>showBoard(RANK_READY?'week':'mine'));
 $('btnHelp').addEventListener('click',()=>{ helpBack='scrStart'; showScreen('scrHelp'); });
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>{
   showScreen(b.closest('#scrHelp') ? helpBack : b.closest('#scrChar') ? 'scrMode' : 'scrStart');
