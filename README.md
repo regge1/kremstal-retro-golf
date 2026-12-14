@@ -168,7 +168,12 @@ Dann http://localhost:8766 öffnen.
   Gerät, `kpg_scores`, Training und Ranglisten-Runden gekennzeichnet).
 - Solange der Server nicht eingerichtet ist (`RANK_READY = false` in `index.html`), sind Ranglisten-Runden **Proben**:
   spielbar, aber nicht gewertet; WOCHE und GESAMT zeigen „wird gerade eingerichtet“.
-- Geplant: Supabase (EU), Anmeldung per E-Mail-Link, der Server gibt den Startwert vor und rechnet jede Runde mit
+- **Datenbank** (`server/schema.sql`, Supabase, Region Frankfurt): `spieler` mit frei gewähltem Spielernamen (3–16 Zeichen,
+  eindeutig), `runden` mit Startwert, Eingaben und nachgerechnetem Ergebnis. Das Spiel darf nur lesen; Runden anlegen und
+  werten nur die Server-Funktionen. Gewertet wird die beste Runde je Spieler (Woche Montag–Sonntag österreichische Zeit, Gesamt).
+  Bei gleichen Schlägen: mehr Birdies oder besser vorne, dann weniger Löcher über Par; sonst gleicher Platz.
+  Sperren und Ausblenden (`gesperrt`, `versteckt`) nur im Supabase-Dashboard.
+- Geplant: Anmeldung per E-Mail-Link (Versand über den Club-Mailserver), der Server gibt den Startwert vor und rechnet jede Runde mit
   `physik.js` nach (siehe „Nachrechnen einer Runde“). Die frühere offene Cloud-Rangliste (`CLOUD`) ist entfernt.
 
 ## Platz anpassen

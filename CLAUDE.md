@@ -12,6 +12,8 @@ Live über GitHub Pages (Stand von `main`): https://regge1.github.io/kremstal-re
 - `bahnen.js` – Platzdaten, von Hand gepflegt: `COURSE`, `NINE_NAMES`, `LAYOUTS`, `PLAN`, `PLAN_M`, `PLAN_X0/Y0`.
 - `bahnen-edits.js` – `COURSE_EDITS`, **automatisch erzeugt** (nie von Hand bearbeiten, nur bei Bedarf gezielt mit grep lesen – groß).
 - `werkzeug/bahnen-uebernehmen.py` – schreibt `bahnen-edits.js` aus einem Werkzeug-Export.
+- `server/schema.sql` – Datenbank der Rangliste (Supabase, Projekt in Frankfurt): Tabellen `spieler` (Spielername) und
+  `runden`, Zugriffsregeln, Funktion `rangliste('woche'|'gesamt')`. Wird im Supabase-SQL-Editor ausgeführt, nie Schlüssel ins Repository.
 - `VORGABEN.md` – Detail-Vorgaben zum Spiel (bei Bedarf lesen, siehe unten).
 - `schrift/` – Pixelschrift Tiny5 (woff2, OFL-Lizenz `OFL.txt`), per `@font-face` eingebunden.
 - Nach jeder Änderung an `bahnen.js`, `bahnen-edits.js` oder `physik.js` in `index.html` die Version `?v=` des jeweiligen
@@ -49,6 +51,7 @@ Immer gültig:
 
 ## Offen / später
 - Geschützte Rangliste (alle dürfen mitspielen, Wochen- und Gesamtwertung, keine Preise, ohne Login = „Training“):
-  Schritt 1 (Physik nachrechenbar) und Spiel-Seite (Rundenwahl, Reiter, Probe-Modus) erledigt; offen: Supabase, Ranglisten-Modus mit festen Standardwerten und offiziellen Bahnen,
+  Schritt 1 (Physik nachrechenbar) und Spiel-Seite (Rundenwahl, Reiter, Probe-Modus) erledigt; Supabase-Datenbank vorbereitet (`server/schema.sql`); offen: Server-Funktionen, eigener Mailversand über den Club-Mailserver,
+  Ranglisten-Modus mit festen Standardwerten und offiziellen Bahnen,
   Login, Plausibilität. Echter iPhone-Test.
 - Auflösung nicht erhöhen.
