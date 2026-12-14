@@ -89,7 +89,7 @@ Das Wasser ist etwas heller als früher (`#2c8acb` statt `#2f78c0`), aber bewuss
 - Ziellinie: Markierungen (4×4, rund, ohne Schatten, so groß wie das Loch) bei 25 / 50 / 75 / 100 % der Schlagweite (alle rot) – passend zu den Strichen der Schwunganzeige;
   voller roter Punkt (ohne helle Mitte, nicht dunkel – sonst verwechselt man ihn mit dem Loch) = normale Gesamtweite bei 100 % nach dem Ausrollen (ebenes Fairway, ohne Wind; `totalLen`). Überziehen schätzt man selbst.
   Beim Putten wie in der Vorlage je Strich der Schwunganzeige (25 / 50 / 75 / 100) ein runder Punkt – genau so weit, wie der Putt
-  mit dieser Stärke rollt (`puttLen`, bei 100 = 45 m, `TUNE.putMax`), alle rot, auch über das Loch hinaus.
+  mit dieser Stärke rollt (`puttLen`, bei 100 = 40 m, `TUNE.putMax`), alle rot, auch über das Loch hinaus.
 - Kein grüner Hilfspfeil (Stärke bis zur Fahne) in der Schwunganzeige – die Stärke schätzt man über die Ziellinie.
 
 ## Ballflug und Rollen
@@ -100,7 +100,7 @@ Eisen 2–9 starten steiler als in der Schlägertabelle (`CLUBS`): Faktor „Eis
 z. B. Eisen 7 mit 50° statt 37°). Die Weite bleibt gleich, der Ball steigt höher und ist länger in der Luft (Wind wirkt
 dadurch etwas stärker). P- und S-Wedge starten steiler: Grundwinkel × „Wedges: Flughöhe“ (Standard 1,15) und bei kurzen Schlägen bis zu
 „Wedges: Extra-Höhe“ Grad mehr (Standard 20° bei 0 % Stärke, anteilig, max. 75°). Nach der Landung springt der Ball wie in der Vorlage
-einmal deutlich wieder hoch („Aufsprung-Höhe“ im Testmodus, Standard 0,28 des Aufpralltempos; Driver auf dem Fairway: ≈ 2 m hoch,
+einmal deutlich wieder hoch („Aufsprung-Höhe“ im Testmodus, Standard 0,34 des Aufpralltempos; Driver auf dem Fairway bei 0,28: ≈ 2 m hoch,
 ≈ 13 m weit), danach kaum noch, und läuft sanft aus (Reibung je Lage + Bremse mit dem Tempo). Auf Grün und Vorgrün springt er
 ebenfalls wie in der Vorlage hoch ab („Aufsprung-Höhe Grün“, Standard 0,30) und springt weiter, auch nach steilem Aufprall
 („Grün: Weiterspringen“, Faktor 0,9), danach rollt er nur noch aus. Der Ball wird auf ganze Bildschirmpixel gezeichnet (nicht aufs Kartenraster), damit er beim
@@ -224,7 +224,7 @@ wird geschlagen – und folgt im Flug dem Schatten des Balls am Boden – so sie
 2×2-Schatten am Boden. Das Loch ist wie in der Vorlage 4×4 Pixel (olive Graskante, braune Lochwand, helles Lochfutter, dunkler Boden); die Höhe wird doppelt so stark dargestellt wie früher (nur Grafik, Weite unverändert). Weiter schauen: über den Platz ziehen – im Spiel nur rund ums aktuelle Loch (ca. ½ Bildschirm hinter Abschlag bzw. Grün, der Ball ist immer erreichbar; spart Rechenzeit am Handy), im Werkzeug die ganze Karte. Kein Zoom beim Putten.
 
 Maßstab: Physik in Metern, Grafik mit 3 Texeln pro Meter (`TEX`). Die Grüns sind bewusst größer als in echt (Faktor `KG`),
-damit das Verhältnis Grün : Spielfigur dem Vorbild entspricht (Grün ≈ 9 Figurenhöhen breit, Putter-Reichweite 45 m). Ein Schlag dauert wie im
+damit das Verhältnis Grün : Spielfigur dem Vorbild entspricht (Grün ≈ 9 Figurenhöhen breit, Putter-Reichweite 40 m). Ein Schlag dauert wie im
 Vorbild nur rund 2 Sekunden Flugzeit, ein Putt über 10 m rollt gut 1 Sekunde.
 
 Der Ordner `referenz/` enthält nur Kopien der Referenzvideos plus einen kleinen lokalen Viewer
