@@ -176,8 +176,20 @@ Dann http://localhost:8766 öffnen.
   sie begonnen wurde – sonst gilt sie als aufgegeben.
   Jede begonnene Runde verbraucht einen Versuch; abgebrochene oder durch einen neuen Start ersetzte Runden gelten als aufgegeben.
   Sperren und Ausblenden (`gesperrt`, `versteckt`) nur im Supabase-Dashboard.
-- Geplant: Anmeldung per E-Mail-Link (Versand über den Club-Mailserver), der Server gibt den Startwert vor und rechnet jede Runde mit
-  `physik.js` nach (siehe „Nachrechnen einer Runde“). Die frühere offene Cloud-Rangliste (`CLOUD`) ist entfernt.
+- **Server-Funktionen** (Supabase Edge Functions, Ordner `supabase/functions/`):
+  - `runde-starten` – prüft Anmeldung, Spielername, Sperre und Versuche, vergibt den Startwert (Zufall des Servers).
+  - `runde-abgeben` – nimmt die Eingaben (`roundLog`) entgegen und rechnet mit `physik.js` nach, in Etappen (Supabase erlaubt
+    ~2 s Rechenzeit pro Aufruf; eine Runde braucht meist nur einen). Das Spiel ruft erneut auf, solange `status: 'pruefen'` kommt.
+  - Regeln: Runde mindestens 5 Minuten, sonst abgelehnt; wird das Spiel während einer Runde aktualisiert (anderer Stand von
+    Physik oder Bahnen), wird die Runde gestrichen und der Versuch zurückgegeben.
+  - Stand von Physik und Bahnen = die `?v=`-Nummern von `bahnen.js`, `bahnen-edits.js`, `physik.js` in `index.html`
+    (z. B. `3.3.5`); das Spiel schickt ihn beim Start mit, bei Abweichung startet keine Runde.
+  - Hochladen automatisch per GitHub Action (`.github/workflows/supabase-funktionen.yml`) bei jedem Push auf `main`:
+    `server/physik-bundle.mjs` packt die drei Dateien zusammen, `server/test-physik.mjs` prüft, dass der Server exakt wie
+    das Spiel rechnet, dann `supabase functions deploy`. Braucht das Repository-Secret `SUPABASE_ACCESS_TOKEN`.
+  - Lokal testen: `node server/physik-bundle.mjs && node server/test-physik.mjs`.
+- Geplant: Anmeldung per E-Mail-Link (Versand über den Club-Mailserver) und Anbindung im Spiel.
+  Die frühere offene Cloud-Rangliste (`CLOUD`) ist entfernt.
 
 ## Platz anpassen
 Alle Platzdaten stehen in `bahnen.js`.

@@ -34,8 +34,9 @@ create table if not exists public.runden (
   birdies       smallint check (birdies between 0 and 18),     -- Löcher mit Birdie oder besser (Server)
   ueber_par     smallint check (ueber_par between 0 and 18),   -- Löcher über Par (Server)
   eingaben      jsonb,              -- roundLog aus dem Spiel
+  spiel_schlaege int,               -- Score laut Spiel (nur zur Fehlersuche, gewertet wird der Server-Wert)
   grund         text,               -- bei „abgelehnt“: warum
-  physik        text,               -- Version von physik.js, mit der gerechnet wurde
+  physik        text,               -- Stand von Physik und Bahnen beim Start (Versionen aus index.html)
   versteckt     boolean not null default false   -- nur im Dashboard setzen: aus der Rangliste nehmen
 );
 -- Pro Spieler höchstens eine offene Runde
@@ -43,6 +44,7 @@ create unique index if not exists runden_eine_offene on public.runden (spieler_i
 -- Falls die Tabelle schon ohne diese Spalten angelegt wurde
 alter table public.runden add column if not exists birdies   smallint check (birdies between 0 and 18);
 alter table public.runden add column if not exists ueber_par smallint check (ueber_par between 0 and 18);
+alter table public.runden add column if not exists spiel_schlaege int;
 create index if not exists runden_wertung on public.runden (status, beendet);
 create index if not exists runden_woche on public.runden (spieler_id, begonnen);
 
@@ -87,14 +89,15 @@ drop trigger if exists runden_wochenende on public.runden;
 create trigger runden_wochenende before insert or update on public.runden
   for each row execute function public.runden_wochenende_pruefen();
 
--- Offene Runden aus vergangenen Wochen als aufgegeben abschließen (ruft der Server bei jedem Start
--- und jeder Abgabe auf; die Rangliste zählt offene Runden ohnehin nie).
+-- Offene, noch nicht abgegebene Runden aus vergangenen Wochen als aufgegeben abschließen (ruft der
+-- Server bei jedem Start und jeder Abgabe auf; die Rangliste zählt offene Runden ohnehin nie).
+-- Abgegebene Runden (beendet gesetzt), deren Prüfung noch läuft, bleiben unberührt.
 create or replace function public.alte_runden_aufgeben()
 returns int language sql security definer set search_path = ''
 as $$
   with x as (
     update public.runden set status = 'aufgegeben', beendet = now(), grund = 'Nicht bis Sonntag 24:00 fertig gespielt'
-    where status = 'offen' and begonnen < public.wochenbeginn()
+    where status = 'offen' and beendet is null and begonnen < public.wochenbeginn()
     returning 1)
   select count(*)::int from x;
 $$;
@@ -168,3 +171,112 @@ as $$ select greatest(0, 3 - count(*))::int from public.runden
       where spieler_id = auth.uid() and begonnen >= public.wochenbeginn(); $$;
 revoke all on function public.versuche_uebrig() from public;
 grant execute on function public.versuche_uebrig() to authenticated;
+
+-- =====================================================================
+-- Server: Runde starten und abgeben (nur für die Edge Functions, Schlüssel service_role)
+-- Die Edge Functions prüfen die Anmeldung, rechnen mit physik.js nach und rufen diese
+-- Funktionen auf. Alle Antworten sind JSON; Fehler stehen in „fehler“.
+-- =====================================================================
+
+-- Runde starten: neuer Startwert, höchstens 3 pro Woche.
+-- Eine noch offene, nicht abgegebene Runde des Spielers gilt dabei als aufgegeben.
+-- Ist eine abgegebene Runde noch nicht fertig geprüft, wird zuerst diese geprüft („pruefen“).
+create or replace function public.server_runde_starten(p_spieler uuid, p_startwert bigint, p_physik text)
+returns jsonb language plpgsql security definer set search_path = ''
+as $$
+declare sp public.spieler; offen bigint; neu bigint;
+begin
+  select * into sp from public.spieler where id = p_spieler;
+  if not found then return jsonb_build_object('fehler', 'kein_name'); end if;
+  if sp.gesperrt then return jsonb_build_object('fehler', 'gesperrt'); end if;
+  perform public.alte_runden_aufgeben();
+  select id into offen from public.runden where spieler_id = p_spieler and status = 'offen' and beendet is not null;
+  if found then return jsonb_build_object('pruefen', offen); end if;
+  begin
+    -- beides oder nichts: wird der Start abgelehnt (Limit), bleibt die offene Runde unberührt
+    update public.runden set status = 'aufgegeben', beendet = now(), grund = 'Neue Runde begonnen'
+      where spieler_id = p_spieler and status = 'offen';
+    insert into public.runden (spieler_id, startwert, physik) values (p_spieler, p_startwert, p_physik)
+      returning id into neu;
+  exception when sqlstate 'P0001' then
+    return jsonb_build_object('fehler', 'limit', 'uebrig', 0);
+  end;
+  return jsonb_build_object('id', neu, 'startwert', p_startwert,
+    'uebrig', greatest(0, 3 - (select count(*) from public.runden
+                               where spieler_id = p_spieler and begonnen >= public.wochenbeginn())));
+end $$;
+
+-- Runde abgeben bzw. Prüfung fortsetzen. Beim ersten Aufruf werden die Eingaben gespeichert und die
+-- Abgabezeit festgehalten (spätere Aufrufe ändern sie nicht). Antwort: Startwert, Eingaben und die
+-- schon geprüften Löcher – oder ein Endzustand.
+create or replace function public.server_runde_abgeben(p_spieler uuid, p_id bigint, p_eingaben jsonb,
+                                                       p_spiel_schlaege int, p_physik text)
+returns jsonb language plpgsql security definer set search_path = ''
+as $$
+declare r public.runden;
+begin
+  perform public.alte_runden_aufgeben();
+  select * into r from public.runden where id = p_id and spieler_id = p_spieler for update;
+  if not found then return jsonb_build_object('fehler', 'unbekannt'); end if;
+  if r.status <> 'offen' then
+    return jsonb_build_object('status', r.status, 'schlaege', r.schlaege, 'grund', r.grund);
+  end if;
+  -- Spiel oder Server wurde während der Runde aktualisiert: nicht nachrechenbar → Versuch zurück
+  if r.physik is distinct from p_physik then
+    delete from public.runden where id = r.id;
+    return jsonb_build_object('fehler', 'aktualisiert');
+  end if;
+  if r.beendet is null then
+    if p_eingaben is null or jsonb_typeof(p_eingaben) <> 'array' or jsonb_array_length(p_eingaben) <> 18 then
+      return jsonb_build_object('fehler', 'eingaben');
+    end if;
+    if now() < r.begonnen + interval '5 minutes' then
+      update public.runden set status = 'abgelehnt', beendet = now(), eingaben = p_eingaben,
+        spiel_schlaege = p_spiel_schlaege, grund = 'Runde kürzer als 5 Minuten' where id = r.id;
+      return jsonb_build_object('status', 'abgelehnt', 'grund', 'Runde kürzer als 5 Minuten');
+    end if;
+    if now() >= public.wochenbeginn(r.begonnen) + interval '7 days' then
+      update public.runden set status = 'aufgegeben', beendet = now(), eingaben = p_eingaben,
+        spiel_schlaege = p_spiel_schlaege, grund = 'Nicht bis Sonntag 24:00 fertig gespielt' where id = r.id;
+      return jsonb_build_object('status', 'aufgegeben', 'grund', 'Nicht bis Sonntag 24:00 fertig gespielt');
+    end if;
+    update public.runden set beendet = now(), eingaben = p_eingaben, spiel_schlaege = p_spiel_schlaege,
+      loch_schlaege = '{}' where id = r.id
+      returning * into r;
+  end if;
+  return jsonb_build_object('status', 'pruefen', 'startwert', r.startwert, 'eingaben', r.eingaben,
+                            'loch_schlaege', to_jsonb(coalesce(r.loch_schlaege, '{}')));
+end $$;
+
+-- Zwischenstand bzw. Ergebnis der Prüfung speichern. Nur wenn der Stand noch der erwartete ist
+-- (zwei gleichzeitige Aufrufe zählen nicht doppelt). p_fehler gesetzt = Runde abgelehnt.
+create or replace function public.server_runde_pruefung(p_id bigint, p_vorher int, p_loch_schlaege smallint[],
+                                                        p_birdies int, p_ueber_par int, p_fehler text)
+returns jsonb language plpgsql security definer set search_path = ''
+as $$
+declare r public.runden; n int := coalesce(cardinality(p_loch_schlaege), 0);
+begin
+  select * into r from public.runden where id = p_id and status = 'offen' and beendet is not null
+    and coalesce(cardinality(loch_schlaege), 0) = p_vorher for update;
+  if not found then return jsonb_build_object('fehler', 'stand'); end if;
+  if p_fehler is not null then
+    update public.runden set status = 'abgelehnt', loch_schlaege = p_loch_schlaege, grund = p_fehler
+      where id = r.id returning * into r;
+  elsif n = 18 then
+    update public.runden set status = 'gewertet', loch_schlaege = p_loch_schlaege,
+      schlaege = (select sum(x) from unnest(p_loch_schlaege) x), birdies = p_birdies, ueber_par = p_ueber_par
+      where id = r.id returning * into r;
+  else
+    update public.runden set loch_schlaege = p_loch_schlaege where id = r.id returning * into r;
+  end if;
+  return jsonb_build_object('status', case when r.status = 'offen' then 'pruefen' else r.status end,
+    'geprueft', coalesce(cardinality(r.loch_schlaege), 0), 'schlaege', r.schlaege, 'grund', r.grund);
+end $$;
+
+revoke all on function public.server_runde_starten(uuid, bigint, text) from public, anon, authenticated;
+revoke all on function public.server_runde_abgeben(uuid, bigint, jsonb, int, text) from public, anon, authenticated;
+revoke all on function public.server_runde_pruefung(bigint, int, smallint[], int, int, text) from public, anon, authenticated;
+grant execute on function public.server_runde_starten(uuid, bigint, text) to service_role;
+grant execute on function public.server_runde_abgeben(uuid, bigint, jsonb, int, text) to service_role;
+grant execute on function public.server_runde_pruefung(bigint, int, smallint[], int, int, text) to service_role;
+

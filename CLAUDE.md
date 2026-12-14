@@ -15,6 +15,10 @@ Live über GitHub Pages (Stand von `main`): https://regge1.github.io/kremstal-re
 - `server/schema.sql` – Datenbank der Rangliste (Supabase, Projekt in Frankfurt): Tabellen `spieler` (Spielername) und
   `runden`, Zugriffsregeln, Funktionen `rangliste('woche'|'gesamt')`, `versuche_uebrig()`,
   Sperre ab der 4. Runde pro Woche und Sonntag 24:00 als Rundenschluss (Trigger), `alte_runden_aufgeben()` (nur Server). Wird im Supabase-SQL-Editor ausgeführt, nie Schlüssel ins Repository.
+- `supabase/functions/` – Server-Funktionen `runde-starten`, `runde-abgeben` (Deno/TypeScript), gemeinsamer Code in `_shared/`.
+  `server/physik-bundle.mjs` packt `bahnen.js`, `bahnen-edits.js`, `physik.js` für den Server zusammen (Ergebnis nicht
+  eingecheckt), `server/test-physik.mjs` vergleicht Spiel- und Server-Rechnung. Hochladen nur über die GitHub Action
+  `.github/workflows/supabase-funktionen.yml` (Secret `SUPABASE_ACCESS_TOKEN`). Nach Physik-Änderungen `test-physik.mjs` laufen lassen.
 - `VORGABEN.md` – Detail-Vorgaben zum Spiel (bei Bedarf lesen, siehe unten).
 - `schrift/` – Pixelschrift Tiny5 (woff2, OFL-Lizenz `OFL.txt`), per `@font-face` eingebunden.
 - Nach jeder Änderung an `bahnen.js`, `bahnen-edits.js` oder `physik.js` in `index.html` die Version `?v=` des jeweiligen
@@ -52,7 +56,7 @@ Immer gültig:
 
 ## Offen / später
 - Geschützte Rangliste (alle dürfen mitspielen, Wochen- und Gesamtwertung, keine Preise, ohne Login = „Training“):
-  Schritt 1 (Physik nachrechenbar) und Spiel-Seite (Rundenwahl, Reiter, Probe-Modus) erledigt; Supabase-Datenbank vorbereitet (`server/schema.sql`); offen: Server-Funktionen, eigener Mailversand über den Club-Mailserver,
+  Schritt 1 (Physik nachrechenbar) und Spiel-Seite (Rundenwahl, Reiter, Probe-Modus) erledigt; Supabase-Datenbank (`server/schema.sql`) und Server-Funktionen (`supabase/functions/`) vorbereitet; offen: eigener Mailversand über den Club-Mailserver,
   Ranglisten-Modus mit festen Standardwerten und offiziellen Bahnen,
   Login, Plausibilität. Echter iPhone-Test.
 - Auflösung nicht erhöhen.

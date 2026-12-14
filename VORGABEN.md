@@ -61,6 +61,7 @@ Schwung, Regeln, Oberfläche oder Figur die passenden Punkte hier lesen** und be
   kein Fortsetzen, Abbruch = aufgegeben (zweimal tippen), oben im Spiel „RANGLISTE“ bzw. „TRAINING“.
   Rangliste mit Reitern WOCHE / GESAMT / MEINE (nur Gerät). Wertung: beste Runde je Spieler; bei gleichen Schlägen
   mehr Birdies oder besser vorne, dann weniger Löcher über Par, sonst gleicher Platz. Höchstens 3 Ranglisten-Runden
-  pro Woche (Montag–Sonntag); Sonntag 24:00 noch nicht fertig = aufgegeben; abgebrochen = aufgegeben, der Versuch ist verbraucht. Bis der Server steht: `RANK_READY = false` = Probe-Runden.
+  pro Woche (Montag–Sonntag); Sonntag 24:00 noch nicht fertig = aufgegeben; abgebrochen = aufgegeben, der Versuch ist verbraucht.
+  Runde unter 5 Minuten = abgelehnt; Spiel-Update während der Runde = Runde gestrichen, Versuch zurück. Bis der Server steht: `RANK_READY = false` = Probe-Runden.
 - Bäume/Büsche, deren Stamm weiter unten im Bild steht, verdecken Figur und Ball leicht durchscheinend
   (`TREE_SEE` = 0,5, wie im Vorbild), Aus-Pfähle und OB-Schilder ganz.

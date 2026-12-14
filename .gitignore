@@ -10,3 +10,7 @@ referenz/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Server-Funktionen: Physik-Bundle wird in der GitHub Action erzeugt (server/physik-bundle.mjs)
+supabase/functions/_shared/physik-bundle.js
+supabase/.temp/
