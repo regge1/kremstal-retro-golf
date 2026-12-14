@@ -20,7 +20,7 @@ Browser-Golfspiel (Hochformat, Pixel-Look aus der Vogelperspektive), Canvas + Va
 ## Steuerung
 | Aktion | Handy | Desktop |
 |---|---|---|
-| Zielen | auf den Platz tippen, ◀ ▶ fein | Klick, ← → (Shift = grob) |
+| Zielen | auf den Platz tippen, ◀ ▶ fein (antippen = 0,5°, halten = flüssig drehen) | Klick, ← → (Shift = grob) |
 | Platz ansehen | mit dem Finger über den Platz ziehen | Maus ziehen oder Mausrad |
 | Schläger | ▲ ▼ | ↑ ↓ |
 | Hinweis | Driver nur vom Abschlag; Schläger: Driver, Holz 3/5, Eisen 2–9, P-/S-Wedge, Putter | |
