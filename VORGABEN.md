@@ -59,6 +59,7 @@ Schwung, Regeln, Oberfläche oder Figur die passenden Punkte hier lesen** und be
 - Rundenarten: NEUE RUNDE → Auswahl RANGLISTEN-RUNDE / TRAINING → Figur. Ranglisten-Runde = feste `TUNE_DEF`-Werte (`rankTune`),
   offizielle Bahnen (bei lokalen `kpg_edits` erst „OFFIZIELLE BAHNEN LADEN“, `OFFICIAL` in `physik.js`), kein Testmodus/Werkzeug,
   kein Fortsetzen, Abbruch = aufgegeben (zweimal tippen), oben im Spiel „RANGLISTE“ bzw. „TRAINING“.
-  Rangliste mit Reitern WOCHE / GESAMT / MEINE (nur Gerät). Bis der Server steht: `RANK_READY = false` = Probe-Runden.
+  Rangliste mit Reitern WOCHE / GESAMT / MEINE (nur Gerät). Wertung: beste Runde je Spieler; bei gleichen Schlägen
+  mehr Birdies oder besser vorne, dann weniger Löcher über Par, sonst gleicher Platz. Bis der Server steht: `RANK_READY = false` = Probe-Runden.
 - Bäume/Büsche, deren Stamm weiter unten im Bild steht, verdecken Figur und Ball leicht durchscheinend
   (`TREE_SEE` = 0,5, wie im Vorbild), Aus-Pfähle und OB-Schilder ganz.
