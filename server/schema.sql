@@ -44,6 +44,62 @@ create unique index if not exists runden_eine_offene on public.runden (spieler_i
 alter table public.runden add column if not exists birdies   smallint check (birdies between 0 and 18);
 alter table public.runden add column if not exists ueber_par smallint check (ueber_par between 0 and 18);
 create index if not exists runden_wertung on public.runden (status, beendet);
+create index if not exists runden_woche on public.runden (spieler_id, begonnen);
+
+-- ---------- Höchstens 3 Ranglisten-Runden pro Woche ----------
+-- Woche = Montag 0:00 bis Sonntag 24:00 österreichische Zeit; es zählt der Beginn der Runde.
+-- Jede begonnene Runde verbraucht einen Versuch, auch wenn sie aufgegeben oder abgelehnt wird.
+create or replace function public.wochenbeginn(zeit timestamptz default now())
+returns timestamptz language sql stable set search_path = ''
+as $$ select date_trunc('week', zeit at time zone 'Europe/Vienna') at time zone 'Europe/Vienna' $$;
+
+create or replace function public.runden_limit_pruefen()
+returns trigger language plpgsql set search_path = ''
+as $$
+begin
+  -- gleichzeitige Starts desselben Spielers nacheinander abarbeiten
+  perform pg_advisory_xact_lock(hashtext(new.spieler_id::text));
+  if (select count(*) from public.runden
+      where spieler_id = new.spieler_id and begonnen >= public.wochenbeginn(new.begonnen)
+        and begonnen < public.wochenbeginn(new.begonnen) + interval '7 days') >= 3 then
+    raise exception 'Diese Woche sind schon 3 Ranglisten-Runden gespielt.' using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+drop trigger if exists runden_limit on public.runden;
+create trigger runden_limit before insert on public.runden
+  for each row execute function public.runden_limit_pruefen();
+
+-- ---------- Wochenende: Sonntag 24:00 ist Schluss ----------
+-- Eine Runde muss in der Woche fertig werden, in der sie begonnen wurde. Wird sie erst danach
+-- abgegeben, gilt sie als aufgegeben (der Versuch ist verbraucht) – das prüft die Datenbank selbst.
+create or replace function public.runden_wochenende_pruefen()
+returns trigger language plpgsql set search_path = ''
+as $$
+begin
+  if new.status = 'gewertet' and coalesce(new.beendet, now()) >= public.wochenbeginn(new.begonnen) + interval '7 days' then
+    new.status := 'aufgegeben';
+    new.grund  := 'Nicht bis Sonntag 24:00 fertig gespielt';
+  end if;
+  return new;
+end $$;
+drop trigger if exists runden_wochenende on public.runden;
+create trigger runden_wochenende before insert or update on public.runden
+  for each row execute function public.runden_wochenende_pruefen();
+
+-- Offene Runden aus vergangenen Wochen als aufgegeben abschließen (ruft der Server bei jedem Start
+-- und jeder Abgabe auf; die Rangliste zählt offene Runden ohnehin nie).
+create or replace function public.alte_runden_aufgeben()
+returns int language sql security definer set search_path = ''
+as $$
+  with x as (
+    update public.runden set status = 'aufgegeben', beendet = now(), grund = 'Nicht bis Sonntag 24:00 fertig gespielt'
+    where status = 'offen' and begonnen < public.wochenbeginn()
+    returning 1)
+  select count(*)::int from x;
+$$;
+revoke all on function public.alte_runden_aufgeben() from public, anon, authenticated;
+grant execute on function public.alte_runden_aufgeben() to service_role;
 
 -- ---------- Zugriffsregeln (Row Level Security) ----------
 alter table public.spieler enable row level security;
@@ -70,7 +126,7 @@ grant  select (id, startwert, status, begonnen, beendet, schlaege, loch_schlaege
 
 -- ---------- Rangliste (für alle lesbar, auch ohne Anmeldung) ----------
 -- Gewertet wird die beste Runde je Spieler: WOCHE = Kalenderwoche Montag–Sonntag
--- (österreichische Zeit), GESAMT = seit Beginn.
+-- (österreichische Zeit, maßgeblich ist der Beginn der Runde), GESAMT = seit Beginn.
 -- Reihenfolge: 1. weniger Schläge, 2. mehr Löcher mit Birdie oder besser, 3. weniger Löcher über Par.
 -- Ist auch das gleich, teilen sich die Spieler den Platz (bei der Anzeige steht vorne, wer früher fertig war).
 -- Nur Spielername, Schläge und Datum werden herausgegeben – keine E-Mail-Adressen.
@@ -84,7 +140,7 @@ as $$
     from public.runden r
     join public.spieler s on s.id = r.spieler_id
     where r.status = 'gewertet' and not r.versteckt and not s.gesperrt
-      and (art <> 'woche' or r.beendet >= (date_trunc('week', now() at time zone 'Europe/Vienna') at time zone 'Europe/Vienna'))
+      and (art <> 'woche' or r.begonnen >= public.wochenbeginn())
   ), beste as (
     select distinct on (spieler_id) spieler_id, schlaege, birdies, ueber_par, beendet
     from gueltig order by spieler_id, schlaege, birdies desc, ueber_par, beendet
@@ -104,3 +160,11 @@ returns boolean language sql stable security definer set search_path = ''
 as $$ select not exists (select 1 from public.spieler where lower(name) = lower(trim(wunsch)) and id is distinct from auth.uid()); $$;
 revoke all on function public.name_frei(text) from public;
 grant execute on function public.name_frei(text) to authenticated;
+
+-- Wie viele Ranglisten-Runden hat der angemeldete Spieler diese Woche noch?
+create or replace function public.versuche_uebrig()
+returns int language sql stable security definer set search_path = ''
+as $$ select greatest(0, 3 - count(*))::int from public.runden
+      where spieler_id = auth.uid() and begonnen >= public.wochenbeginn(); $$;
+revoke all on function public.versuche_uebrig() from public;
+grant execute on function public.versuche_uebrig() to authenticated;

@@ -172,6 +172,9 @@ Dann http://localhost:8766 öffnen.
   eindeutig), `runden` mit Startwert, Eingaben und nachgerechnetem Ergebnis. Das Spiel darf nur lesen; Runden anlegen und
   werten nur die Server-Funktionen. Gewertet wird die beste Runde je Spieler (Woche Montag–Sonntag österreichische Zeit, Gesamt).
   Bei gleichen Schlägen: mehr Birdies oder besser vorne, dann weniger Löcher über Par; sonst gleicher Platz.
+  Höchstens **3 Ranglisten-Runden pro Woche** je Spieler. Eine Runde muss bis Sonntag 24:00 der Woche fertig sein, in der
+  sie begonnen wurde – sonst gilt sie als aufgegeben.
+  Jede begonnene Runde verbraucht einen Versuch; abgebrochene oder durch einen neuen Start ersetzte Runden gelten als aufgegeben.
   Sperren und Ausblenden (`gesperrt`, `versteckt`) nur im Supabase-Dashboard.
 - Geplant: Anmeldung per E-Mail-Link (Versand über den Club-Mailserver), der Server gibt den Startwert vor und rechnet jede Runde mit
   `physik.js` nach (siehe „Nachrechnen einer Runde“). Die frühere offene Cloud-Rangliste (`CLOUD`) ist entfernt.

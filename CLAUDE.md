@@ -13,7 +13,8 @@ Live über GitHub Pages (Stand von `main`): https://regge1.github.io/kremstal-re
 - `bahnen-edits.js` – `COURSE_EDITS`, **automatisch erzeugt** (nie von Hand bearbeiten, nur bei Bedarf gezielt mit grep lesen – groß).
 - `werkzeug/bahnen-uebernehmen.py` – schreibt `bahnen-edits.js` aus einem Werkzeug-Export.
 - `server/schema.sql` – Datenbank der Rangliste (Supabase, Projekt in Frankfurt): Tabellen `spieler` (Spielername) und
-  `runden`, Zugriffsregeln, Funktion `rangliste('woche'|'gesamt')`. Wird im Supabase-SQL-Editor ausgeführt, nie Schlüssel ins Repository.
+  `runden`, Zugriffsregeln, Funktionen `rangliste('woche'|'gesamt')`, `versuche_uebrig()`,
+  Sperre ab der 4. Runde pro Woche und Sonntag 24:00 als Rundenschluss (Trigger), `alte_runden_aufgeben()` (nur Server). Wird im Supabase-SQL-Editor ausgeführt, nie Schlüssel ins Repository.
 - `VORGABEN.md` – Detail-Vorgaben zum Spiel (bei Bedarf lesen, siehe unten).
 - `schrift/` – Pixelschrift Tiny5 (woff2, OFL-Lizenz `OFL.txt`), per `@font-face` eingebunden.
 - Nach jeder Änderung an `bahnen.js`, `bahnen-edits.js` oder `physik.js` in `index.html` die Version `?v=` des jeweiligen
