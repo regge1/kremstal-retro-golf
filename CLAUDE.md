@@ -9,6 +9,8 @@ Live über GitHub Pages (Stand von `main`): https://regge1.github.io/kremstal-re
   wird später auch vom Server für die Rangliste genutzt. Spiel und Nachrechnen müssen exakt gleich rechnen: kein `Math.random`
   in der Physik (nur `rng` mit Startwert), nach Physik-Änderungen eine Bot-Runde im Browser mit `replayHole` in Node vergleichen.
   In `physik.js` nur `DM.sin/cos/atan2/log/pow/hypot` statt `Math.*` (bitgenau gleich auf jedem Gerät).
+- `rangliste.js` – Anbindung an den Ranglisten-Server (Supabase): Anmeldung per Code, Spielername, Runde starten/abgeben,
+  Rangliste laden; ohne Oberfläche. `lib/` – Supabase-Bibliothek (MIT), wird erst bei Bedarf geladen. Test mit Server: `?rangliste=test`.
 - `bahnen.js` – Platzdaten, von Hand gepflegt: `COURSE`, `NINE_NAMES`, `LAYOUTS`, `PLAN`, `PLAN_M`, `PLAN_X0/Y0`.
 - `bahnen-edits.js` – `COURSE_EDITS`, **automatisch erzeugt** (nie von Hand bearbeiten, nur bei Bedarf gezielt mit grep lesen – groß).
 - `werkzeug/bahnen-uebernehmen.py` – schreibt `bahnen-edits.js` aus einem Werkzeug-Export.
@@ -21,7 +23,7 @@ Live über GitHub Pages (Stand von `main`): https://regge1.github.io/kremstal-re
   `.github/workflows/supabase-funktionen.yml` (Secret `SUPABASE_ACCESS_TOKEN`). Nach Physik-Änderungen `test-physik.mjs` laufen lassen.
 - `VORGABEN.md` – Detail-Vorgaben zum Spiel (bei Bedarf lesen, siehe unten).
 - `schrift/` – Pixelschrift Tiny5 (woff2, OFL-Lizenz `OFL.txt`), per `@font-face` eingebunden.
-- Nach jeder Änderung an `bahnen.js`, `bahnen-edits.js` oder `physik.js` in `index.html` die Version `?v=` des jeweiligen
+- Nach jeder Änderung an `bahnen.js`, `bahnen-edits.js`, `physik.js` oder `rangliste.js` in `index.html` die Version `?v=` des jeweiligen
   `<script src>` erhöhen (sonst lädt das Handy alte Daten aus dem Cache).
 Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachrichten auf Deutsch.
 
@@ -56,7 +58,7 @@ Immer gültig:
 
 ## Offen / später
 - Geschützte Rangliste (alle dürfen mitspielen, Wochen- und Gesamtwertung, keine Preise, ohne Login = „Training“):
-  Schritt 1 (Physik nachrechenbar) und Spiel-Seite (Rundenwahl, Reiter, Probe-Modus) erledigt; Supabase-Datenbank (`server/schema.sql`) und Server-Funktionen (`supabase/functions/`) vorbereitet; offen: eigener Mailversand über den Club-Mailserver,
-  Ranglisten-Modus mit festen Standardwerten und offiziellen Bahnen,
-  Login, Plausibilität. Echter iPhone-Test.
+  Schritt 1 (Physik nachrechenbar) und Spiel-Seite (Rundenwahl, Reiter, Probe-Modus) erledigt; Supabase-Datenbank (`server/schema.sql`) und Server-Funktionen (`supabase/functions/`) vorbereitet; Anbindung im Spiel (Code-Anmeldung, Spielername, Abgabe,
+  Rangliste vom Server) fertig, Test mit `?rangliste=test`; offen: Mailversand für alle (Versanddienst statt Microsoft 365),
+  Datenschutz-Angaben (Platzhalter in `index.html`), dann `RANK_READY = true`. Echter iPhone-Test.
 - Auflösung nicht erhöhen.

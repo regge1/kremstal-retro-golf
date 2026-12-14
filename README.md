@@ -166,8 +166,21 @@ Dann http://localhost:8766 öffnen.
 - **Training:** eigene Einstellungen, zählt nicht, lässt sich fortsetzen. Oben steht „TRAINING“.
 - **Rangliste** mit den Reitern WOCHE (Kalenderwoche Montag–Sonntag), GESAMT und MEINE (eigene Runden auf diesem
   Gerät, `kpg_scores`, Training und Ranglisten-Runden gekennzeichnet).
-- Solange der Server nicht eingerichtet ist (`RANK_READY = false` in `index.html`), sind Ranglisten-Runden **Proben**:
+- Solange der Server nicht für alle freigeschaltet ist (`RANK_READY = false` in `index.html`), sind Ranglisten-Runden **Proben**:
   spielbar, aber nicht gewertet; WOCHE und GESAMT zeigen „wird gerade eingerichtet“.
+  **Testen mit dem Server vorher:** Seite mit `?rangliste=test` öffnen (gilt dann auf diesem Gerät, `?rangliste=aus` schaltet zurück).
+- **Anbindung im Spiel** (`rangliste.js`, ohne Oberfläche; Bildschirme in `index.html`):
+  - Anmeldung mit **6-stelligem Code per E-Mail** (kein Passwort, kein Link – funktioniert auch, wenn das Spiel am
+    Home-Bildschirm liegt oder die Mail auf einem anderen Gerät ankommt). Danach einmalig **Spielername** (fix, für alle sichtbar).
+  - Rundenwahl zeigt „Angemeldet als … · Noch n von 3 Ranglisten-Runden diese Woche“. Nach der Figurwahl holt das Spiel den
+    Startwert vom Server (`runde-starten`); bei neuer Spiel-Version: „Seite neu laden“ (kein Versuch verbraucht).
+  - Rundenende: Abgabe mit „Runde wird geprüft … n/18“, dann GEWERTET · PLATZ x DIESE WOCHE bzw. NICHT GEWERTET mit Grund.
+    Ohne Netz wird die Runde gemerkt (`kpg_abgabe`) und beim nächsten Öffnen automatisch abgeschickt (zählt nur bis Sonntag 24:00).
+  - WOCHE und GESAMT kommen vom Server (beste 100, eigene Zeile hervorgehoben bzw. zusätzlich unten), darunter ABMELDEN.
+  - Datenschutz-Seite im Spiel (Link auf dem Anmelde-Bildschirm).
+  - Die Supabase-Bibliothek liegt in `lib/` (MIT-Lizenz) und wird erst geladen, wenn Rangliste oder Ranglisten-Runde geöffnet
+    werden – wer nur trainiert, lädt sie nie, und es werden keine fremden Server (CDN) angefragt.
+  - Mail-Vorlagen in Supabase (Authentication → Emails → Templates) müssen den Code `{{ .Token }}` enthalten.
 - **Datenbank** (`server/schema.sql`, Supabase, Region Frankfurt): `spieler` mit frei gewähltem Spielernamen (3–16 Zeichen,
   eindeutig), `runden` mit Startwert, Eingaben und nachgerechnetem Ergebnis. Das Spiel darf nur lesen; Runden anlegen und
   werten nur die Server-Funktionen. Gewertet wird die beste Runde je Spieler (Woche Montag–Sonntag österreichische Zeit, Gesamt).
@@ -188,7 +201,8 @@ Dann http://localhost:8766 öffnen.
     `server/physik-bundle.mjs` packt die drei Dateien zusammen, `server/test-physik.mjs` prüft, dass der Server exakt wie
     das Spiel rechnet, dann `supabase functions deploy`. Braucht das Repository-Secret `SUPABASE_ACCESS_TOKEN`.
   - Lokal testen: `node server/physik-bundle.mjs && node server/test-physik.mjs`.
-- Geplant: Anmeldung per E-Mail-Link (Versand über den Club-Mailserver) und Anbindung im Spiel.
+- Offen: Mailversand für alle (eigener SMTP-Versanddienst mit Club-Domain; Microsoft 365 erlaubt den direkten Versand
+  per SMTP-Passwort nicht mehr), Datenschutz-Angaben (Verantwortlicher, Kontakt), dann `RANK_READY = true`.
   Die frühere offene Cloud-Rangliste (`CLOUD`) ist entfernt.
 
 ## Platz anpassen

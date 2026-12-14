@@ -117,6 +117,21 @@ table.card td.cur{outline:2px solid var(--gold);outline-offset:-2px}
 #hMode.rank{color:var(--gold)}
 .modeTxt{font-size:11px;line-height:1.4;margin-top:-6px}
 .tabs{display:flex;gap:4px}
+/* Ranglisten-Server: Eingabefelder, Hinweise */
+.tin{width:100%;box-sizing:border-box;font-family:inherit;font-size:18px;padding:10px 12px;background:#f3f6ee;color:#1d5a30;border:0;
+  outline:3px solid #0a1810;border-radius:0;-webkit-user-select:text;user-select:text;touch-action:auto;-webkit-appearance:none;appearance:none}
+.tin:focus{outline-color:var(--gold)}
+.tin.code{text-align:center;letter-spacing:10px;font-size:26px}
+.lbl{font-size:11px;opacity:.85;margin-bottom:-6px}
+.ok{color:var(--gold)} .warn{color:#f0a58e}
+.bar{height:14px;background:#0a1810;outline:2px solid #0a1810;margin-top:6px} .bar i{display:block;height:100%;width:0;background:var(--pri);transition:width .3s}
+.small{font-size:10px;line-height:1.4;opacity:.75;text-align:center}
+.link{color:var(--gold);text-decoration:underline;cursor:pointer}
+.who{display:flex;justify-content:space-between;align-items:center;font-size:11px;gap:8px}
+.mini{font-family:inherit;font-size:10px;padding:4px 8px;background:transparent;color:var(--gold);border:1px solid var(--gold);cursor:pointer}
+#privacyTxt{max-height:58vh;overflow-y:auto;touch-action:pan-y;font-size:11px}
+#privacyTxt p{margin:0 0 8px}
+.lb tr.gap td{text-align:center;opacity:.5;padding:2px}
 .tabs .pbtn{flex:1;font-size:13px;padding:7px 0}
 .lb td.d{font-size:11px;opacity:.85;white-space:nowrap}
 .lb td.m{font-size:10px;letter-spacing:1px;white-space:nowrap}
@@ -238,6 +253,8 @@ table.card td.cur{outline:2px solid var(--gold);outline-offset:-2px}
         <div class="panel char" id="charM"><canvas width="48" height="84"></canvas><b>HERR</b></div>
         <div class="panel char" id="charF"><canvas width="48" height="84"></canvas><b>DAME</b></div>
       </div>
+      <div class="panel modeTxt hidden" id="charMsg" style="margin-top:0;text-align:center"></div>
+      <button class="pbtn gold hidden" id="btnReload">SEITE NEU LADEN</button>
       <button class="pbtn" data-back>ZURÜCK</button>
     </div>
   </div>
@@ -373,9 +390,76 @@ table.card td.cur{outline:2px solid var(--gold);outline-offset:-2px}
       <div class="tabs"><button class="pbtn" data-tab="week">WOCHE</button><button class="pbtn" data-tab="all">GESAMT</button><button class="pbtn" data-tab="mine">MEINE</button></div>
       <div class="status" id="lbHead"></div>
       <div class="panel" id="lbList"></div>
+      <div class="who hidden" id="lbWho"><span id="lbWhoTxt"></span><button class="mini" id="btnLogout">ABMELDEN</button></div>
       <div class="status" id="lbStatus"></div>
       <button class="pbtn gold" id="btnBoardNew">NEUE RUNDE</button>
       <button class="pbtn" id="btnBoardBack">ZUM START</button>
+    </div>
+  </div>
+
+  <!-- Ranglisten-Server: Anmelden (E-Mail) -->
+  <div class="screen hidden" id="scrLogin">
+    <div class="box">
+      <h2>ANMELDEN</h2>
+      <div class="panel modeTxt" style="margin-top:0">Für die Rangliste meldest du dich mit deiner E-Mail-Adresse an. Du bekommst einen <b class="ok">6-stelligen Code</b> per Mail – ein Passwort brauchst du nicht.</div>
+      <div class="lbl">E-MAIL-ADRESSE</div>
+      <input class="tin" id="inMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120">
+      <div class="status warn hidden" id="loginMsg"></div>
+      <button class="pbtn gold" id="btnSendCode">CODE SENDEN</button>
+      <button class="pbtn" id="btnLoginBack">ZURÜCK</button>
+      <div class="small">Deine E-Mail-Adresse wird nur für die Anmeldung gespeichert und nie angezeigt. In der Rangliste steht nur dein Spielername. <span class="link" data-privacy>Datenschutz</span></div>
+    </div>
+  </div>
+
+  <!-- Ranglisten-Server: Code aus der Mail -->
+  <div class="screen hidden" id="scrCode">
+    <div class="box">
+      <h2>CODE EINGEBEN</h2>
+      <div class="panel modeTxt" style="margin-top:0" id="codeTxt"></div>
+      <div class="lbl">CODE AUS DER MAIL</div>
+      <input class="tin code" id="inCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8">
+      <div class="status warn hidden" id="codeMsg"></div>
+      <button class="pbtn gold" id="btnCheckCode">ANMELDEN</button>
+      <button class="pbtn" id="btnOtherMail">ANDERE ADRESSE</button>
+      <div class="small" id="codeAgain"></div>
+    </div>
+  </div>
+
+  <!-- Ranglisten-Server: Spielername (einmalig) -->
+  <div class="screen hidden" id="scrName">
+    <div class="box">
+      <h2>SPIELERNAME</h2>
+      <div class="panel modeTxt" style="margin-top:0">Unter diesem Namen erscheinst du in der Rangliste. Wähle einen Spitznamen – er ist für alle sichtbar und lässt sich später nicht mehr ändern.</div>
+      <div class="lbl">SPIELERNAME</div>
+      <input class="tin" id="inName" type="text" autocomplete="nickname" autocapitalize="words" spellcheck="false" maxlength="16">
+      <div class="status" id="nameMsg">&nbsp;</div>
+      <div class="small">3 bis 16 Zeichen: Buchstaben, Ziffern, Leerzeichen, Punkt, _ und -</div>
+      <button class="pbtn gold" id="btnSaveName">SPEICHERN</button>
+      <button class="pbtn" id="btnNameBack">ZURÜCK</button>
+    </div>
+  </div>
+
+  <!-- Datenschutz -->
+  <div class="screen hidden" id="scrPrivacy">
+    <div class="box">
+      <h2>DATENSCHUTZ</h2>
+      <div class="panel help" id="privacyTxt">
+        <p><b>Verantwortlich</b><br>Golf Resort Kremstal GmbH<br>Am Golfplatz 1, 4531 Kematen an der Krems, Österreich</p>
+        <p><b>Was gespeichert wird</b><br>Nur wer an der Rangliste teilnimmt: deine E-Mail-Adresse (für die Anmeldung per Code),
+          dein Spielername und deine Ranglisten-Runden (Schläge, Eingaben zum Nachrechnen, Datum).
+          Trainingsrunden und Einstellungen bleiben nur auf deinem Gerät.</p>
+        <p><b>Wofür</b><br>Zum Anmelden und für die Wochen- und Gesamtwertung. In der Rangliste sind nur Spielername und Ergebnis
+          sichtbar, nie die E-Mail-Adresse. Keine Werbung, keine Weitergabe, kein Tracking.</p>
+        <p><b>Wo</b><br>Bei Supabase (Server in Frankfurt, EU) als Auftragsverarbeiter. Die Mails mit dem Code verschickt
+          Brevo (Frankreich, EU), ebenfalls als Auftragsverarbeiter.</p>
+        <p><b>Rechtsgrundlage</b><br>Deine Teilnahme an der Rangliste (Art. 6 Abs. 1 lit. b DSGVO).</p>
+        <p><b>Löschen</b><br>Du kannst jederzeit verlangen, dass dein Konto mit allen Runden gelöscht wird, sowie Auskunft,
+          Berichtigung und Einschränkung. Melde dich dazu bei [PLATZHALTER: Kontakt]. Du hast außerdem das Recht auf Beschwerde
+          bei der Datenschutzbehörde (dsb.gv.at).</p>
+        <p><b>Auf deinem Gerät</b><br>Das Spiel speichert Spielstände, Einstellungen und – wenn du angemeldet bist – die Anmeldung
+          im Browser (lokaler Speicher). Keine Cookies.</p>
+      </div>
+      <button class="pbtn" id="btnPrivacyBack">ZURÜCK</button>
     </div>
   </div>
 </div>
@@ -384,6 +468,8 @@ table.card td.cur{outline:2px solid var(--gold);outline-offset:-2px}
 <script src="bahnen.js?v=3"></script>
 <script src="bahnen-edits.js?v=3"></script>
 <script src="physik.js?v=5"></script>
+<!-- Ranglisten-Server (Supabase): Anmeldung, Runde starten/abgeben, Rangliste -->
+<script src="rangliste.js?v=1"></script>
 <script>
 if(typeof COURSE_EDITS==='undefined' || typeof LAYOUTS==='undefined'){
   document.body.innerHTML='<p style="color:#f4eed6;font:16px sans-serif;padding:24px">Platzdaten fehlen: bahnen.js und bahnen-edits.js müssen neben index.html liegen.</p>';
@@ -397,8 +483,12 @@ if(typeof COURSE_EDITS==='undefined' || typeof LAYOUTS==='undefined'){
 
 /* ---------- Rangliste ----------
    Ranglisten-Runden werden später vom Server nachgerechnet (Supabase, siehe README.md). Bis dahin: Probe-Runden.
-   RANK_READY = true, sobald der Server eingerichtet ist. */
+   RANK_READY = true, sobald der Server eingerichtet ist (Mailversand für alle). Zum Testen vorher:
+   Seite mit ?rangliste=test öffnen (gilt dann auf diesem Gerät, ?rangliste=aus schaltet zurück). */
 const RANK_READY = false;
+(()=>{ try{ const q=new URLSearchParams(location.search).get('rangliste');
+  if(q==='test') localStorage.setItem('kpg_ranktest','1'); else if(q==='aus') localStorage.removeItem('kpg_ranktest'); }catch(e){} })();
+function rankOn(){ if(RANK_READY) return true; try{ return localStorage.getItem('kpg_ranktest')==='1'; }catch(e){ return false; } }
 
 /* Konstanten, Schläger, Lagen, Platzdaten: physik.js */
 
@@ -1174,7 +1264,9 @@ function rankTune(on){
   if(on && !tuneUser){ tuneUser={...TUNE}; for(const d of TUNE_DEF) TUNE[d.k]=d.d; applyTune(); }
   else if(!on && tuneUser){ Object.assign(TUNE,tuneUser); tuneUser=null; applyTune(); }
 }
-function startRound(ch, resume){
+// srv = Antwort von „Runde starten“ (Ranglisten-Runde mit Server): Startwert und Runden-Nummer
+let rankId=null;
+function startRound(ch, resume, srv){
   charKey=ch;
   roundMode = resume ? 'train' : nextMode;
   rankTune(roundMode==='rank');
@@ -1182,7 +1274,8 @@ function startRound(ch, resume){
   $('hMode').textContent = rk ? 'RANGLISTE' : 'TRAINING'; $('hMode').classList.toggle('rank', rk);
   $('btnTune').classList.toggle('hidden', rk);
   $('btnQuit').textContent = rk ? 'RUNDE AUFGEBEN' : 'RUNDE BEENDEN'; quitArmed=false; $('quitInfo').classList.add('hidden');
-  roundSeed=(Math.random()*4294967296)>>>0; roundLog=[];      // Startwert: Training zufällig, Ranglisten-Runde später vom Server
+  roundSeed = srv ? (srv.startwert>>>0) : (Math.random()*4294967296)>>>0; roundLog=[];   // Startwert: Training zufällig, Ranglisten-Runde vom Server
+  rankId = srv ? srv.id : null;
   scores = resume ? resume.scores.slice() : new Array(18).fill(null);
   holeIdx = resume ? resume.next : 0;
   paused=false;
@@ -2005,7 +2098,7 @@ function showFinal(){
   $('finalSum').innerHTML=`<div class="small">${rk?'RANGLISTEN-RUNDE':'TRAINING'}</div><div class="big" style="font-size:28px;color:var(--gold)">${tot} Schläge</div><div>${fmtPar(d)} zu Par 72</div><div class="small" style="margin-top:6px">${parts.join(' · ')}</div>`;
   $('finalTable').innerHTML=cardHTML(scores,-1);
   $('finalNote').textContent = rk
-    ? (RANK_READY ? '' : 'Probe-Runde: Die Rangliste wird gerade eingerichtet, dieser Score wird noch nicht gewertet. Er steht unter MEINE.')
+    ? (rankOn() ? '' : 'Probe-Runde: Die Rangliste wird gerade eingerichtet, dieser Score wird noch nicht gewertet. Er steht unter MEINE.')
     : 'Trainingsrunde – zählt nicht für die Rangliste. Sie steht unter MEINE.';
   const entry={mode:roundMode, strokes:tot, toPar:d, char:charKey, date:new Date().toISOString()};
   MyRounds.add(entry); lastEntry=entry;
@@ -2013,10 +2106,13 @@ function showFinal(){
   if(rk) try{ localStorage.setItem('kpg_last_rank', JSON.stringify({seed:roundSeed, log:roundLog, strokes:tot, date:entry.date})); }catch(e){}
   if(!rk) try{ localStorage.removeItem('kpg_round'); }catch(e){}
   rankTune(false);
+  $('btnFinalBoard').disabled=false;
   showScreen('scrFinal');
+  // Ranglisten-Runde mit Server: zuerst merken (falls das Netz fehlt), dann abgeben und prüfen lassen
+  if(rk && rankId){ const a={id:rankId, eingaben:roundLog, schlaege:tot}; rankId=null; Online.abgabeMerken(a); abgabeZeigen(a); }
 }
 let lastEntry=null, boardTab='week';
-$('btnFinalBoard').addEventListener('click',()=>showBoard(roundMode==='rank'&&RANK_READY?'week':'mine'));
+$('btnFinalBoard').addEventListener('click',()=>showBoard(roundMode==='rank'&&rankOn()?'week':'mine'));
 $('btnFinalMenu').addEventListener('click',goMenu);
 const MONTHS=['JAN.','FEB.','MÄRZ','APR.','MAI','JUNI','JULI','AUG.','SEP.','OKT.','NOV.','DEZ.'];
 // Kalenderwoche (ISO, Montag–Sonntag) für die Wochenwertung
@@ -2035,6 +2131,8 @@ function showBoard(tab){
   showScreen('scrBoard');
   document.querySelectorAll('#scrBoard [data-tab]').forEach(b=>b.classList.toggle('gold', b.dataset.tab===boardTab));
   const L=$('lbList'); L.innerHTML='';
+  $('lbWho').classList.add('hidden');
+  if(boardTab!=='mine' && rankOn()){ $('lbHead').textContent = boardTab==='week' ? weekInfo().label : 'ALLE RANGLISTEN-RUNDEN'; boardLaden(); return; }
   if(boardTab!=='mine'){
     $('lbHead').textContent = boardTab==='week' ? weekInfo().label : 'ALLE RANGLISTEN-RUNDEN';
     L.innerHTML='<div class="status" style="padding:14px 4px;line-height:1.5">Die Rangliste wird gerade eingerichtet.<br>Bald stehen hier die Ranglisten-Runden aller Spieler.</div>';
@@ -2056,7 +2154,7 @@ function showBoard(tab){
     });
     L.appendChild(tbl);
   }
-  $('lbStatus').textContent = RANK_READY ? 'Nur auf diesem Gerät gespeichert' : 'Nur auf diesem Gerät gespeichert · Ranglisten-Runden sind noch Proben';
+  $('lbStatus').textContent = rankOn() ? 'Nur auf diesem Gerät gespeichert' : 'Nur auf diesem Gerät gespeichert · Ranglisten-Runden sind noch Proben';
 }
 document.querySelectorAll('#scrBoard [data-tab]').forEach(b=>b.addEventListener('click',()=>showBoard(b.dataset.tab)));
 // Eigene Runden (nur dieses Gerät)
@@ -2206,16 +2304,17 @@ $('btnNew').addEventListener('click',showMode);
 function localEdits(){ try{ return !OFFICIAL && !!localStorage.getItem('kpg_edits'); }catch(e){ return false; } }
 function showMode(){
   $('modeRankTxt').textContent = 'Zählt für Woche und Gesamt. Feste Spielwerte, offizielle Bahnen, wer abbricht, gibt auf.'
-    + (RANK_READY ? '' : ' Probe: Die Rangliste wird noch eingerichtet, noch keine Wertung.');
+    + (rankOn() ? '' : ' Probe: Die Rangliste wird noch eingerichtet, noch keine Wertung.');
   const me=$('modeEdits'), mb=$('btnModeEdits');
   if(localEdits()){ me.textContent='Auf diesem Gerät sind eigene Bahn-Änderungen gespeichert. Für die Ranglisten-Runde werden die offiziellen Bahnen geladen (die Seite lädt dafür neu, deine Änderungen bleiben erhalten).'; mb.textContent='OFFIZIELLE BAHNEN LADEN'; }
   else if(OFFICIAL){ me.textContent='Offizielle Bahnen geladen – deine eigenen Bahn-Änderungen sind ausgeblendet.'; mb.textContent='EIGENE BAHNEN LADEN'; }
   me.classList.toggle('hidden', !localEdits() && !OFFICIAL); mb.classList.toggle('hidden', !localEdits() && !OFFICIAL);
   $('btnModeRank').disabled=localEdits();
   showScreen('scrMode');
+  if(rankOn()) modeStatus();
 }
-$('btnModeRank').addEventListener('click',()=>{ if(localEdits()) return; nextMode='rank'; showScreen('scrChar'); });
-$('btnModeTrain').addEventListener('click',()=>{ nextMode='train'; showScreen('scrChar'); });
+$('btnModeRank').addEventListener('click',()=>{ if(localEdits()) return; if(!rankOn()){ nextMode='rank'; charMsg(''); showScreen('scrChar'); return; } rankCheck(); });
+$('btnModeTrain').addEventListener('click',()=>{ nextMode='train'; charMsg(''); showScreen('scrChar'); });
 $('btnModeEdits').addEventListener('click',()=>{
   try{ if(OFFICIAL) sessionStorage.removeItem('kpg_official'); else { sessionStorage.setItem('kpg_official','1'); sessionStorage.setItem('kpg_go','mode'); } }catch(e){}
   location.reload();
@@ -2224,7 +2323,7 @@ $('btnResume').addEventListener('click',()=>{
   let saved=null; try{ saved=JSON.parse(localStorage.getItem('kpg_round')||'null'); }catch(e){}
   if(saved) startRound(saved.char==='f'?'f':'m', saved); else showScreen('scrChar');
 });
-$('btnBoard').addEventListener('click',()=>showBoard(RANK_READY?'week':'mine'));
+$('btnBoard').addEventListener('click',()=>showBoard(rankOn()?'week':'mine'));
 $('btnHelp').addEventListener('click',()=>{ helpBack='scrStart'; showScreen('scrHelp'); });
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>{
   showScreen(b.closest('#scrHelp') ? helpBack : b.closest('#scrChar') ? 'scrMode' : 'scrStart');
@@ -2235,8 +2334,206 @@ for(const [id,ch] of [['charM','m'],['charF','f']]){
   const el=$(id), c=el.querySelector('canvas').getContext('2d');
   c.drawImage(PORTRAITS[ch][0],0,0);
   el._ctx=c;
-  el.addEventListener('click',()=>{ if(nextMode==='train') try{localStorage.removeItem('kpg_round');}catch(e){} startRound(ch,null); });   // Ranglisten-Runde lässt ein gespeichertes Training stehen
+  el.addEventListener('click',()=>{
+    if(nextMode==='train') try{localStorage.removeItem('kpg_round');}catch(e){}   // Ranglisten-Runde lässt ein gespeichertes Training stehen
+    if(nextMode==='rank' && rankOn()) rankStart(ch); else startRound(ch,null);
+  });
 }
+
+/* ---------- Ranglisten-Server: Oberfläche (Anbindung selbst: rangliste.js) ---------- */
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NETZ='Keine Verbindung zum Server. Bitte später nochmal versuchen.';
+let rankBusy=false;
+function charMsg(t, reload){
+  $('charMsg').innerHTML=t; $('charMsg').classList.toggle('hidden', !t);
+  $('btnReload').classList.toggle('hidden', !reload);
+}
+$('btnReload').addEventListener('click',()=>location.reload());
+// Anzeige unter RANGLISTEN-RUNDE: angemeldet als … / noch n Runden
+const RANK_REGEL='Feste Spielwerte, offizielle Bahnen, kein Fortsetzen. Fertig spielen bis Sonntag 24:00.';
+async function modeStatus(){
+  const el=$('modeRankTxt');
+  el.textContent='Zählt für Woche und Gesamt. '+RANK_REGEL;
+  try{
+    if(!await Online.nutzer()){ el.innerHTML=`Zählt für Woche und Gesamt, höchstens 3 Runden pro Woche. ${RANK_REGEL}<br>Beim ersten Mal meldest du dich mit einem Code per E-Mail an.`; return; }
+    const p=await Online.profil();
+    if(!p){ el.innerHTML=`Angemeldet – wähle noch deinen Spielernamen. ${RANK_REGEL}`; return; }
+    if(p.gesperrt){ el.innerHTML=`<span class="warn">Dein Konto ist für die Rangliste gesperrt.</span>`; return; }
+    await abgabeNachholen();
+    const n=await Online.versucheUebrig();
+    el.innerHTML=`Angemeldet als <b class="ok">${esc(p.name)}</b><br>`
+      + (n>0 ? `Noch <b class="ok">${n} von 3</b> Ranglisten-Runden diese Woche.` : `<span class="warn">Diese Woche keine Ranglisten-Runde mehr – ab Montag wieder.</span>`)
+      + `<br>${RANK_REGEL}`;
+  }catch(e){ el.innerHTML=`<span class="warn">Der Ranglisten-Server ist gerade nicht erreichbar.</span> Training geht immer.`; }
+}
+// Vor der Figurwahl: angemeldet? Spielername? Versuche übrig?
+async function rankCheck(){
+  if(rankBusy) return; rankBusy=true;
+  const b=$('btnModeRank'); b.disabled=true; b.textContent='VERBINDE …';
+  try{
+    if(!await Online.nutzer()){ showLogin(); return; }
+    const p=await Online.profil();
+    if(!p){ showName(); return; }
+    if(p.gesperrt){ showMode(); return; }
+    await abgabeNachholen();
+    if(await Online.versucheUebrig()<=0){ showMode(); return; }
+    nextMode='rank'; charMsg(''); showScreen('scrChar');
+  }catch(e){ showMode(); $('modeRankTxt').innerHTML=`<span class="warn">${NETZ}</span>`; }
+  finally{ rankBusy=false; b.disabled=localEdits(); b.textContent='RANGLISTEN-RUNDE'; }
+}
+// Figur gewählt: Runde beim Server starten (Startwert vom Server)
+async function rankStart(ch){
+  if(rankBusy) return; rankBusy=true;
+  charMsg('RUNDE WIRD GESTARTET …');
+  try{
+    let r=await Online.rundeStarten();
+    if(r && r.pruefen){   // eine abgegebene Runde ist noch nicht fertig geprüft: zuerst fertig prüfen
+      charMsg('DEINE LETZTE RUNDE WIRD NOCH GEPRÜFT …');
+      const a=Online.offeneAbgabe();
+      await Online.rundeAbgeben(a && a.id===r.pruefen ? a : {id:r.pruefen});
+      r=await Online.rundeStarten();
+    }
+    if(r && r.id){ charMsg(''); startRound(ch,null,r); return; }
+    const f=r && r.fehler;
+    if(f==='anmelden'){ charMsg(''); showLogin(); return; }
+    if(f==='kein_name'){ charMsg(''); showName(); return; }
+    charMsg(`<span class="warn">${
+      f==='veraltet' ? 'Es gibt eine neue Version des Spiels. Bitte lade die Seite neu – deine Runde ist dabei nicht verbraucht.' :
+      f==='limit' ? 'Diese Woche hast du schon 3 Ranglisten-Runden gespielt. Ab Montag wieder.' :
+      f==='gesperrt' ? 'Dein Konto ist für die Rangliste gesperrt.' : NETZ}</span>`, f==='veraltet');
+  }catch(e){ charMsg(`<span class="warn">${NETZ}</span>`); }
+  finally{ rankBusy=false; }
+}
+
+// ---------- Anmelden per Code ----------
+let loginMail='', codeTimer=0;
+function showLogin(){ $('loginMsg').classList.add('hidden'); $('inMail').value=loginMail; showScreen('scrLogin'); }
+function loginMsg(id,t){ $(id).textContent=t; $(id).classList.toggle('hidden',!t); }
+async function codeSenden(){
+  const m=$('inMail').value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)){ loginMsg('loginMsg','Bitte eine gültige E-Mail-Adresse eingeben.'); return; }
+  const b=$('btnSendCode'); if(b.disabled) return; b.disabled=true; b.textContent='SENDE …';
+  try{ await Online.codeSenden(m); loginMail=m; showCode(); }
+  catch(e){ loginMsg('loginMsg', e && e.status===429 ? 'Zu viele Versuche. Bitte warte eine Minute und versuche es dann nochmal.' : 'Der Code konnte nicht gesendet werden. Prüfe die Adresse und die Verbindung.'); }
+  finally{ b.disabled=false; b.textContent='CODE SENDEN'; }
+}
+function showCode(){
+  $('codeTxt').innerHTML=`Wir haben einen Code an <b class="ok">${esc(loginMail)}</b> geschickt. Schau auch im Spam-Ordner nach.`;
+  $('inCode').value=''; loginMsg('codeMsg','');
+  let t=60; clearInterval(codeTimer);
+  const zeig=()=>{ $('codeAgain').innerHTML = t>0 ? `Keinen Code bekommen? Neu senden in ${t} s.` : `Keinen Code bekommen? <span class="link" id="lnkResend">CODE NEU SENDEN</span>`;
+    if(t<=0){ clearInterval(codeTimer); $('lnkResend').addEventListener('click',()=>{ $('inMail').value=loginMail; codeSenden(); }); } t--; };
+  zeig(); codeTimer=setInterval(zeig,1000);
+  showScreen('scrCode');
+}
+async function codePruefen(){
+  const c=$('inCode').value.replace(/\D/g,'');
+  if(c.length<6){ loginMsg('codeMsg','Bitte den Code aus der Mail eingeben.'); return; }
+  const b=$('btnCheckCode'); if(b.disabled) return; b.disabled=true; b.textContent='PRÜFE …';
+  try{ await Online.codePruefen(loginMail,c); clearInterval(codeTimer); b.disabled=false; b.textContent='ANMELDEN'; rankCheck(); }
+  catch(e){ loginMsg('codeMsg', e && e.status===429 ? 'Zu viele Versuche. Bitte warte eine Minute.' : 'Der Code stimmt nicht oder ist abgelaufen.'); b.disabled=false; b.textContent='ANMELDEN'; }
+}
+$('btnSendCode').addEventListener('click',codeSenden);
+$('inMail').addEventListener('keydown',e=>{ if(e.key==='Enter') codeSenden(); });
+$('btnLoginBack').addEventListener('click',showMode);
+$('btnCheckCode').addEventListener('click',codePruefen);
+$('inCode').addEventListener('keydown',e=>{ if(e.key==='Enter') codePruefen(); });
+$('inCode').addEventListener('input',()=>{ if($('inCode').value.replace(/\D/g,'').length===6) codePruefen(); });
+$('btnOtherMail').addEventListener('click',()=>{ clearInterval(codeTimer); showLogin(); });
+
+// ---------- Spielername ----------
+let nameTimer=0, nameReq=0;
+function nameMsg(t,cls){ $('nameMsg').innerHTML=t||'&nbsp;'; $('nameMsg').className='status '+(cls||''); $('nameMsg').style.opacity=cls?1:''; }
+function showName(){ $('inName').value=''; nameMsg(''); showScreen('scrName'); }
+$('inName').addEventListener('input',()=>{
+  clearTimeout(nameTimer); const n=$('inName').value.trim(), req=++nameReq;
+  if(!n){ nameMsg(''); return; }
+  if(!Online.NAME_OK.test(n)){ nameMsg('3 bis 16 Zeichen, nur Buchstaben, Ziffern, Leerzeichen, . _ -','warn'); return; }
+  nameMsg('…');
+  nameTimer=setTimeout(async()=>{
+    try{ const frei=await Online.nameFrei(n); if(req===nameReq) nameMsg(frei?'Name ist frei':'Name ist schon vergeben', frei?'ok':'warn'); }
+    catch(e){ if(req===nameReq) nameMsg(''); }
+  },400);
+});
+async function nameSpeichern(){
+  const n=$('inName').value.trim();
+  if(!Online.NAME_OK.test(n)){ nameMsg('3 bis 16 Zeichen, nur Buchstaben, Ziffern, Leerzeichen, . _ -','warn'); return; }
+  const b=$('btnSaveName'); if(b.disabled) return; b.disabled=true;
+  try{
+    const r=await Online.nameSpeichern(n);
+    if(r==='vergeben'){ nameMsg('Name ist schon vergeben','warn'); return; }
+    rankCheck();
+  }catch(e){ nameMsg(NETZ,'warn'); }
+  finally{ b.disabled=false; }
+}
+$('btnSaveName').addEventListener('click',nameSpeichern);
+$('inName').addEventListener('keydown',e=>{ if(e.key==='Enter') nameSpeichern(); });
+$('btnNameBack').addEventListener('click',showMode);
+
+// ---------- Datenschutz ----------
+let privacyBack='scrStart';
+document.addEventListener('click',e=>{
+  if(!e.target.closest('[data-privacy]')) return;
+  const cur=[...document.querySelectorAll('.screen')].find(x=>!x.classList.contains('hidden'));
+  privacyBack=cur?cur.id:'scrStart'; showScreen('scrPrivacy'); $('privacyTxt').scrollTop=0;
+});
+$('btnPrivacyBack').addEventListener('click',()=>showScreen(privacyBack));
+
+// ---------- Abgabe am Rundenende ----------
+function abgabeZeigen(a){
+  const note=$('finalNote'), fb=$('btnFinalBoard');
+  fb.disabled=true;
+  note.innerHTML='<div style="text-align:center;font-size:13px">RUNDE WIRD GEPRÜFT …<div class="bar"><i id="chkBar"></i></div><div class="small" style="margin-top:6px">Der Server rechnet jeden Schlag nach.</div></div>';
+  Online.rundeAbgeben(a, n=>{ const i=$('chkBar'); if(i) i.style.width=(n/18*100).toFixed(0)+'%'; note.firstChild.firstChild.textContent=`RUNDE WIRD GEPRÜFT … ${n}/18`; })
+    .then(async r=>{
+      fb.disabled=false;
+      const box=t=>`<div style="text-align:center;font-size:13px">${t}</div>`;
+      if(r.status==='gewertet'){
+        let platz='', rest='';
+        try{ const [l,p,n]=await Promise.all([Online.rangliste('woche'), Online.profil(), Online.versucheUebrig()]);
+          const me=p && l.find(x=>x.name===p.name); if(me) platz=` · PLATZ ${me.platz} DIESE WOCHE`;
+          rest = n>0 ? `Noch ${n} Ranglisten-Runde${n>1?'n':''} diese Woche.` : 'Diese Woche keine Ranglisten-Runde mehr.';
+        }catch(e){}
+        note.innerHTML=box(`<span class="ok">GEWERTET</span>${platz}<div class="small" style="margin-top:6px">${rest}</div>`);
+      } else if(r.status==='abgelehnt'||r.status==='aufgegeben'){
+        note.innerHTML=box(`<span class="warn">NICHT GEWERTET</span><div class="small" style="margin-top:6px">${esc(r.grund||'')}</div>`);
+      } else if(r.fehler==='aktualisiert'){
+        note.innerHTML=box(`<span class="warn">NICHT GEWERTET</span><div class="small" style="margin-top:6px">Das Spiel wurde während deiner Runde aktualisiert. Die Runde zählt nicht, du bekommst den Versuch zurück. Bitte lade die Seite neu.</div>`);
+      } else if(r.fehler==='anmelden'){
+        note.innerHTML=box(`<span class="warn">NOCH NICHT ABGESCHICKT</span><div class="small" style="margin-top:6px">Du bist nicht mehr angemeldet. Melde dich bei der nächsten Ranglisten-Runde an – diese Runde wird dann abgeschickt (bis Sonntag 24:00).</div>`);
+      } else {
+        note.innerHTML=box(`<span class="warn">NOCH NICHT ABGESCHICKT</span><div class="small" style="margin-top:6px">Keine Verbindung zum Server. Die Runde wird automatisch abgeschickt, sobald du das Spiel wieder öffnest (bis Sonntag 24:00).</div><button class="mini" id="btnRetry" style="margin-top:8px">NOCHMAL VERSUCHEN</button>`);
+        $('btnRetry').addEventListener('click',()=>abgabeZeigen(a));
+      }
+    });
+}
+// Nicht abgeschickte Runde nachholen (beim Öffnen des Spiels und vor der nächsten Ranglisten-Runde)
+async function abgabeNachholen(){
+  const a=Online.offeneAbgabe(); if(!a || !a.id) return;
+  try{ if(await Online.nutzer()) await Online.rundeAbgeben(a); }catch(e){}
+}
+
+// ---------- Rangliste vom Server ----------
+let boardReq=0;
+async function boardLaden(){
+  const L=$('lbList'), req=++boardReq, woche=boardTab==='week';
+  L.innerHTML='<div class="status" style="padding:14px 4px">Lade …</div>';
+  $('lbStatus').textContent='Beste Runde je Spieler · bei Gleichstand zählen Birdies';
+  try{
+    const [rows,p]=await Promise.all([Online.rangliste(woche?'woche':'gesamt'), Online.profil().catch(()=>null)]);
+    if(req!==boardReq || boardTab==='mine') return;
+    if(p){ $('lbWhoTxt').innerHTML=`Angemeldet als <b class="ok">${esc(p.name)}</b>`; $('lbWho').classList.remove('hidden'); }
+    if(!rows.length){ L.innerHTML=`<div class="status" style="padding:14px 4px">${woche?'Diese Woche':'Bisher'} hat noch niemand eine Ranglisten-Runde beendet.</div>`; return; }
+    const ich=p?rows.findIndex(r=>r.name===p.name):-1;
+    const zeile=r=>`<tr class="${p&&r.name===p.name?'me':''}"><td class="r">${r.platz}.</td><td class="n">${esc(r.name)}</td><td class="r">${r.schlaege}</td><td class="r">${fmtPar(r.zu_par)}</td></tr>`;
+    L.innerHTML='<table class="lb">'+rows.slice(0,100).map(zeile).join('')
+      +(ich>=100?'<tr class="gap"><td colspan="4">…</td></tr>'+zeile(rows[ich]):'')+'</table>';
+  }catch(e){ if(req===boardReq) L.innerHTML=`<div class="status warn" style="padding:14px 4px">${NETZ}</div>`; }
+}
+$('btnLogout').addEventListener('click',async()=>{ try{ await Online.abmelden(); }catch(e){} showBoard(boardTab); });
+// Beim Öffnen des Spiels eine nicht abgeschickte Ranglisten-Runde nachholen
+if(rankOn() && Online.offeneAbgabe()) abgabeNachholen();
+
 
 // Leerlauf-Animation der Porträts: ruhig atmen, ab und zu den Schläger antippen (nur solange die Auswahl sichtbar ist)
 setInterval(()=>{
