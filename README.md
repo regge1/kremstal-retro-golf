@@ -10,7 +10,7 @@ Browser-Golfspiel (Hochformat, Pixel-Look aus der Vogelperspektive), Canvas + Va
 | `bahnen-edits.js` | Bahn-Anpassungen aus dem Werkzeug (`COURSE_EDITS`) – **automatisch erzeugt**, nicht von Hand bearbeiten |
 | `werkzeug/bahnen-uebernehmen.py` | übernimmt einen Werkzeug-Export in `bahnen-edits.js` |
 | `VORGABEN.md` | Detail-Vorgaben zum Spiel (Grafik, Kamera, Schwung, Regeln, Oberfläche) – Arbeitsgrundlage für Claude |
-| `schrift/` | Pixelschrift „Tiny5“ (normal + fett, woff2) mit Lizenz `OFL.txt` (SIL Open Font License) |
+| `schrift/` | Pixelschriften „Tiny5“ (normal + fett, Lizenz `OFL.txt`) und „VT323“ (Lesetext, Lizenz `OFL-VT323.txt`), woff2, SIL Open Font License |
 
 ## Starten
 - Lokal: `index.html` im Browser öffnen (`bahnen.js`, `bahnen-edits.js` und `physik.js` müssen daneben liegen).
@@ -29,7 +29,8 @@ Browser-Golfspiel (Hochformat, Pixel-Look aus der Vogelperspektive), Canvas + Va
 | Pause | II | P / Esc |
 
 ## Anzeigen und Knöpfe
-- Pixelschrift **Tiny5** (liegt im Repository, geht auch ohne Internet).
+- Pixelschrift **Tiny5** für Titel, Knöpfe und Spielanzeige, **VT323** für Lesetext (Anleitung, Hinweise, Rangliste,
+  Scorecard, Datenschutz) – beide liegen im Repository, gehen auch ohne Internet.
 - Knöpfe weiß mit grüner Schrift, Hauptknöpfe (SCHLAG, Neue Runde, Weiter …) grün mit weißer Schrift, Runde beenden rot;
   2-px-Umriss mit freien Ecken (pixelig abgerundet), helle Kante oben, dunkle unten.
 - Anzeigefelder dunkelgrün mit diagonalen Rasenstreifen (Pixelmuster im Raster der Karte, `makeStripes`).
