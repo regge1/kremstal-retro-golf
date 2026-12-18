@@ -2046,8 +2046,8 @@ function meterBase(n,win,ow,key){
     else if(S(x+1,y)===1||S(x-1,y)===1||S(x,y+1)===1||S(x,y-1)===1) col=OL;               // Innenkante des Rings
     else {
       // grün = Treffer gerade, orange = leichter Hook/Slice (4 breit), rot = starker Hook/Slice; oben rot = Überziehen
+      // (kein dunkler Strich direkt neben der Zone – wirkte wie eine Skala-Marke und täuschte bei der Putt-Länge)
       col = v>=100 ? OVR : v<=14 ? (Math.abs(v)<=win ? GRN : Math.abs(v)<=ow ? ORA : RED) : RING;
-      if(v>14 && v<15.5) col=OL;                                                             // Kante oben an der Genauigkeitszone
       for(const t of [25,50,75,100]) if(lineD(px,py,t)<.5) col=OL;                           // Skala-Striche
     }
     if(sh===2) ring.push(y*n+x);
