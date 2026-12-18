@@ -44,6 +44,9 @@ Schwung, Regeln, Oberfläche oder Figur die passenden Punkte hier lesen** und be
 - Bäume groß wie im Vorbild: Laubbaum ≈ 3,5 Figurenhöhen hoch, Krone ≈ 2 breit, hochoval; Tanne/Busch 1,5×.
   **Pappel nicht vergrößern** (bisherige Größe). Nur Grafik, Kollision unverändert.
 - Baumpixel werden je Baum zwischengespeichert (`treePix`/`blitTree`), sonst ruckelt der Kartenaufbau.
+- Kacheln im Hintergrund stückweise bauen (`tileGen` mit `yield`, höchstens `PREFETCH_MS` = 4 ms pro Bild; Reihenfolge: rund um die Kamera →
+  Zielpunkt → weitere Umgebung). Eine Kachel am Stück kostet am Handy 20–80 ms → sichtbare Kamera-Ruckler. Schwunganzeige: Grundbild
+  zwischengespeichert (`meterBase`), pro Bild nur Zeiger/Tipp-Striche/Weite und nur bei Änderung neu.
 - Wasserufer wie im Vorbild: Nordufer mit Erdböschung + türkisem Saum + Schaumlinie, sonst dunkler Umriss + schmaler Saum (nur Grafik).
   Wasser etwas heller (`#2c8acb`), aber nicht so hell wie im Vorbild.
 - Keine Cartwege; Bunker nie auf der Fairway/Rough-Kante.
