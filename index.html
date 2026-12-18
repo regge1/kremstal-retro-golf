@@ -1691,7 +1691,8 @@ function camTarget(){
   // Länge zum Zielpunkt beim Beginn des Zielens merken: Schlägerwechsel bewegt die Kamera nicht (wie in der Vorlage)
   if(camL==null) camL=shotLen();
   const L=camL, dx=Math.cos(aimAngle), dy=Math.sin(aimAngle);
-  if(state==='aim' && aimT>=AIM_HOLD) return {x:ball.x+dx*L, y:ball.y+dy*L};      // Zielpunkt
+  // Zielpunkt – nicht beim Putter: da bleibt die Kamera bei der Figur (Loch ist ohnehin im Bild)
+  if(state==='aim' && aimT>=AIM_HOLD && !CLUBS[clubIdx].putt) return {x:ball.x+dx*L, y:ball.y+dy*L};
   // bei der Figur, leicht in Schlagrichtung versetzt
   return {x:ball.x+clamp(dx*L*.3,-vw*.2,vw*.2), y:ball.y+clamp(dy*L*.3,-vh*.18,vh*.18)};
 }
@@ -1729,6 +1730,9 @@ function updateCamera(dt){
     }
   }
   // im Flug folgt die Kamera dem Schatten (Bodenpunkt, etwas unter der Bildmitte) – der Ball steigt sichtbar darüber auf
+  // Putt: Kamera bleibt stehen, solange der Ball im mittleren Bildbereich rollt; erst am Rand fährt sie mit
+  else if(state==='flight' && ball.putt){ const mx=cv.width/sPM()*.3, my=cv.height/sPM()*.3;
+    tx=clamp(cam.x, ball.x-mx, ball.x+mx); ty=clamp(cam.y, ball.y-my, ball.y+my); k=6; }
   else if(state==='flight'){ tx=ball.x+ball.vx*.12; ty=ball.y+ball.vy*.12-cv.height/sPM()*.1; k=8; }
   else if(state==='hazard'||state==='drop'){ tx=ball.x; ty=ball.y+cv.height/sPM()*.18; k=4; }
   else { tx=ball.x; ty=ball.y; }
