@@ -201,8 +201,9 @@ Dann http://localhost:8766 öffnen.
     `server/physik-bundle.mjs` packt die drei Dateien zusammen, `server/test-physik.mjs` prüft, dass der Server exakt wie
     das Spiel rechnet, dann `supabase functions deploy`. Braucht das Repository-Secret `SUPABASE_ACCESS_TOKEN`.
   - Lokal testen: `node server/physik-bundle.mjs && node server/test-physik.mjs`.
-- Offen: Mailversand für alle (eigener SMTP-Versanddienst mit Club-Domain; Microsoft 365 erlaubt den direkten Versand
-  per SMTP-Passwort nicht mehr), Datenschutz-Angaben (Verantwortlicher, Kontakt), dann `RANK_READY = true`.
+- Mailversand: Brevo (SMTP `smtp-relay.brevo.com`, Absender `rangliste@` der Club-Domain, anonymes Tracking), eingetragen in
+  Supabase unter Authentication → Emails → SMTP Settings; Mail-Vorlagen mit Code `{{ .Token }}`. Microsoft 365 erlaubt den
+  direkten Versand per SMTP-Passwort nicht mehr. Danach `RANK_READY = true`.
   Die frühere offene Cloud-Rangliste (`CLOUD`) ist entfernt.
 
 ## Platz anpassen

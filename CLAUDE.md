@@ -31,7 +31,8 @@ Der Nutzer schreibt Deutsch – Antworten, Kommentare im Code und Commit-Nachric
 - Vor größeren Änderungen **erst Fragen stellen**, bei Optik-Änderungen eine **Vorschau** zeigen (z. B. Vorher/Nachher-Bild).
 - Änderungen selbst im Browser testen (Handy-Format, z. B. 390 × 760), dann fragen: „Soll ich committen und auf GitHub hochladen?“
 - **Nur committen und pushen, wenn der Nutzer zustimmt** (meist mit „Ja, hochladen“). Jede Zustimmung gilt nur für diesen einen Upload.
-- **Die E-Mail-Adresse des Nutzers nie sichtbar machen** – nicht in Commits, Dateien oder Texten. Commits nur mit
+- **Die E-Mail-Adresse des Nutzers nie sichtbar machen** – nicht in Commits, Dateien oder Texten. Einzige Ausnahme
+  (vom Nutzer ausdrücklich gewünscht): die Kontaktadresse auf der Datenschutz-Seite in `index.html`. Commits nur mit
   `regge1@users.noreply.github.com` als Autor-Adresse (vor dem Commit `git config user.email` prüfen).
 - Hochladen = Commit auf `main` pushen (GitHub Pages). Den Sitzungs-Branch danach auf denselben Stand bringen.
 - **Ein Thema pro Commit** – keine Sammel-Commits, damit sich einzelne Änderungen gezielt zurücknehmen lassen.
@@ -60,5 +61,5 @@ Immer gültig:
 - Geschützte Rangliste (alle dürfen mitspielen, Wochen- und Gesamtwertung, keine Preise, ohne Login = „Training“):
   Schritt 1 (Physik nachrechenbar) und Spiel-Seite (Rundenwahl, Reiter, Probe-Modus) erledigt; Supabase-Datenbank (`server/schema.sql`) und Server-Funktionen (`supabase/functions/`) vorbereitet; Anbindung im Spiel (Code-Anmeldung, Spielername, Abgabe,
   Rangliste vom Server) fertig, Test mit `?rangliste=test`; offen: Mailversand für alle (Versanddienst statt Microsoft 365),
-  Datenschutz-Angaben (Platzhalter in `index.html`), dann `RANK_READY = true`. Echter iPhone-Test.
+  Test des Mailversands über Brevo, dann `RANK_READY = true`. Echter iPhone-Test.
 - Auflösung nicht erhöhen.
