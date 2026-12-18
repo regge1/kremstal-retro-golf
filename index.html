@@ -485,10 +485,10 @@ if(typeof COURSE_EDITS==='undefined' || typeof LAYOUTS==='undefined'){
    ===================================================================== */
 
 /* ---------- Rangliste ----------
-   Ranglisten-Runden werden später vom Server nachgerechnet (Supabase, siehe README.md). Bis dahin: Probe-Runden.
-   RANK_READY = true, sobald der Server eingerichtet ist (Mailversand für alle). Zum Testen vorher:
-   Seite mit ?rangliste=test öffnen (gilt dann auf diesem Gerät, ?rangliste=aus schaltet zurück). */
-const RANK_READY = false;
+   Ranglisten-Runden werden vom Server nachgerechnet (Supabase, siehe README.md). RANK_READY = false macht sie
+   wieder zu Probe-Runden (z. B. bei Server-Problemen); dann gilt ?rangliste=test nur auf diesem Gerät,
+   ?rangliste=aus schaltet zurück. */
+const RANK_READY = true;
 (()=>{ try{ const q=new URLSearchParams(location.search).get('rangliste');
   if(q==='test') localStorage.setItem('kpg_ranktest','1'); else if(q==='aus') localStorage.removeItem('kpg_ranktest'); }catch(e){} })();
 function rankOn(){ if(RANK_READY) return true; try{ return localStorage.getItem('kpg_ranktest')==='1'; }catch(e){ return false; } }

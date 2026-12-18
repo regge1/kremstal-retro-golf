@@ -62,7 +62,7 @@ Schwung, Regeln, Oberfläche oder Figur die passenden Punkte hier lesen** und be
   Rangliste mit Reitern WOCHE / GESAMT / MEINE (nur Gerät). Wertung: beste Runde je Spieler; bei gleichen Schlägen
   mehr Birdies oder besser vorne, dann weniger Löcher über Par, sonst gleicher Platz. Höchstens 3 Ranglisten-Runden
   pro Woche (Montag–Sonntag); Sonntag 24:00 noch nicht fertig = aufgegeben; abgebrochen = aufgegeben, der Versuch ist verbraucht.
-  Runde unter 5 Minuten = abgelehnt; Spiel-Update während der Runde = Runde gestrichen, Versuch zurück. Bis der Server für alle freigeschaltet ist: `RANK_READY = false` = Probe-Runden
-  (Test mit Server: `?rangliste=test`). Anmeldung mit 6-stelligem Code per E-Mail, Spielername fix (3–16 Zeichen, eindeutig).
+  Runde unter 5 Minuten = abgelehnt; Spiel-Update während der Runde = Runde gestrichen, Versuch zurück. Server für alle freigeschaltet (`RANK_READY = true`);
+  mit `false` wären es Probe-Runden (Test mit Server dann: `?rangliste=test`). Anmeldung mit 6-stelligem Code per E-Mail, Spielername fix (3–16 Zeichen, eindeutig).
 - Bäume/Büsche, deren Stamm weiter unten im Bild steht, verdecken Figur und Ball leicht durchscheinend
   (`TREE_SEE` = 0,5, wie im Vorbild), Aus-Pfähle und OB-Schilder ganz.

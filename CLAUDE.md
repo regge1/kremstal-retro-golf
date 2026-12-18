@@ -60,6 +60,6 @@ Immer gültig:
 ## Offen / später
 - Geschützte Rangliste (alle dürfen mitspielen, Wochen- und Gesamtwertung, keine Preise, ohne Login = „Training“):
   Schritt 1 (Physik nachrechenbar) und Spiel-Seite (Rundenwahl, Reiter, Probe-Modus) erledigt; Supabase-Datenbank (`server/schema.sql`) und Server-Funktionen (`supabase/functions/`) vorbereitet; Anbindung im Spiel (Code-Anmeldung, Spielername, Abgabe,
-  Rangliste vom Server) fertig, Test mit `?rangliste=test`; offen: Mailversand für alle (Versanddienst statt Microsoft 365),
-  Test des Mailversands über Brevo, dann `RANK_READY = true`. Echter iPhone-Test.
+  Rangliste vom Server) fertig; Mailversand über Brevo getestet, `RANK_READY = true` (für alle freigeschaltet).
+  Offen: echter iPhone-Test.
 - Auflösung nicht erhöhen.

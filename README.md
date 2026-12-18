@@ -166,9 +166,9 @@ Dann http://localhost:8766 öffnen.
 - **Training:** eigene Einstellungen, zählt nicht, lässt sich fortsetzen. Oben steht „TRAINING“.
 - **Rangliste** mit den Reitern WOCHE (Kalenderwoche Montag–Sonntag), GESAMT und MEINE (eigene Runden auf diesem
   Gerät, `kpg_scores`, Training und Ranglisten-Runden gekennzeichnet).
-- Solange der Server nicht für alle freigeschaltet ist (`RANK_READY = false` in `index.html`), sind Ranglisten-Runden **Proben**:
-  spielbar, aber nicht gewertet; WOCHE und GESAMT zeigen „wird gerade eingerichtet“.
-  **Testen mit dem Server vorher:** Seite mit `?rangliste=test` öffnen (gilt dann auf diesem Gerät, `?rangliste=aus` schaltet zurück).
+- Der Server ist für alle freigeschaltet (`RANK_READY = true` in `index.html`). Mit `RANK_READY = false` werden
+  Ranglisten-Runden wieder **Proben** (spielbar, nicht gewertet; WOCHE und GESAMT zeigen „wird gerade eingerichtet“);
+  dann schaltet `?rangliste=test` den Server nur auf diesem Gerät ein, `?rangliste=aus` wieder aus.
 - **Anbindung im Spiel** (`rangliste.js`, ohne Oberfläche; Bildschirme in `index.html`):
   - Anmeldung mit **6-stelligem Code per E-Mail** (kein Passwort, kein Link – funktioniert auch, wenn das Spiel am
     Home-Bildschirm liegt oder die Mail auf einem anderen Gerät ankommt). Danach einmalig **Spielername** (fix, für alle sichtbar).
@@ -203,7 +203,7 @@ Dann http://localhost:8766 öffnen.
   - Lokal testen: `node server/physik-bundle.mjs && node server/test-physik.mjs`.
 - Mailversand: Brevo (SMTP `smtp-relay.brevo.com`, Absender `rangliste@` der Club-Domain, anonymes Tracking), eingetragen in
   Supabase unter Authentication → Emails → SMTP Settings; Mail-Vorlagen mit Code `{{ .Token }}`. Microsoft 365 erlaubt den
-  direkten Versand per SMTP-Passwort nicht mehr. Danach `RANK_READY = true`.
+  direkten Versand per SMTP-Passwort nicht mehr.
   Die frühere offene Cloud-Rangliste (`CLOUD`) ist entfernt.
 
 ## Platz anpassen
