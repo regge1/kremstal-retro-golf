@@ -1973,16 +1973,20 @@ function drawMeter(){
   const B=mBase, img=mOctx.createImageData(n,n), d=img.data;
   d.set(B.data);
   const OL=[10,24,16], YEL=[255,226,122], WHT=[255,255,255];
-  // Tipp-Striche (gelb) und Zeiger (weiß): 2 Pixel breit mit dunklem Rand, über die ganze Ringbreite samt Umriss
+  // Tipp-Striche (gelb) und Zeiger (weiß): 2 Pixel breit mit dunklem Rand, über die ganze Ringbreite samt Umriss.
+  // Unten im Treffer-Bereich (bis M_GERADE) als gerader, senkrechter Strich an der Stelle, wo die Linie die Ringmitte kreuzt –
+  // ein schräg gerasterter Strich bekommt dort eine Stufe und wirkt versetzt (ungenaues Zielen). Sonst schräg wie bisher.
   if(marks.length||ptr){
-    const lines=marks.map(m=>{ const a=mAng(m); return [Math.cos(a),Math.sin(a)]; });
-    const pa=ptr?mAng(Math.max(meter.v,LO_M())):0, pc=Math.cos(pa), ps=Math.sin(pa);
     const cx=n/2, cy=n/2, R=B.ring;
+    const lineFn=v=>{ const a=mAng(v), ca=Math.cos(a), sa=Math.sin(a);
+      if(v<=M_GERADE){ const xc=ca*B.Rm, yc=sa*B.Rm, hh=B.hw+2; return (dx,dy)=>Math.abs(dy-yc)>hh?99:Math.abs(dx-xc); }   // Länge = Ringbreite samt Umriss
+      return (dx,dy)=>dx*ca+dy*sa<0?99:Math.abs(-dx*sa+dy*ca); };
+    const lines=marks.map(lineFn), pl=ptr?lineFn(Math.max(meter.v,LO_M())):null;
     for(let j=0;j<R.length;j++){
       const idx=R[j], x=idx%n, y=(idx-x)/n, dx=x+.5-cx, dy=y+.5-cy;
       let col=null;
-      for(const [ca,sa] of lines){ if(dx*ca+dy*sa<0) continue; const e=Math.abs(-dx*sa+dy*ca); if(e<1) col=YEL; else if(e<2 && col!==YEL) col=OL; }
-      if(ptr && dx*pc+dy*ps>=0){ const e=Math.abs(-dx*ps+dy*pc); if(e<1) col=WHT; else if(e<2) col=OL; }
+      for(const L of lines){ const e=L(dx,dy); if(e<1) col=YEL; else if(e<2 && col!==YEL) col=OL; }
+      if(pl){ const e=pl(dx,dy); if(e<1) col=WHT; else if(e<2) col=OL; }
       if(col){ const i=idx*4; d[i]=col[0]; d[i+1]=col[1]; d[i+2]=col[2]; d[i+3]=230; }
     }
   }
@@ -1993,6 +1997,7 @@ function drawMeter(){
   c.clearRect(0,0,W,W); c.imageSmoothingEnabled=false; c.drawImage(mOff,off,off,n*k,n*k);
 }
 const LO_M=()=>M_LO+1;
+const M_GERADE=15;          // bis zu diesem Wert (Treffer-Bereich unten) Zeiger und Tipp-Striche als gerader senkrechter Strich
 // Text im Raster der Anzeige: Tiny5 groß zeichnen (80 px = 10 Bildpunkte je Schriftpixel), je Schriftpixel die Mitte abtasten.
 // Ergebnis je Text zwischengespeichert (sonst entsteht jedes Bild eine neue Leinwand samt getImageData).
 function meterText(d,n,str,mx,my,outline){
@@ -2062,7 +2067,7 @@ function meterBase(n,win,ow,key){
   }
   // Grundbild erst behalten, wenn die Pixelschrift geladen ist (sonst stünden die Zahlen in der Ersatzschrift fest)
   const fontOk = !(document.fonts && document.fonts.check) || document.fonts.check(`80px "Tiny5"`);
-  return {key: fontOk ? key : key+'?', data, ring};
+  return {key: fontOk ? key : key+'?', data, ring, Rm:R, hw};
 }
 
 /* ---------- Lage-Bild (oben im Panel, ohne Text) ----------
