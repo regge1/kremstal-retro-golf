@@ -22,6 +22,7 @@ Live über GitHub Pages (Stand von `main`): https://regge1.github.io/kremstal-re
   eingecheckt), `server/test-physik.mjs` vergleicht Spiel- und Server-Rechnung. Hochladen nur über die GitHub Action
   `.github/workflows/supabase-funktionen.yml` (Secret `SUPABASE_ACCESS_TOKEN`). Nach Physik-Änderungen `test-physik.mjs` laufen lassen.
 - `VORGABEN.md` – Detail-Vorgaben zum Spiel (bei Bedarf lesen, siehe unten).
+- `tutorial/` – Bilder fürs Tutorial (Spiel-Ausschnitte, PNG); Texte in `TUT` in `index.html`.
 - `schrift/` – Pixelschriften Tiny5 (Titel, Knöpfe, Spielanzeige) und VT323 (Lesetext), woff2, OFL-Lizenzen, per `@font-face` eingebunden.
 - Nach jeder Änderung an `bahnen.js`, `bahnen-edits.js`, `physik.js` oder `rangliste.js` in `index.html` die Version `?v=` des jeweiligen
   `<script src>` erhöhen (sonst lädt das Handy alte Daten aus dem Cache).

@@ -10,6 +10,7 @@ Browser-Golfspiel (Hochformat, Pixel-Look aus der Vogelperspektive), Canvas + Va
 | `bahnen-edits.js` | Bahn-Anpassungen aus dem Werkzeug (`COURSE_EDITS`) – **automatisch erzeugt**, nicht von Hand bearbeiten |
 | `werkzeug/bahnen-uebernehmen.py` | übernimmt einen Werkzeug-Export in `bahnen-edits.js` |
 | `VORGABEN.md` | Detail-Vorgaben zum Spiel (Grafik, Kamera, Schwung, Regeln, Oberfläche) – Arbeitsgrundlage für Claude |
+| `tutorial/` | Bilder fürs Tutorial (Ausschnitte aus dem Spiel, PNG) |
 | `schrift/` | Pixelschriften „Tiny5“ (normal + fett, Lizenz `OFL.txt`) und „VT323“ (Lesetext, Lizenz `OFL-VT323.txt`), woff2, SIL Open Font License |
 
 ## Starten
@@ -27,6 +28,14 @@ Browser-Golfspiel (Hochformat, Pixel-Look aus der Vogelperspektive), Canvas + Va
 | Automatisches Ziel | Vor jedem Schlag wählt das Spiel Schläger und Richtung so, dass der Ball möglichst gut liegt (z. B. Fairway statt über den Wald, Vorlegen vor Wasser). Dabei werden Aufsprung und Ausrollen samt Gefälle genau vorausberechnet; Stellen näher als 3–4 m am Wasser oder an einer steilen Böschung gelten als riskant (Wind bleibt Sache des Spielers). Ändern wie gewohnt. | |
 | Schlag | SCHLAG 3× tippen: Start → Stärke (Bogen, über 100 = roter Überzieh-Bereich) → Genauigkeit (grüne Zone unten) | Leertaste oder Klick |
 | Pause | II | P / Esc |
+
+## Tutorial
+- Knopf **TUTORIAL** am Startbild: 6 kurze Seiten mit Bild aus dem Spiel (Willkommen/Anzeige, Zielen & Schläger,
+  Schlag: Stärke, Schlag: Treffen, Putten/Gefälle/Wind, Regeln & Rangliste), WEITER/ZURÜCK/ÜBERSPRINGEN,
+  am Ende „LOS GEHT'S“ → Rundenwahl. Texte stehen in `TUT` in `index.html`, Bilder in `tutorial/`.
+- Erscheint beim allerersten Start automatisch (nur wenn auf dem Gerät noch nie gespielt wurde: kein `kpg_scores`/`kpg_round`),
+  danach gemerkt (`kpg_tut`). Die ANLEITUNG bleibt zum Nachschlagen.
+- Ändert sich die Oberfläche sichtbar, die Bilder neu aufnehmen (Handy-Format 390 × 760, doppelte Auflösung, zuschneiden).
 
 ## Anzeigen und Knöpfe
 - Pixelschrift **Tiny5** für Titel, Knöpfe und Spielanzeige, **VT323** für Lesetext (Anleitung, Hinweise, Rangliste,

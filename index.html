@@ -162,6 +162,13 @@ table.card td.cur{outline:2px solid var(--gold);outline-offset:-2px}
 .lb td.d{font-size:15px} .lb td.m{font-size:14px;letter-spacing:0}
 table.card{font-size:15px}
 .screen .small{font-size:14px;line-height:1.25;opacity:.85}
+/* Tutorial: Bild aus dem Spiel + kurzer Text pro Seite */
+#scrTut .box{gap:8px}
+#tutImg{display:block;align-self:center;max-width:100%;max-height:46vh;image-rendering:pixelated;border:2px solid var(--edge)}
+#tutImg.narrow{width:200px}
+#tutStep{text-align:center;margin-top:-6px}
+#tutTxt{font-size:17px;line-height:1.3}
+#tutNav{display:flex;gap:6px} #tutNav .pbtn{flex:1;width:auto}
 </style>
 </head>
 <body>
@@ -237,6 +244,7 @@ table.card{font-size:15px}
       <button class="pbtn gold" id="btnNew">NEUE RUNDE</button>
       <button class="pbtn hidden" id="btnResume">RUNDE FORTSETZEN</button>
       <button class="pbtn" id="btnBoard">RANGLISTE</button>
+      <button class="pbtn" id="btnTut">TUTORIAL</button>
       <button class="pbtn" id="btnHelp">ANLEITUNG</button>
     </div>
   </div>
@@ -266,6 +274,21 @@ table.card{font-size:15px}
       <div class="panel modeTxt hidden" id="charMsg" style="margin-top:0;text-align:center"></div>
       <button class="pbtn gold hidden" id="btnReload">SEITE NEU LADEN</button>
       <button class="pbtn" data-back>ZURÜCK</button>
+    </div>
+  </div>
+
+  <!-- Tutorial für neue Spieler: Seiten in TUT (Skript) -->
+  <div class="screen hidden" id="scrTut">
+    <div class="box">
+      <h2 id="tutTitle"></h2>
+      <div class="small" id="tutStep"></div>
+      <img id="tutImg" alt="">
+      <div class="panel help" id="tutTxt"></div>
+      <div id="tutNav">
+        <button class="pbtn" id="tutBack">ZURÜCK</button>
+        <button class="pbtn gold" id="tutNext">WEITER</button>
+      </div>
+      <button class="pbtn" id="tutSkip">ÜBERSPRINGEN</button>
     </div>
   </div>
 
@@ -2436,6 +2459,52 @@ $('btnResume').addEventListener('click',()=>{
 });
 $('btnBoard').addEventListener('click',()=>showBoard(rankOn()?'week':'mine'));
 $('btnHelp').addEventListener('click',()=>{ helpBack='scrStart'; showScreen('scrHelp'); });
+
+/* ---------- Tutorial: kurze Seiten mit Bildern aus dem Spiel (tutorial/*.png), beim allerersten Start automatisch ---------- */
+const TUT=[
+  {t:'WILLKOMMEN', img:'tut-anzeige', h:`Spiele die 18 Loch des GC Kremstal mit <b>möglichst wenigen Schlägen</b>.<br>
+    Oben siehst du: Loch, <b>Par</b> (so viele Schläge sind das Ziel), deinen wievielten Schlag, wie der Ball liegt und den <b>Wind</b>.`},
+  {t:'ZIELEN & SCHLÄGER', img:'tut-zielen', h:`Das Spiel schlägt dir Schläger und Richtung vor.<br>
+    <b>Zielen:</b> auf den Platz tippen – oder mit &#9664; &#9654; fein drehen. Der rote Punkt zeigt, wo der Ball liegen bleibt.<br>
+    <b>Schläger:</b> mit &#9650; &#9660; wechseln. <b>Umschauen:</b> mit dem Finger über den Platz ziehen.`},
+  {t:'SCHLAG: STÄRKE', img:'tut-staerke', narrow:1, h:`<b>1.</b> SCHLAG tippen – der Zeiger läuft den Bogen hinauf.<br>
+    <b>2.</b> Nochmal tippen = <b>Stärke</b>. In der Mitte steht die Weite.<br>
+    Über 100 (<b>roter Bereich</b>) fliegt der Ball etwas weiter, ist aber schwerer zu treffen.`},
+  {t:'SCHLAG: TREFFEN', img:'tut-treffen', narrow:1, h:`<b>3.</b> Der Zeiger läuft zurück. Tippe, wenn er unten im <b>grünen Bereich</b> ist – dann fliegt der Ball gerade.<br>
+    Zu früh = Ball dreht nach <b>links</b>, zu spät = nach <b>rechts</b>.`},
+  {t:'PUTTEN, GEFÄLLE & WIND', img:'tut-putten', h:`Auf dem Grün nimmst du den <b>Putter</b>. Die roten Punkte zeigen, wie weit der Ball bei 25, 50, 75 und 100 rollt.<br>
+    Die kleinen <b>Pfeile</b> zeigen das Gefälle – der Ball rollt in Pfeilrichtung.<br>
+    Der <b>Wind</b> verweht den Ball in der Luft.`},
+  {t:'REGELN & RANGLISTE', h:`<b>Aus:</b> +1 Strafschlag, nochmal von der letzten Stelle.<br>
+    <b>Wasser:</b> +1, der Ball kommt an die nächste trockene Stelle.<br>
+    <b>Bäume:</b> droppen (+1) oder spielen, wie er liegt.<br>
+    Höchstens <b>9 Schläge</b> pro Loch.<br><br>
+    <b>TRAINING:</b> frei üben, zählt nicht.<br>
+    <b>RANGLISTEN-RUNDE:</b> zählt für Woche und Gesamt, höchstens 3 pro Woche.<br><br>
+    Alles im Detail steht in der <b>ANLEITUNG</b>.`},
+];
+let tutI=0;
+function tutShow(i){
+  tutI=i; const p=TUT[i], im=$('tutImg');
+  $('tutTitle').textContent=p.t; $('tutStep').textContent=(i+1)+' / '+TUT.length; $('tutTxt').innerHTML=p.h;
+  im.classList.toggle('hidden', !p.img); im.classList.toggle('narrow', !!p.narrow);
+  if(p.img) im.src='tutorial/'+p.img+'.png';
+  $('tutBack').disabled = i===0;
+  $('tutNext').textContent = i===TUT.length-1 ? 'LOS GEHT\'S' : 'WEITER';
+  $('tutSkip').textContent = i===TUT.length-1 ? 'ZUM STARTBILD' : 'ÜBERSPRINGEN';
+  $('scrTut').scrollTop=0;
+}
+function openTut(){
+  try{ localStorage.setItem('kpg_tut','1'); }catch(e){}
+  TUT.forEach(p=>{ if(p.img) new Image().src='tutorial/'+p.img+'.png'; });   // Bilder vorladen, damit beim Blättern nichts springt
+  tutShow(0); showScreen('scrTut');
+}
+$('btnTut').addEventListener('click',openTut);
+$('tutBack').addEventListener('click',()=>{ if(tutI>0) tutShow(tutI-1); });
+$('tutNext').addEventListener('click',()=>{ if(tutI<TUT.length-1) tutShow(tutI+1); else showMode(); });
+$('tutSkip').addEventListener('click',()=>showScreen('scrStart'));
+// Neu auf diesem Gerät (noch nie gespielt, Tutorial noch nicht gesehen)?
+function tutFirst(){ try{ return !localStorage.getItem('kpg_tut') && !localStorage.getItem('kpg_scores') && !localStorage.getItem('kpg_round'); }catch(e){ return false; } }
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>{
   showScreen(b.closest('#scrHelp') ? helpBack : b.closest('#scrChar') ? 'scrMode' : 'scrStart');
 }));
@@ -2924,7 +2993,7 @@ function frame(now){
 applyTune();
 goMenu();
 // nach „Offizielle Bahnen laden“ (Seite neu geladen) direkt zur Rundenwahl
-try{ if(sessionStorage.getItem('kpg_go')==='mode'){ sessionStorage.removeItem('kpg_go'); showMode(); } }catch(e){}
+try{ if(sessionStorage.getItem('kpg_go')==='mode'){ sessionStorage.removeItem('kpg_go'); showMode(); } else if(tutFirst()) openTut(); }catch(e){}
 requestAnimationFrame(frame);
 </script>
 </body>
