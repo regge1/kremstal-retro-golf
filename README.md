@@ -30,7 +30,7 @@ Browser-Golfspiel (Hochformat, Pixel-Look aus der Vogelperspektive), Canvas + Va
 | Pause | II | P / Esc |
 
 ## Tutorial
-- Knopf **TUTORIAL** am Startbild: 6 kurze Seiten mit Bild aus dem Spiel (Willkommen/Anzeige, Zielen & Schläger,
+- Knopf **TUTORIAL** am Startbild: 7 kurze Seiten mit Bild aus dem Spiel (Willkommen/Anzeige, Zielen & Schläger, Ziellinie (Ringe = Landepunkt bei 25/50/75/100, voller Punkt = nach dem Ausrollen),
   Schlag: Stärke, Schlag: Treffen, Putten/Gefälle/Wind, Regeln & Rangliste), WEITER/ZURÜCK/ÜBERSPRINGEN,
   am Ende „LOS GEHT'S“ → Rundenwahl. Texte stehen in `TUT` in `index.html`, Bilder in `tutorial/`.
 - Erscheint beim allerersten Start automatisch (nur wenn auf dem Gerät noch nie gespielt wurde: kein `kpg_scores`/`kpg_round`),

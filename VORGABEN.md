@@ -69,7 +69,7 @@ Schwung, Regeln, Oberfläche oder Figur die passenden Punkte hier lesen** und be
   pro Woche (Montag–Sonntag); Sonntag 24:00 noch nicht fertig = aufgegeben; abgebrochen = aufgegeben, der Versuch ist verbraucht.
   Runde unter 5 Minuten = abgelehnt; Spiel-Update während der Runde = Runde gestrichen, Versuch zurück. Server für alle freigeschaltet (`RANK_READY = true`);
   mit `false` wären es Probe-Runden (Test mit Server dann: `?rangliste=test`). Anmeldung mit 6-stelligem Code per E-Mail, Spielername fix (3–16 Zeichen, eindeutig).
-- Tutorial: Knopf TUTORIAL am Startbild, 6 Seiten (Bild aus dem Spiel + kurzer Text, du-Form, einfach), beim allerersten
+- Tutorial: Knopf TUTORIAL am Startbild, 7 Seiten (Bild aus dem Spiel + kurzer Text, du-Form, einfach), beim allerersten
   Start automatisch (kein `kpg_scores`/`kpg_round`, Merker `kpg_tut`); ANLEITUNG bleibt unverändert zum Nachschlagen.
 - Bäume/Büsche, deren Stamm weiter unten im Bild steht, verdecken Figur und Ball leicht durchscheinend
   (`TREE_SEE` = 0,5, wie im Vorbild), Aus-Pfähle und OB-Schilder ganz.
