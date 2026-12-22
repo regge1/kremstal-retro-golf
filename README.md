@@ -76,6 +76,12 @@ Kräftige, aber natürliche Palette (`C` in `index.html`): Fairway satt hellgrü
 Sand heller mit dunklerer Schattenkante; Bäume mit hellerem Licht und dunklerem Schatten (`TREE_PALS`).
 Die Bildauflösung bleibt gleich.
 
+## Blumenbeet und tiefes Rough
+- **Blumenbeet:** grünes Laub mit dunklem Umriss, unten ein Streifen Erde, darauf einzelne Blüten als kleine Kreuze (rosa, weiß, gelb, rot, violett;
+  `FLOWER_COLS`), in Farbgruppen gepflanzt – früher bunte Einzelpixel, die niemand als Beet erkannte.
+- **Tiefes Rough:** dunkle Fläche mit vereinzelten hellen Halmbüscheln, dunkler gezackter Umriss, unten hängen Halme über den Rand.
+  Am Wasser hat die Uferböschung Vorrang. Nur Grafik, Grenzen unverändert.
+
 ## Wasser
 Ufer wie im Vorbild: Am Nordufer (Land oberhalb vom Wasser) eine rotbraune Erdböschung mit gezackter dunkler Oberkante,
 darunter ein türkis gesprenkelter Flachwasser-Saum und eine helle Schaumlinie; an Seiten- und Südufer ein dunkler Umriss

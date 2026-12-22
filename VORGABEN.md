@@ -53,6 +53,8 @@ Schwung, Regeln, Oberfläche oder Figur die passenden Punkte hier lesen** und be
 - Nach Baumtreffer, Wasser und tiefem Rough bleibt die Kamera sofort stehen (`camHold`), wie in der Vorlage: Baum = Ball fällt sichtbar aus der Krone
   (`fall`, nur Anzeige), dann Figur + Dialog; Wasser = Ringe, 1,1 s Pause, Figur am Ufer; tiefes Rough = Ball weg, 1,1 s Pause, Figur dort.
   Beim Dialog ist die Bedienung unten ausgeblendet.
+- Blumenbeet muss als Beet erkennbar sein: Laub, dunkler Umriss, Erdstreifen unten, einzelne Blüten (Kreuzform) in mehreren Farben – kein Pixelrauschen.
+  Tiefes Rough: dunkel, gezackter Umriss, Halme hängen unten über.
 - Wasserufer wie im Vorbild: Nordufer mit Erdböschung + türkisem Saum + Schaumlinie, sonst dunkler Umriss + schmaler Saum (nur Grafik).
   Wasser etwas heller (`#2c8acb`), aber nicht so hell wie im Vorbild.
 - Keine Cartwege; Bunker nie auf der Fairway/Rough-Kante.

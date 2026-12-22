@@ -550,12 +550,15 @@ Object.entries({
   // Ufer wie im Vorbild: Erdböschung am Nordufer, flacher türkiser Saum im Wasser, helle Schaumlinie
   bankE:'#8c5a4a', bankM:'#6e4438', bankD:'#4a2c28', wSh1:'#3f8fa6', wSh2:'#6cc0cc', wSh3:'#4c7f98', wFoam:'#4fa08e',
   soil:'#5e412b', soilD:'#4f3524',
-  deep:'#2f4a1f', deepD:'#243b17',
+  soilL:'#8a6238', leaf:'#35652a', leafD:'#2a5222', leafL:'#467d33',         // Blumenbeet: Erde am Rand, Laub
+  deep:'#34541f', deepD:'#294418', deepL:'#54792e', tuft:'#13210c',           // tiefes Rough; tuft = dunkler Umriss
   trunk:'#6b4526', trunkD:'#4a2e18',
   teeM:'#f2d14b', teeMD:'#9c7f1d',
   waste:'#cdb27e', wasteD:'#b39866', path:'#a3a196', pathD:'#8b897f'
 }).forEach(([k,v]) => C[k] = hex(v));
-const FLOWER_COLS = ['#e8453c','#f2d14b','#f6f3ea','#b25ad8','#f08cc0'].map(hex);
+// Blüten: [Blatt hell, Blatt dunkler, Mitte] – rosa, weiß, gelb, rot, violett
+const FLOWER_COLS = [['#f7a8cf','#e083b4','#fff0a8'],['#fbf8ef','#dcd9cf','#f2c53a'],['#ffdc52','#e6b930','#b5651d'],
+  ['#f0594b','#cf3f35','#ffd75a'],['#c48bea','#a56ad0','#fff0a8']].map(p=>p.map(hex));
 const TREE_PALS = [
   ['#3d7a32','#67ac49','#265223','#10250f'],
   ['#4a8530','#7ebc45','#2e5a1e','#142e0e'],
@@ -633,8 +636,10 @@ function* tileGen(tx,ty){
         c = (w<1 && h<.85) ? C.sandD : h<.08 ? C.sandD : h>.96 ? C.sandL : C.sand; break; }
       case T.WATER: {const ly=gy%8, lx=(gx+Math.floor(gy/8)*7)%19; c=(ly===0&&lx<6)?C.waterL:(ly===1&&lx>0&&lx<4)?C.waterL:C.water;
         if(h<.004 && sparkles.length<10) sparkles.push({x:gx,y:gy,p:h*700}); break;}
-      case T.FLOWERS: c = h<.38 ? FLOWER_COLS[Math.floor(hash2(gx,gy,16)*FLOWER_COLS.length)] : (h>.8?C.soilD:C.soil); break;
-      case T.DEEP: {const lx=(gx+(Math.floor(gy/4)&1)*2)%5, ly=gy%4; c=((ly===1&&(lx===0||lx===2))||(ly===2&&lx===1))?C.deepD:C.deep; break;}
+      case T.FLOWERS: c = h<.24?C.leafD:h>.8?C.leafL:C.leaf; break;             // Blätter; Blüten kommen später als eigene Formen dazu
+      case T.DEEP: {                                                             // hohes Gras: dunkle Fläche mit vereinzelten hellen Halmbüscheln (kleines „v“)
+        const cx=Math.floor(gx/8), cy=Math.floor(gy/6), q=hash2(cx,cy,71), lx=gx-cx*8-Math.floor(hash2(cx,cy,72)*5), ly=gy-cy*6-Math.floor(hash2(cx,cy,73)*4);
+        c = q<.7 && ((ly===0&&(lx===0||lx===2))||(ly===1&&lx===1)) ? C.deepL : h<.12 ? C.deepD : C.deep; break; }
       case T.POT: c = h<.1 ? C.potD : h>.97 ? C.sand : C.pot; break;    // tiefer Bunker: dunklerer Sand, ohne Harkenspuren
       case T.WASTE: c = h<.3?C.wasteD:h>.94?[150,140,118]:C.waste; break;
       default: c = C.path;
@@ -653,7 +658,20 @@ function* tileGen(tx,ty){
   for(let gy=TY;gy<TY+TILE;gy++) for(let gx=TX;gx<TX+TILE;gx++){
     const t=tA(gx,gy);
     const n4=f=>f(tA(gx+1,gy))||f(tA(gx-1,gy))||f(tA(gx,gy+1))||f(tA(gx,gy-1));
-    if(t===T.WATER){                                                   // flacher Saum am Ufer (oben breiter), darunter Schaumlinie
+    const isD=x=>x===T.DEEP, isL=x=>x===T.FLOWERS;
+    const nearW=t!==T.WATER&&(tA(gx,gy+1)===T.WATER||tA(gx,gy+2)===T.WATER||tA(gx,gy+3)===T.WATER||n4(x=>x===T.WATER));   // Uferböschung geht vor
+    if((t===T.DEEP||t===T.FLOWERS) && !nearW){                          // hohes Gras / Blumenbeet: ragt auf → dunkler, gezackter Umriss oben, Seiten dunkel
+      const same = t===T.DEEP?isD:isL, up=k=>!same(tA(gx,gy-k));
+      if(up(1) || (up(2) && hash2(gx>>1,0,74)<.4)) set(gx,gy,C.tuft);
+      else if(!same(tA(gx-1,gy))||!same(tA(gx+1,gy))) set(gx,gy,C.tuft);
+      else if(t===T.FLOWERS){                                           // unten ein Streifen Erde: das Beet ist angelegt
+        if(!same(tA(gx,gy+1))) set(gx,gy,C.soilD); else if(!same(tA(gx,gy+2))||!same(tA(gx,gy+3))) set(gx,gy, hash2(gx,gy,75)<.3?C.soil:C.soilL); }
+      else if(!same(tA(gx,gy+1))||!same(tA(gx,gy+2))) set(gx,gy, hash2(gx,0,76)<.5?C.deepD:C.deep);
+    }
+    // Halme des hohen Grases hängen unten über den Rand
+    else if(!nearW && (t===T.ROUGH||t===T.FAIRWAY||t===T.FOREST) && (isD(tA(gx,gy-1)) || (isD(tA(gx,gy-2)) && hash2(gx,0,77)<.6) || (isD(tA(gx,gy-3)) && hash2(gx,0,77)<.25)))
+      set(gx,gy, hash2(gx,0,78)<.5?C.tuft:C.deepD);
+    else if(t===T.WATER){                                                   // flacher Saum am Ufer (oben breiter), darunter Schaumlinie
       const lw=k=>tA(gx,gy-k)!==T.WATER, sd=k=>tA(gx-k,gy)!==T.WATER||tA(gx+k,gy)!==T.WATER||tA(gx,gy+k)!==T.WATER;
       const hh=hash2(gx,gy,57), sh=()=>set(gx,gy, hh<.45?C.wSh1 : hh<.75?C.wSh3 : C.wSh2);
       if(lw(1)||lw(2)||lw(3)||sd(1)) sh();
@@ -689,9 +707,19 @@ function* tileGen(tx,ty){
     else if(t===T.FAIRWAY && n4(x=>x===T.ROUGH)){ if((gx+gy)&1) set(gx,gy,C.rouL); }              // gepixelter Übergang Fairway → Rough
     else if(t===T.FAIRWAY && near(gx,gy,x=>x===T.ROUGH,2)){ if((gx&1)&&(gy&1)) set(gx,gy,C.rouL); }
     else if(t===T.ROUGH && n4(isFo)){ if((gx+gy)&1) set(gx,gy,C.forL); }                             // Rough → Wald
-    else if(t===T.FLOWERS && (tA(gx,gy+1)!==T.FLOWERS || tA(gx+1,gy)!==T.FLOWERS)) set(gx,gy,C.soilD);
     if(gx===TX+TILE-1 && (gy&15)===15) yield;
   }
+  yield;
+  // Blüten: kleine Kreuze (4 Blütenblätter + Mitte) in versetzten Reihen, leicht verschoben; Farben in Gruppen gepflanzt, dazwischen einzelne andere
+  { const S=6;
+    for(let r=Math.floor((TY-6)/S); r<=Math.floor((TY+TILE+6)/S); r++) for(let q=Math.floor((TX-8)/S); q<=Math.floor((TX+TILE+8)/S); q++){
+      const x=q*S+(r&1)*3+Math.floor(hash2(q,r,81)*2), y=r*S+Math.floor(hash2(q,r,82)*2);
+      if(x<TX-1||x>TX+TILE||y<TY-1||y>TY+TILE) continue;
+      if(![[0,0],[-2,0],[2,0],[0,-2],[0,2],[0,3]].every(([dx,dy])=>tA(x+dx,y+dy)===T.FLOWERS)) continue;
+      const n=FLOWER_COLS.length, grp=Math.floor(vnoise(x/11,y/11,83)*n*1.6)%n, F=FLOWER_COLS[hash2(q,r,84)<.3 ? Math.floor(hash2(q,r,85)*n) : grp];
+      set(x,y-1,F[0]); set(x-1,y,F[0]); set(x+1,y,F[1]); set(x,y+1,F[1]); set(x,y,F[2]);
+      dark(x+1,y+1,.72); dark(x,y+2,.8);                                   // kleiner Schatten im Laub
+    } }
   yield;
   const hs=[];
   for(const G of GEO) if(!((TX+TILE)/TEX<G.x0||TX/TEX>G.x1||(TY+TILE)/TEX<G.y0||TY/TEX>G.y1)) hs.push(holeRT(G.i));
@@ -2166,7 +2194,7 @@ function drawLie(t){
     const n = t===T.DEEP ? 30 : 16, tallMin = t===T.DEEP ? 6 : 3, tallVar = t===T.DEEP ? 4 : 3;
     for(let k=0;k<n;k++){ const x=Math.floor(rnd(k,t,3)*W), hgt=tallMin+Math.floor(rnd(k,t,5)*tallVar), lean=rnd(k,t,6)<.5?0:1;
       for(let j=0;j<hgt;j++) px(x+(j>hgt*.6?lean:0), H-1-j-Math.floor(rnd(k,t,4)*2), (k&1)?mix(base,[0,0,0],.3):mix(base,[255,255,255],.12)); }
-    if(t===T.FLOWERS) for(let k=0;k<5;k++) px(2+Math.floor(rnd(k,9,6)*16), GY-1+Math.floor(rnd(k,9,8)*3), FLOWER_COLS[k%FLOWER_COLS.length]);
+    if(t===T.FLOWERS) for(let k=0;k<5;k++) px(2+Math.floor(rnd(k,9,6)*16), GY-1+Math.floor(rnd(k,9,8)*3), FLOWER_COLS[k%FLOWER_COLS.length][0]);
   } else if(t===T.FAIRWAY||t===T.FRINGE||t===T.TEE){ // kurze Halme
     for(let k=0;k<9;k++){ const x=Math.floor(rnd(k,t,3)*W); px(x,GY-1,mix(base,[0,0,0],.15)); }
   } else if(t===T.BUNKER||t===T.WASTE){             // Sandwulst vor dem eingesunkenen Ball (Waste Area wie Bunker)
