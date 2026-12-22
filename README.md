@@ -157,7 +157,7 @@ Dann http://localhost:8766 öffnen.
 - Jede Runde hat einen Startwert (`roundSeed`, im Training zufällig, später vom Server); jedes Loch bekommt daraus einen eigenen
   (`holeSeed`). Wind, Streuung, Abpraller an Bäumen und Auslippen kommen nur aus diesem Zufall (`rng`), nicht aus `Math.random`.
 - Das Spiel schreibt je Loch die Eingaben mit (`roundLog`): Schlag `{c: Schläger, a: Richtung, p: Stärke, v: Treffer}`,
-  nach Baum/Wald/Wasser die Entscheidung `{h:'lie'}` oder `{h:'drop', i: Drop-Stelle}`.
+  nach Baum/Wald die Entscheidung `{h:'lie'}` oder `{h:'drop', i: Drop-Stelle}`.
 - `replayHole(loch, startwert, eingaben)` in `physik.js` spielt ein Loch ohne Grafik nach und liefert die Schläge
   (oder einen Fehler bei unzulässigen Eingaben). Getestet: Bot-Runden im Browser und in Node ergeben exakt dieselben Scores.
 - Die Physik meldet das Ende eines Schlags als Ergebnis (`stepBall` → Aus / Wasser / Baum / Wald / eingelocht / liegt);
@@ -258,8 +258,14 @@ Der Ordner `referenz/` enthält nur Kopien der Referenzvideos plus einen kleinen
   gleiche Weite und Streuung. Wird im Werkzeug mit „Tiefer Bunker +“ gesetzt.
 - **Baum / Wald:** Bleibt der Ball im Baum hängen oder im Wald liegen, wählt man: **Droppen (+1 Strafschlag)** oder
   **vom Lie spielen** (ohne Strafschlag, evtl. direkt vor Bäumen).
-- **Wasser:** Droppen mit +1 – Bezugspunkt ist die nächste trockene Stelle zum Eintrittspunkt, nicht näher zur Fahne.
-- **Droppen:** erste Drop-Stelle Richtung nächstes Fairway (5 m, sonst bis zur ersten freien Stelle; beim Wasser nicht näher zur Fahne), danach auf der Linie Fahne → Bezugspunkt schrittweise zurück (▲ näher / ▼ zurück), so weit man will – bis zum Abschlag.
+- **Wasser** (nach Golfregel 17.1d, vereinfacht): kein Dialog, +1 und direkt weiter. Bezugspunkt ist die Stelle, an der der Ball zuletzt die
+  Wassergrenze überquert hat (`waterEntry`), nicht die Eintauchstelle. Von dort geht es auf der Linie Fahne → Grenzpunkt nach hinten bis zur ersten
+  bespielbaren Stelle (`waterSpot`: höchstens 4 m neben der Linie, Gras, 1 m vom Ufer, 2,5 m von Baumkronen, nicht im Aus, freie Schlagbahn).
+  Nie näher zur Fahne; frontales Wasser liegt immer noch davor. Rollt der Ball von der Fahnenseite zurück ins Wasser, geht es hinter das ganze Wasser.
+  Ist die Linie zugewachsen: nächste Stelle auf derselben Uferseite, sonst nochmal von der letzten Stelle (Schlag und Distanzverlust).
+- **Ablauf nach Baum / Wasser / tiefem Rough** (aus Videos des Vorbilds vermessen): Die Kamera bleibt sofort stehen. Baum: Ball fällt sichtbar aus der Krone,
+  kurze Pause, dann Figur an der Lage + Dialog. Wasser: Ringe, 1,1 s Pause, Figur am Ufer + Hinweis „IM WASSER“. Tiefes Rough: Ball verschwindet, 1,1 s Pause, Figur steht dort.
+- **Droppen:** erste Drop-Stelle Richtung nächstes Fairway (5 m, sonst bis zur ersten freien Stelle), danach auf der Linie Fahne → Bezugspunkt schrittweise zurück (▲ näher / ▼ zurück), so weit man will – bis zum Abschlag.
 - **Waste Area:** verhält sich wie ein Bunker (gleiche Weite inkl. Testmodus-Regler „Bunker“, Streuung, kaum Ausrollen,
   Ball sinkt ein); nur die Farbe ist anders.
 - **Bunker / Waste-Areas** liegen immer komplett im Fairway oder komplett im Rough, nie auf der Kante.

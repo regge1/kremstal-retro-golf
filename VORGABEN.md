@@ -25,7 +25,9 @@ Schwung, Regeln, Oberfläche oder Figur die passenden Punkte hier lesen** und be
 - Abschlag-Richtung immer entlang des Fairways (außer das Grün ist erreichbar). Zielautomatik (`autoAim`/`simLand`) rechnet Aufsprung und
   Ausrollen mit Gefälle wie `stepBall` nach und meidet Wasser-Nähe (3–4 m) und steile Böschungen; Wind berücksichtigt sie nicht.
 - Regeln: Aus (Ball ruht hinter einer Aus-Linie) = +1 und Wiederholung mit Hinweis in der Bildmitte; Baum/Wald = Dialog
-  „Droppen (+1)“ oder „vom Lie spielen“; Wasser = Drop am nächsten trockenen Punkt, nicht näher zur Fahne;
+  „Droppen (+1)“ oder „vom Lie spielen“; Wasser = **kein Droppen, kein Dialog**: +1 und direkt weiter **vor dem Wasser**
+  (Golfregel 17.1d): vom Punkt, an dem der Ball die Wassergrenze überquert hat, auf der Fahnenlinie zurück bis zur ersten frei bespielbaren Stelle
+  (`waterSpot`); das Wasser darf nie umgangen werden, sonst nochmal von der letzten Stelle; Hinweis „IM WASSER“;
   Drop-Stellen: zuerst Richtung Fairway (`DROP_STEP` = 5 m, sonst erste freie Stelle), erst danach in Fahnenlinie zurück;
   tiefes Rough (dunkelgrün) und tiefer Bunker (Topfbunker, dunklerer Sand, breite Schattenkante; `pots`) = nur P- oder S-Wedge,
   Weite wie tiefes Rough. Dort bleibt der Ball bei der Landung sofort stecken und ist auf der Bahn unsichtbar.
@@ -48,6 +50,9 @@ Schwung, Regeln, Oberfläche oder Figur die passenden Punkte hier lesen** und be
 - Kacheln im Hintergrund stückweise bauen (`tileGen` mit `yield`, höchstens `PREFETCH_MS` = 4 ms pro Bild; Reihenfolge: rund um die Kamera →
   Zielpunkt → weitere Umgebung). Eine Kachel am Stück kostet am Handy 20–80 ms → sichtbare Kamera-Ruckler. Schwunganzeige: Grundbild
   zwischengespeichert (`meterBase`), pro Bild nur Zeiger/Tipp-Striche/Weite und nur bei Änderung neu.
+- Nach Baumtreffer, Wasser und tiefem Rough bleibt die Kamera sofort stehen (`camHold`), wie in der Vorlage: Baum = Ball fällt sichtbar aus der Krone
+  (`fall`, nur Anzeige), dann Figur + Dialog; Wasser = Ringe, 1,1 s Pause, Figur am Ufer; tiefes Rough = Ball weg, 1,1 s Pause, Figur dort.
+  Beim Dialog ist die Bedienung unten ausgeblendet.
 - Wasserufer wie im Vorbild: Nordufer mit Erdböschung + türkisem Saum + Schaumlinie, sonst dunkler Umriss + schmaler Saum (nur Grafik).
   Wasser etwas heller (`#2c8acb`), aber nicht so hell wie im Vorbild.
 - Keine Cartwege; Bunker nie auf der Fairway/Rough-Kante.

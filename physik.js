@@ -587,7 +587,7 @@ function launch(v){
     const lx=DM.sin(ang), ly=-DM.cos(ang);
     ball.sx=lx*e*c.curve*TUNE.curve; ball.sy=ly*e*c.curve*TUNE.curve; ball.roll=c.roll*TUNE.roll;
   }
-  flightT=0;
+  flightT=0; ball.trail=[ball.x,ball.y];          // Weg des Balls am Boden (für den Grenzpunkt beim Wasser)
   return {e, ov};
 }
 
@@ -602,14 +602,13 @@ function freeSpot(x,y,pad){
 }
 /* ---------- Hindernisse: Baum, Wald, Wasser ----------
    Baum/Wald: Wahl zwischen „Droppen (+1)“ und „vom Lie spielen“ (Ball bleibt, wo er liegt – evtl. direkt vor Bäumen).
-   Wasser: nur Droppen (+1) – Bezugspunkt ist die nächste trockene Stelle zum Eintrittspunkt, nicht näher zur Fahne.
+   Wasser: keine Wahl – +1 und direkt weiterspielen vor dem Wasser: vom Grenzpunkt auf der Fahnenlinie zurück (waterSpot).
    Droppen: erster Drop Richtung Fairway (ab DROP_STEP Meter, bis zur ersten freien Stelle), danach auf der Linie
    Fahne → Bezugspunkt schrittweise zurück, so weit man will (bis zum Abschlag). */
 const DROP_STEP = 5;   // Abstand der Drop-Stellen (Meter) – auch für den ersten Schritt Richtung Fairway
 const dropOk=(x,y)=>{ const t=hole.tAt(x,y); return t!==T.FOREST && t!==T.WATER && freeSpot(x,y,1) && !isOB(x,y); };
 // Erster Drop: von der Bezugsstelle Richtung nächstes Fairway – DROP_STEP Meter, sonst weiter bis zur ersten freien Stelle.
-// Wasser: nicht näher zur Fahne als die Bezugsstelle.
-function fairwayDrop(ref, water){
+function fairwayDrop(ref){
   const t0=hole.tAt(ref[0],ref[1]);
   if(t0===T.FAIRWAY||t0===T.GREEN||t0===T.FRINGE) return null;
   let F=null;
@@ -620,18 +619,17 @@ function fairwayDrop(ref, water){
       const d=DM.hypot(hole.cup.x-x,hole.cup.y-y); if(d<bd){ bd=d; F=[x,y,r]; } }
   }
   if(!F) return null;
-  const ux=(F[0]-ref[0])/F[2], uy=(F[1]-ref[1])/F[2], dc=DM.hypot(hole.cup.x-ref[0],hole.cup.y-ref[1]);
+  const ux=(F[0]-ref[0])/F[2], uy=(F[1]-ref[1])/F[2];
   for(let d=Math.min(DROP_STEP,F[2]); d<=F[2]+3; d+=1){
     const x=ref[0]+ux*d, y=ref[1]+uy*d;
-    if(water && DM.hypot(hole.cup.x-x,hole.cup.y-y)<dc-.01) continue;
     if(dropOk(x,y)) return [x,y];
   }
   return null;
 }
-function dropCands(ref, water){
+function dropCands(ref){
   const cx=hole.cup.x, cy=hole.cup.y, dx=ref[0]-cx, dy=ref[1]-cy, L=DM.hypot(dx,dy)||1, ux=dx/L, uy=dy/L;
   const maxD=Math.max(0, DM.hypot(hole.tee.x-cx,hole.tee.y-cy)+25-L);
-  const fw=fairwayDrop(ref, water), out=fw?[fw]:[];
+  const fw=fairwayDrop(ref), out=fw?[fw]:[];
   for(let d=0; d<=maxD && out.length<60; d+=1){
     const x=ref[0]+ux*d, y=ref[1]+uy*d;
     if(!dropOk(x,y)) continue;
@@ -642,24 +640,68 @@ function dropCands(ref, water){
   out.push([hole.tee.x+.25, hole.tee.y]);
   return out;
 }
-function waterRef(ex,ey){
-  const dc=DM.hypot(hole.cup.x-ex,hole.cup.y-ey);
-  for(let r=.5;r<=90;r+=.5){
-    let best=null, bd=1e9;
-    for(let k=0;k<32;k++){
-      const a=k*Math.PI/16, x=ex+DM.cos(a)*r, y=ey+DM.sin(a)*r;
-      if(hole.tAt(x,y)===T.WATER || courseOut(x,y)) continue;
-      const d=DM.hypot(hole.cup.x-x,hole.cup.y-y); if(d<dc-.01) continue;
-      if(d<bd){ bd=d; best=[x,y]; }
-    }
-    if(best) return best;
+// Ball im Wasser – nach den Golfregeln (17.1d): Bezugspunkt ist die Stelle, an der der Ball zuletzt die Wassergrenze überquert
+// hat (waterEntry), nicht die Eintauchstelle. Von dort auf der Linie Fahne → Grenzpunkt nach hinten bis zur ersten bespielbaren
+// Stelle (höchstens 4 m ≈ 2 Schlägerlängen daneben): frontales Wasser bleibt so immer vor dem Spieler, es wird nie umgangen.
+// Bespielbar: Gras, 1 m vom Ufer, 2,5 m von Baumkronen, nicht im Aus, freie Schlagbahn (openLine).
+const waterOk=(x,y)=>{ const t=hole.tAt(x,y);
+  if(t!==T.ROUGH && t!==T.FAIRWAY && t!==T.FRINGE && t!==T.GREEN && t!==T.TEE && t!==T.PATH) return false;
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) if(hole.tAt(x+dx,y+dy)===T.WATER) return false;
+  return freeSpot(x,y,2.5) && !isOB(x,y); };
+// Freie Schlagbahn: in mindestens einer Richtung bis 45° neben der Fahne steht 25 m weit kein Baum im Weg
+function openLine(x,y){
+  const a0=DM.atan2(hole.cup.y-y,hole.cup.x-x), L=Math.min(25,DM.hypot(hole.cup.x-x,hole.cup.y-y)), tr=nearTrees(x,y,L+6);
+  for(const o of [0,15,-15,30,-30,45,-45]){
+    const ux=DM.cos(a0+o*DEG), uy=DM.sin(a0+o*DEG);
+    if(!tr.some(t=>{ const q=clamp((t.cx-x)*ux+(t.cy-y)*uy,0,L); return DM.hypot(t.cx-x-ux*q,t.cy-y-uy*q)<t.cr+.5; })) return true;
   }
+  return false;
+}
+function waterEntry(){
+  const T0=ball.trail||[];
+  for(let k=T0.length-2;k>=0;k-=2) if(hole.tAt(T0[k],T0[k+1])!==T.WATER) return [T0[k],T0[k+1]];
   return [lastPos.x,lastPos.y];
 }
-// Ball im Wasser: Aus-Linie geht vor, sonst Bezugspunkt für den Drop (nächste trockene Stelle, nicht näher zur Fahne)
+function waterSpot([ex,ey]){
+  const cx=hole.cup.x, cy=hole.cup.y, dc=DM.hypot(ex-cx,ey-cy)||1, ux=(ex-cx)/dc, uy=(ey-cy)/dc;
+  const last=[lastPos.x,lastPos.y], dl=DM.hypot(last[0]-cx,last[1]-cy), wet=(x,y)=>hole.tAt(x,y)===T.WATER;
+  // Kam der Ball von der Fahnenseite ins Wasser (drüber geflogen, zurückgerollt)? Dann liegt zwischen Grenzpunkt und Spieler
+  // gleich wieder Wasser: wie bei frontalem (gelbem) Wasser weiter hinter dem ganzen Wasser.
+  const ll=DM.hypot(last[0]-ex,last[1]-ey)||1, lx=(last[0]-ex)/ll, ly=(last[1]-ey)/ll;
+  let far=ll>8; for(const d of [2,3,4]) if(!wet(ex+lx*d,ey+ly*d)) far=false;
+  // Frontales Wasser: lag am Grenzpunkt Wasser zwischen Ball und Fahne, muss es auch an der neuen Stelle davor liegen
+  const ahead=(x,y)=>{ const L=DM.hypot(cx-x,cy-y)||1; let n=0; for(let q=1;q<L;q++) if(wet(x+(cx-x)*q/L,y+(cy-y)*q/L)) n++; return n; };
+  const front=far || ahead(ex,ey)>=4, fair=(x,y)=>!front || ahead(x,y)>=3;
+  let alt=null, dry=0;
+  for(let d=0; d<=250 && dry<40; d+=.5){
+    const x=ex+ux*d, y=ey+uy*d;
+    if(d>1 && wet(x,y)){ if(!far) break; continue; }            // seitliches Wasser: die Linie liefe ins Wasser → unten
+    dry+=.5;
+    for(const o of [0,2,-2,4,-4]){
+      const X=x-uy*o, Y=y+ux*o;
+      if(DM.hypot(X-cx,Y-cy)<dc-.01 || !waterOk(X,Y)) continue;
+      if(far && d<4 || o && !fair(X,Y)) continue;
+      if(openLine(X,Y)) return nearerLast([X,Y]);
+      if(!alt) alt=[X,Y];
+    }
+  }
+  // Seitliches Wasser (rot) oder Linie zugewachsen: nächste bespielbare Stelle auf derselben Uferseite – der Weg vom Grenzpunkt
+  // dorthin führt nicht über Wasser; nicht näher zur Fahne, höchstens 60° neben der Linie (Wasser neben der Linie: 90°)
+  if(!far) for(let r=1; r<=40; r+=.5) for(let k=0;k<=18;k++) for(const sg of k?[1,-1]:[1]){
+    const a=sg*k*5*DEG, c=DM.cos(a), s=DM.sin(a), vx=ux*c-uy*s, vy=ux*s+uy*c, X=ex+vx*r, Y=ey+vy*r;
+    if(k>12 && !wet(ex+ux*3,ey+uy*3)) continue;
+    if(DM.hypot(X-cx,Y-cy)<dc-.01 || !waterOk(X,Y) || !fair(X,Y) || !openLine(X,Y)) continue;
+    let ok=true; for(let q=1;q<r&&ok;q+=.5) if(wet(ex+vx*q,ey+vy*q)) ok=false;
+    if(ok) return nearerLast([X,Y]);
+  }
+  return alt && !front ? nearerLast(alt) : last;               // sonst nochmal von der letzten Stelle (Schlag und Distanzverlust)
+  // Schlag und Distanzverlust ist immer erlaubt: läge die neue Stelle weiter weg als der letzte Schlag, von dort nochmal
+  function nearerLast(q){ return DM.hypot(q[0]-cx,q[1]-cy)>dl ? last : q; }
+}
+// Aus-Linie geht vor, sonst +1 und weiter von waterSpot
 function waterEnd(){
   if(isOB(ball.x,ball.y)) return {r:'ob'};
-  return {r:'water', ref:waterRef(ball.x,ball.y), at:[ball.x,ball.y]};
+  return {r:'water', ref:waterSpot(waterEntry()), at:[ball.x,ball.y]};
 }
 // Ball fliegt in einen Baum: er fällt unter den Baum (nächste Stelle außerhalb der Stamm-Zone)
 function treeEnd(){
@@ -760,6 +802,7 @@ function cupCheck(speed){
 // Ein Physik-Schritt. Rückgabe null = Ball unterwegs, sonst das Ergebnis des Schlags:
 // {r:'ob'} Aus · {r:'water',ref} · {r:'tree',lie,ref} · {r:'forest',lie,ref} · {r:'holed'} · {r:'rest'} liegt
 function stepBall(dt){
+  if(ball.trail) ball.trail.push(ball.x,ball.y);
   flightT+=dt; ball.lipT-=dt;
   if(ball.z>0 || ball.vz>0){
     ball.vx+=(wind.x*WIND_K+ball.sx)*dt; ball.vy+=(wind.y*WIND_K+ball.sy)*dt;
@@ -833,11 +876,12 @@ function stepBall(dt){
 
 // Strafschlag nach Aus: Ball zurück an die Stelle des letzten Schlags
 function obPenalty(){ strokes++; ball.x=lastPos.x; ball.y=lastPos.y; ball.z=0; ball.vx=ball.vy=ball.vz=0; }
-// Ball in den Bäumen/im Wasser: Ball liegt an der Lie-Stelle (oder am Bezugspunkt, wenn es keine gibt)
+// Wasser: +1 und Ball an die neue Stelle (waterSpot) · Bäume/Wald: Ball liegt an der Lie-Stelle (oder am Bezugspunkt, wenn es keine gibt)
+function waterPenalty(ref){ strokes++; placeHazard(null, ref); }
 function placeHazard(lie, ref){ ball.vx=ball.vy=ball.vz=0; ball.z=0; ball.sx=ball.sy=0; const p=lie||ref; ball.x=p[0]; ball.y=p[1]; }
 
 /* ---------- Nachrechnen einer Runde aus den Eingaben (Server-Prüfung der Rangliste) ----------
-   Eingaben je Loch: Schlag {c: Schläger, a: Richtung, p: Stärke, v: Treffer} oder Entscheidung nach Baum/Wald/Wasser
+   Eingaben je Loch: Schlag {c: Schläger, a: Richtung, p: Stärke, v: Treffer} oder Entscheidung nach Baum/Wald
    {h:'lie'} (spielen, wie er liegt) bzw. {h:'drop', i: gewählte Drop-Stelle}. Das Ergebnis entsteht nur aus Startwert
    und Eingaben – ein eingetippter Score zählt nicht. Muss Schritt für Schritt genauso rechnen wie das Spiel. */
 function simShot(){ for(let n=0;n<200000;n++){ const o=stepBall(DT); if(o) return o; } return {r:'rest'}; }
@@ -860,13 +904,14 @@ function replayHole(i, seed, log){
     const o=simShot();
     if(o.r==='holed') return {strokes:Math.min(strokes,MAX_STROKES), shots, used:k};
     if(o.r==='ob') obPenalty();
-    else if(o.r==='water'||o.r==='tree'||o.r==='forest'){
+    else if(o.r==='water') waterPenalty(o.ref);
+    else if(o.r==='tree'||o.r==='forest'){
       placeHazard(o.lie, o.ref);
       const d=log[k++];
       if(!d || !d.h) return bad('Entscheidung fehlt',k-1);
       if(d.h==='lie'){ if(!o.lie) return bad('vom Lie nicht erlaubt',k-1); }
       else if(d.h==='drop'){
-        const c=dropCands(o.ref, o.r==='water');
+        const c=dropCands(o.ref);
         if(!(Number.isInteger(d.i) && d.i>=0 && d.i<c.length)) return bad('Drop-Stelle ungültig',k-1);
         ball.x=c[d.i][0]; ball.y=c[d.i][1]; strokes++;
       } else return bad('Entscheidung ungültig',k-1);
