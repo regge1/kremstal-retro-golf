@@ -1515,7 +1515,7 @@ function autoAim(){
 }
 function prepareShot(first){
   shotReset();
-  camFree=false; aimT=0; camL=null; swingMarks=null; meterFrozen=false;   // Striche vom letzten Schlag weg
+  camFree=false; aimT=0; camL=camA=null; swingMarks=null; meterFrozen=false;   // Striche vom letzten Schlag weg
   ball.vx=ball.vy=ball.vz=0; ball.z=0;
   golfer={x:ball.x, y:ball.y};
   pose='addr';
@@ -1528,7 +1528,7 @@ function prepareShot(first){
   state='aim';
   updateHUD();
 }
-function beginPlay(){ $('banner').classList.add('hidden'); state='aim'; aimT=0; camL=null; updateHUD(); }
+function beginPlay(){ $('banner').classList.add('hidden'); state='aim'; aimT=0; camL=camA=null; updateHUD(); }
 
 let swingMarks=null;       // Striche am Bogen: wo Stärke (p) und Treffer (a) getippt wurden (bleiben bis zum nächsten Schwung)
 let meterFrozen=false;     // nach dem Treffer-Tipp bleibt die Schwunganzeige unverändert stehen bis zum nächsten Schlag
@@ -1764,13 +1764,16 @@ function shotLen(){
 // Kamera-Ablauf vor dem Schlag: erst bei der Spielfigur, nach kurzer Pause Schwenk zum Zielpunkt.
 // Beim Schwung (SCHLAG) schwenkt sie zurück zur Figur, im Flug folgt sie dem Ball.
 let aimT=0;                 // Sekunden seit Beginn des Zielens
+let camA=null;              // Blickrichtung beim Putten (fest ab Beginn des Zielens)
 let camL=null;              // Länge zum Kamera-Zielpunkt (fest ab Beginn des Zielens)
 let AIM_HOLD=.9;            // so lange bleibt die Kamera zuerst bei der Figur
 function camTarget(){
   const vw=cv.width/sPM(), vh=cv.height/sPM();
   // Länge zum Zielpunkt beim Beginn des Zielens merken: Schlägerwechsel bewegt die Kamera nicht (wie in der Vorlage)
   if(camL==null) camL=shotLen();
-  const L=camL, dx=Math.cos(aimAngle), dy=Math.sin(aimAngle);
+  // Putter: Blickrichtung ab Beginn des Zielens fest – die Karte steht beim Drehen still (sonst ruckelt sie unter den Punkten)
+  if(camA==null) camA=aimAngle;
+  const L=camL, pa=CLUBS[clubIdx].putt?camA:aimAngle, dx=Math.cos(pa), dy=Math.sin(pa);
   // Zielpunkt – nicht beim Putter: da bleibt die Kamera bei der Figur (Loch ist ohnehin im Bild)
   if(state==='aim' && aimT>=AIM_HOLD && !CLUBS[clubIdx].putt) return {x:ball.x+dx*L, y:ball.y+dy*L};
   // bei der Figur, leicht in Schlagrichtung versetzt
@@ -1907,8 +1910,9 @@ function render(){
       // wie der Putt mit dieser Stärke rollt (puttLen), nicht nur bis zum Loch; alle rot
       const col='#d8282a';
       for(const p of [25,50,75,100]){
-        const PL=puttLen(p), x=Math.floor((ball.x+dx*PL)*TEX), y=Math.floor((ball.y+dy*PL)*TEX);
-        tp(x-1,y-2,2,4,col); tp(x-2,y-1,4,2,col); }
+        // Punkte in Kartenpixel-Größe, aber auf Bildschirmpixel genau gesetzt: laufen beim Drehen flüssig statt in Kartenpixel-Sprüngen
+        const PL=puttLen(p), x=Math.round((ball.x+dx*PL)*s), y=Math.round((ball.y+dy*PL)*s);
+        ctx.fillStyle=col; ctx.fillRect(ox+x-Z,oy+y-2*Z,2*Z,4*Z); ctx.fillRect(ox+x-2*Z,oy+y-Z,4*Z,2*Z); }
     } else {
       // wie in der Vorlage: Markierungen bei 25 / 50 / 75 / 100 % (alle rot) – passend zu den Strichen der
       // runden Schwunganzeige; voller roter Punkt (ohne helle Mitte) = Gesamtweite bei 100 % nach dem Ausrollen
