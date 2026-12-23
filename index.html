@@ -108,6 +108,7 @@ table.card td.cur{outline:2px solid var(--gold);outline-offset:-2px}
 .r-double{background:#d0644a;color:#fff}
 .r-monster{background:#8e2a1e;color:#fff;font-weight:bold}
 #cardTitle .big{font-size:22px}
+.cardName{font-size:20px;line-height:1.1;color:var(--gold);margin-bottom:4px;white-space:nowrap}
 .sum{display:flex;justify-content:space-between;font-size:13px}
 .lb{width:100%;font-size:13px;border-collapse:collapse}
 .lb td{padding:5px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
@@ -2271,12 +2272,13 @@ function showCard(mode){
   cardMode=mode;
   const s=scores[holeIdx];
   const fig=`<img class="cardFig" alt="" src="${spriteThumb(charKey, mode==='hole'?'fin':'addr').toDataURL()}">`;
+  const wer=roundMode==='rank' && rankName ? `<div class="cardName"${rankName.length>11?' style="font-size:15px"':''}>${esc(rankName)}</div>` : '';   // Training: kein Name
   if(mode==='hole'){
     const [name,cls]=resultName(s,hole.par);
-    $('cardTitle').innerHTML=`${fig}<div><div class="small">LOCH ${holeIdx+1} &middot; PAR ${hole.par}</div><div class="big ${cls}" style="display:inline-block;padding:2px 10px;margin-top:4px;border-radius:3px">${resultText||name}</div><div class="small" style="margin-top:4px">Gesamt ${fmtPar(totalToPar())}</div></div>`;
+    $('cardTitle').innerHTML=`${fig}<div>${wer}<div class="small">LOCH ${holeIdx+1} &middot; PAR ${hole.par}</div><div class="big ${cls}" style="display:inline-block;padding:2px 10px;margin-top:4px;border-radius:3px">${resultText||name}</div><div class="small" style="margin-top:4px">Gesamt ${fmtPar(totalToPar())}</div></div>`;
     $('btnCardNext').textContent = holeIdx<17 ? `WEITER ZU LOCH ${holeIdx+2}` : 'ZUR AUSWERTUNG';
   } else {
-    $('cardTitle').innerHTML=`${fig}<div><div class="big">SCORECARD</div><div class="small">nach ${scores.filter(x=>x!=null).length} von 18 Löchern</div></div>`;
+    $('cardTitle').innerHTML=`${fig}<div>${wer}<div class="big">SCORECARD</div><div class="small">nach ${scores.filter(x=>x!=null).length} von 18 Löchern</div></div>`;
     $('btnCardNext').textContent='ZURÜCK';
   }
   $('cardTable').innerHTML=cardHTML(scores, holeIdx);
@@ -2599,7 +2601,7 @@ for(const [id,ch] of [['charM','m'],['charF','f']]){
 /* ---------- Ranglisten-Server: Oberfläche (Anbindung selbst: rangliste.js) ---------- */
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NETZ='Keine Verbindung zum Server. Bitte später nochmal versuchen.';
-let rankBusy=false;
+let rankBusy=false, rankName='';   // rankName: Spielername der laufenden Ranglisten-Runde (für die Scorecard)
 function charMsg(t, reload){
   $('charMsg').innerHTML=t; $('charMsg').classList.toggle('hidden', !t);
   $('btnReload').classList.toggle('hidden', !reload);
@@ -2633,7 +2635,7 @@ async function rankCheck(){
     if(p.gesperrt){ showMode(); return; }
     await abgabeNachholen();
     if(await Online.versucheUebrig()<=0){ showMode(); return; }
-    nextMode='rank'; charMsg(''); showScreen('scrChar');
+    rankName=p.name; nextMode='rank'; charMsg(''); showScreen('scrChar');
   }catch(e){ showMode(); $('modeRankTxt').innerHTML=`<span class="warn">${NETZ}</span>`; }
   finally{ rankBusy=false; b.disabled=localEdits(); b.textContent='RANGLISTEN-RUNDE'; }
 }
