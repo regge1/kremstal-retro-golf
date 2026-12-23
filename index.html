@@ -471,6 +471,18 @@ table.card{font-size:15px}
       <div class="small">3 bis 16 Zeichen: Buchstaben, Ziffern, Leerzeichen, Punkt, _ und -</div>
       <button class="pbtn gold" id="btnSaveName">SPEICHERN</button>
       <button class="pbtn" id="btnNameBack">ZURÜCK</button>
+      <div class="small">Angemeldet mit <b id="nameMail" style="overflow-wrap:anywhere"></b>. Hast du schon einen Spielernamen, dann melde dich mit der Adresse von damals an.</div>
+      <button class="pbtn" id="btnNameOther">ANDERE ADRESSE</button>
+    </div>
+  </div>
+
+  <!-- Ranglisten-Server: Abmelden bestätigen -->
+  <div class="screen hidden" id="scrLogout">
+    <div class="box">
+      <h2>ABMELDEN?</h2>
+      <div class="panel modeTxt" style="margin-top:0;overflow-wrap:anywhere" id="logoutTxt"></div>
+      <button class="pbtn gold" id="btnLogoutNo">ABBRECHEN</button>
+      <button class="pbtn" id="btnLogoutYes">ABMELDEN</button>
     </div>
   </div>
 
@@ -2688,14 +2700,18 @@ $('btnOtherMail').addEventListener('click',()=>{ clearInterval(codeTimer); showL
 // ---------- Spielername ----------
 let nameTimer=0, nameReq=0;
 function nameMsg(t,cls){ $('nameMsg').innerHTML=t||'&nbsp;'; $('nameMsg').className='status '+(cls||''); $('nameMsg').style.opacity=cls?1:''; }
-function showName(){ $('inName').value=''; nameMsg(''); showScreen('scrName'); }
+const NAME_WEG='Name ist schon vergeben. Ist das deiner? Dann tippe unten auf ANDERE ADRESSE.';
+async function showName(){
+  $('inName').value=''; nameMsg(''); $('nameMail').textContent='…'; showScreen('scrName');
+  try{ const u=await Online.nutzer(); $('nameMail').textContent=(u && u.email) || ''; }catch(e){}
+}
 $('inName').addEventListener('input',()=>{
   clearTimeout(nameTimer); const n=$('inName').value.trim(), req=++nameReq;
   if(!n){ nameMsg(''); return; }
   if(!Online.NAME_OK.test(n)){ nameMsg('3 bis 16 Zeichen, nur Buchstaben, Ziffern, Leerzeichen, . _ -','warn'); return; }
   nameMsg('…');
   nameTimer=setTimeout(async()=>{
-    try{ const frei=await Online.nameFrei(n); if(req===nameReq) nameMsg(frei?'Name ist frei':'Name ist schon vergeben', frei?'ok':'warn'); }
+    try{ const frei=await Online.nameFrei(n); if(req===nameReq) nameMsg(frei?'Name ist frei':NAME_WEG, frei?'ok':'warn'); }
     catch(e){ if(req===nameReq) nameMsg(''); }
   },400);
 });
@@ -2705,7 +2721,7 @@ async function nameSpeichern(){
   const b=$('btnSaveName'); if(b.disabled) return; b.disabled=true;
   try{
     const r=await Online.nameSpeichern(n);
-    if(r==='vergeben'){ nameMsg('Name ist schon vergeben','warn'); return; }
+    if(r==='vergeben'){ nameMsg(NAME_WEG,'warn'); return; }
     rankCheck();
   }catch(e){ nameMsg(NETZ,'warn'); }
   finally{ b.disabled=false; }
@@ -2713,6 +2729,8 @@ async function nameSpeichern(){
 $('btnSaveName').addEventListener('click',nameSpeichern);
 $('inName').addEventListener('keydown',e=>{ if(e.key==='Enter') nameSpeichern(); });
 $('btnNameBack').addEventListener('click',showMode);
+// Mit der falschen Adresse angemeldet: abmelden und zurück zur Anmeldung (sonst käme man ohne Spielernamen nicht mehr heraus)
+$('btnNameOther').addEventListener('click',async()=>{ try{ await Online.abmelden(); }catch(e){} loginMail=''; showLogin(); });
 
 // ---------- Datenschutz ----------
 let privacyBack='scrStart';
@@ -2774,7 +2792,15 @@ async function boardLaden(){
       +(ich>=100?'<tr class="gap"><td colspan="4">…</td></tr>'+zeile(rows[ich]):'')+'</table>';
   }catch(e){ if(req===boardReq) L.innerHTML=`<div class="status warn" style="padding:14px 4px">${NETZ}</div>`; }
 }
-$('btnLogout').addEventListener('click',async()=>{ try{ await Online.abmelden(); }catch(e){} showBoard(boardTab); });
+// Abmelden erst nach Bestätigung: Spielername hängt an der E-Mail-Adresse
+$('btnLogout').addEventListener('click',async()=>{
+  let u=null, p=null; try{ [u,p]=await Promise.all([Online.nutzer(), Online.profil()]); }catch(e){}
+  $('logoutTxt').innerHTML=`Dein Spielername ${p?`<b class="ok">${esc(p.name)}</b> `:''}und deine Ergebnisse bleiben gespeichert.<br><br>`
+    +`Um wieder damit zu spielen, melde dich mit derselben E-Mail-Adresse an${u && u.email?`:<br><b class="ok">${esc(u.email)}</b>`:'.'}`;
+  showScreen('scrLogout');
+});
+$('btnLogoutNo').addEventListener('click',()=>showBoard(boardTab));
+$('btnLogoutYes').addEventListener('click',async()=>{ try{ await Online.abmelden(); }catch(e){} showBoard(boardTab); });
 // Beim Öffnen des Spiels eine nicht abgeschickte Ranglisten-Runde nachholen
 if(rankOn() && Online.offeneAbgabe()) abgabeNachholen();
 
