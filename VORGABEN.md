@@ -75,6 +75,7 @@ Schwung, Regeln, Oberfläche oder Figur die passenden Punkte hier lesen** und be
 - Rundenarten: NEUE RUNDE → Auswahl RANGLISTEN-RUNDE / TRAINING → Figur. Ranglisten-Runde = feste `TUNE_DEF`-Werte (`rankTune`),
   offizielle Bahnen (bei lokalen `kpg_edits` erst „OFFIZIELLE BAHNEN LADEN“, `OFFICIAL` in `physik.js`), kein Testmodus/Werkzeug,
   kein Fortsetzen, Abbruch = aufgegeben (zweimal tippen), oben im Spiel „RANGLISTE“ bzw. „TRAINING“.
+  RANGLISTE ist ein Knopf: hält das Spiel an und zeigt den aktuellen Stand (ohne NEUE RUNDE/ABMELDEN), ZURÜCK ZUM SPIEL setzt fort.
   Rangliste mit Reitern WOCHE / GESAMT / MEINE (nur Gerät). Wertung: beste Runde je Spieler; bei gleichen Schlägen
   mehr Birdies oder besser vorne, dann weniger Löcher über Par, sonst gleicher Platz. Höchstens 3 Ranglisten-Runden
   pro Woche (Montag–Sonntag); Sonntag 24:00 noch nicht fertig = aufgegeben; abgebrochen = aufgegeben, der Versuch ist verbraucht.

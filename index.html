@@ -127,7 +127,7 @@ table.card td.cur{outline:2px solid #1d5a30;outline-offset:-2px}
 .lb tr.me td{background:rgba(224,176,74,.25);color:#fff}
 .status{font-size:11px;text-align:center;opacity:.8}
 #hMode{font-size:11px;padding:6px 8px;letter-spacing:1px;align-self:center}   /* RANGLISTE / TRAINING im Spiel */
-#hMode.rank{color:var(--gold)}
+#hMode:disabled{color:var(--txt);pointer-events:none}   /* Training: nur Anzeige; Ranglisten-Runde: Knopf zum aktuellen Stand */
 .modeTxt{font-size:11px;line-height:1.4;margin-top:-6px}
 .tabs{display:flex;gap:4px}
 /* Ranglisten-Server: Eingabefelder, Hinweise */
@@ -205,7 +205,7 @@ table.card{font-size:15px}
     <div id="topbtns">
       <button class="pbtn" id="btnCard">KARTE</button>
       <button class="pbtn" id="btnPause">II</button>
-      <div class="panel" id="hMode">TRAINING</div>
+      <button class="panel" id="hMode" disabled>TRAINING</button>
     </div>
     <div id="toast"></div>
     <div id="banner" class="panel hidden"></div>
@@ -1385,7 +1385,7 @@ function startRound(ch, resume, srv){
   roundMode = resume ? 'train' : nextMode;
   rankTune(roundMode==='rank');
   const rk=roundMode==='rank';
-  $('hMode').textContent = rk ? 'RANGLISTE' : 'TRAINING'; $('hMode').classList.toggle('rank', rk);
+  $('hMode').textContent = rk ? 'RANGLISTE' : 'TRAINING'; $('hMode').className = rk ? 'pbtn' : 'panel'; $('hMode').disabled=!rk;
   $('btnTune').classList.toggle('hidden', rk);
   $('btnQuit').textContent = rk ? 'RUNDE AUFGEBEN' : 'RUNDE BEENDEN'; quitArmed=false; $('quitInfo').classList.add('hidden');
   roundSeed = srv ? (srv.startwert>>>0) : (Math.random()*4294967296)>>>0; roundLog=[];   // Startwert: Training zufällig, Ranglisten-Runde vom Server
@@ -2322,9 +2322,13 @@ function weekInfo(now=new Date()){
     : `${mon.getDate()}. ${MONTHS[mon.getMonth()]} – ${sun.getDate()}. ${MONTHS[sun.getMonth()]}`;
   return {week, mon, label:`WOCHE ${week} · ${range}`};
 }
+const boardImSpiel=()=>state!=='menu' && state!=='final';
 function showBoard(tab){
   boardTab=tab||boardTab;
   showScreen('scrBoard');
+  // während einer Runde (Knopf RANGLISTE): nur ansehen, zurück zum Spiel
+  const imSpiel=boardImSpiel();
+  $('btnBoardNew').classList.toggle('hidden',imSpiel); $('btnBoardBack').textContent = imSpiel ? 'ZURÜCK ZUM SPIEL' : 'ZUM START';
   document.querySelectorAll('#scrBoard [data-tab]').forEach(b=>b.classList.toggle('gold', b.dataset.tab===boardTab));
   const L=$('lbList'); L.innerHTML='';
   $('lbWho').classList.add('hidden');
@@ -2468,6 +2472,7 @@ function resumeGame(){ paused=false; hideScreens(); if(state==='holed' && fxT>2.
 $('btnPause').addEventListener('click',pauseGame);
 $('btnResumeGame').addEventListener('click',resumeGame);
 $('btnCard').addEventListener('click',()=>{ if(state==='menu') return; paused=true; showCard('peek'); });
+$('hMode').addEventListener('click',()=>{ if(state==='menu') return; paused=true; showBoard('week'); });
 $('btnPauseCard').addEventListener('click',()=>showCard('pause'));
 $('btnPauseHelp').addEventListener('click',()=>{ helpBack='scrPause'; showScreen('scrHelp'); });
 // Ranglisten-Runde: zweimal tippen = aufgeben (zählt dann nicht)
@@ -2579,7 +2584,7 @@ document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',(
   showScreen(b.closest('#scrHelp') ? helpBack : b.closest('#scrChar') ? 'scrMode' : 'scrStart');
 }));
 $('btnBoardNew').addEventListener('click',showMode);
-$('btnBoardBack').addEventListener('click',goMenu);
+$('btnBoardBack').addEventListener('click',()=>{ boardImSpiel() ? resumeGame() : goMenu(); });
 for(const [id,ch] of [['charM','m'],['charF','f']]){
   const el=$(id), c=el.querySelector('canvas').getContext('2d');
   c.drawImage(PORTRAITS[ch][0],0,0);
@@ -2774,11 +2779,11 @@ let boardReq=0;
 async function boardLaden(){
   const L=$('lbList'), req=++boardReq, woche=boardTab==='week';
   L.innerHTML='<div class="status" style="padding:14px 4px">Lade …</div>';
-  $('lbStatus').textContent='Beste Runde je Spieler · bei Gleichstand zählen Birdies';
+  $('lbStatus').textContent = boardImSpiel() ? 'Deine laufende Runde zählt erst, wenn sie fertig ist.' : 'Beste Runde je Spieler · bei Gleichstand zählen Birdies';
   try{
     const [rows,p]=await Promise.all([Online.rangliste(woche?'woche':'gesamt'), Online.profil().catch(()=>null)]);
     if(req!==boardReq || boardTab==='mine') return;
-    if(p){ $('lbWhoTxt').innerHTML=`Angemeldet als <b class="ok">${esc(p.name)}</b>`; $('lbWho').classList.remove('hidden'); }
+    if(p && !boardImSpiel()){ $('lbWhoTxt').innerHTML=`Angemeldet als <b class="ok">${esc(p.name)}</b>`; $('lbWho').classList.remove('hidden'); }
     if(!rows.length){ L.innerHTML=`<div class="status" style="padding:14px 4px">${woche?'Diese Woche':'Bisher'} hat noch niemand eine Ranglisten-Runde beendet.</div>`; return; }
     const ich=p?rows.findIndex(r=>r.name===p.name):-1;
     const zeile=r=>`<tr class="${p&&r.name===p.name?'me':''}"><td class="r">${r.platz}.</td><td class="n">${esc(r.name)}</td><td class="r">${r.schlaege}</td><td class="r">${fmtPar(r.zu_par)}</td></tr>`;
