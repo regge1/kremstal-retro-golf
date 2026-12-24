@@ -65,10 +65,22 @@ button{font-family:inherit;touch-action:manipulation}
   text-align:center;padding:12px 16px;min-width:220px;pointer-events:auto}
 #treeDlg .big{color:var(--gold)}
 .hzBox{display:flex;flex-direction:column;gap:8px}
-#scrCard{background:rgba(7,18,11,.22);justify-content:flex-end}
-#scrCard .panel{background:rgba(16,38,26,.84)}
-#cardTitle{display:flex;align-items:center;gap:12px;justify-content:center}
-.cardFig{width:70px;height:77px;image-rendering:pixelated}
+/* Scorecard: helle Karte im Clubgrün (Kopf mit Figur + Tabelle in einem Stück), Spiel dahinter abgedunkelt */
+#scrCard{background:rgba(7,18,11,.55)}
+#scrCard .box{gap:0;max-width:346px}
+#scrCard .panel{margin:0}
+#btnCardNext{margin:14px 2px 2px;width:auto}
+#cardTitle{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;min-height:112px;padding:8px 12px 8px 112px;
+  background:#eef3e4 repeating-linear-gradient(135deg,rgba(0,0,0,.035) 0 3px,transparent 3px 6px);color:#1d5a30}
+.scFig{position:absolute;left:6px;bottom:0;width:96px;height:168px;image-rendering:pixelated}   /* 2-fach, ragt oben über die Karte */
+.scM{flex:1;min-width:0}
+.scName{font-size:21px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .scName.lang{font-size:13px}
+.scWort{font-size:16px;letter-spacing:1px;color:#1c2a20;margin:2px 0 8px}
+#scrCard .small{font-size:16px;opacity:1;color:#4a5c4e;text-align:left}
+#cardTitle .big{display:inline-block;font-size:18px;font-weight:400;padding:2px 9px;margin-top:3px}
+.scZahl{flex:none;font-size:36px;line-height:.95;text-shadow:2px 2px 0 #fff}
+#cardTable,#finalTable{--schraeg:repeating-linear-gradient(135deg,rgba(0,0,0,.09) 0 3px,transparent 3px 6px);position:relative;padding:6px;background:#1d5a30;
+  box-shadow:var(--ol),inset 0 2px 0 #4f9a62}
 #toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 130px);transform:translateX(-50%);white-space:nowrap;
   background:var(--panel) var(--stripes);background-size:var(--stripesSize) var(--stripesSize);border:0;box-shadow:var(--ol);padding:6px 12px;font-weight:bold;opacity:0;transition:opacity .25s}
 #toast.show{opacity:1}
@@ -95,11 +107,12 @@ h2{margin:0;text-align:center;color:var(--gold);font-size:20px;letter-spacing:2p
 .char:active{transform:translateY(2px)}
 .help{font-size:12px;line-height:1.5}
 .help b{color:var(--gold)}
-table.card{border-collapse:collapse;width:100%;font-size:11px;text-align:center;margin-bottom:6px}
-table.card td,table.card th{border:1px solid #0a1810;padding:3px 0;min-width:22px}
-table.card th{background:#244a31;font-weight:bold}
-table.card tr.par td{background:#1b3324;opacity:.9}
-table.card td.cur{outline:2px solid var(--gold);outline-offset:-2px}
+table.card{border-collapse:collapse;width:100%;table-layout:fixed;font-size:18px;text-align:center;background:#fff;color:#1c2a20}
+table.card td,table.card th{border-right:2px solid rgba(255,255,255,.45);padding:5px 0;font-weight:400}
+table.card td:last-child,table.card th:last-child{border-right:0}
+table.card th{background:#2c6a3e var(--schraeg);color:#fff;text-shadow:1px 2px 0 rgba(0,0,0,.55)}
+table.card tr.par td{background:#c3d6b6 var(--schraeg)}
+table.card td.cur{outline:2px solid #1d5a30;outline-offset:-2px}
 .r-ace{background:#e0b04a;color:#2a1d07;font-weight:bold}
 .r-eagle{background:#d9c04a;color:#2a1d07;font-weight:bold}
 .r-birdie{background:#4caf50;color:#08200b;font-weight:bold}
@@ -107,9 +120,6 @@ table.card td.cur{outline:2px solid var(--gold);outline-offset:-2px}
 .r-bogey{background:#e59a83;color:#2b0d06}
 .r-double{background:#d0644a;color:#fff}
 .r-monster{background:#8e2a1e;color:#fff;font-weight:bold}
-#cardTitle .big{font-size:22px}
-.cardName{font-size:20px;line-height:1.1;color:var(--gold);margin-bottom:4px;white-space:nowrap}
-.sum{display:flex;justify-content:space-between;font-size:13px}
 .lb{width:100%;font-size:13px;border-collapse:collapse}
 .lb td{padding:5px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
 .lb td.n{text-align:left;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -157,10 +167,10 @@ table.card td.cur{outline:2px solid var(--gold);outline-offset:-2px}
 #tuneCopyBox{width:100%;font-family:inherit;font-size:12px;-webkit-user-select:text;user-select:text;touch-action:auto}
 /* Lesetext in VT323 (besser lesbar als Tiny5 in kleinen Größen); Titel, Knöpfe und Spielanzeige bleiben Tiny5.
    VT323 ist kleiner gezeichnet, daher etwa 4 px größer. Zeichen, die VT323 nicht hat (▲▼◀▶), kommen aus Tiny5. */
-.help,.modeTxt,#privacyTxt,.lb,.lbl,.who,.status,.sum,table.card,.screen .small{font-family:"VT323","Tiny5",monospace;letter-spacing:0}
+.help,.modeTxt,#privacyTxt,.lb,.lbl,.who,.status,.screen .small{font-family:"VT323","Tiny5",monospace;letter-spacing:0}
 .help{font-size:16px;line-height:1.3}
 .modeTxt,#privacyTxt,.lbl,.who,.status{font-size:15px;line-height:1.25}
-.lb,.sum{font-size:17px}
+.lb{font-size:17px}
 .lb td.d{font-size:15px} .lb td.m{font-size:14px;letter-spacing:0}
 table.card{font-size:15px}
 .screen .small{font-size:14px;line-height:1.25;opacity:.85}
@@ -401,7 +411,7 @@ table.card{font-size:15px}
   <!-- Scorecard / Tee-Sheet -->
   <div class="screen hidden" id="scrCard">
     <div class="box">
-      <div class="panel" id="cardTitle" style="text-align:center"></div>
+      <div class="panel" id="cardTitle"></div>
       <div class="panel" id="cardTable"></div>
       <button class="pbtn gold" id="btnCardNext">WEITER</button>
     </div>
@@ -1147,11 +1157,6 @@ for(const ch of ['m','f']){
   for(const fr of Object.keys(SWING.side.f)) SPRITES[ch].sideL[fr]=mirrorSprite(SPRITES[ch].side[fr]);
 }
 // Kleines Standbild (20×22, Seitenansicht) für Scorecard und Auswahl
-function spriteThumb(ch, frame){
-  const cv=document.createElement('canvas'); cv.width=20; cv.height=22;
-  cv.getContext('2d').drawImage(SPRITES[ch].side[frame].cv, -(SPR_OX-5), -(SPR_OY-4));
-  return cv;
-}
 /* ---------- Große Porträts für die Figurenauswahl (48 × 84 Pixel) ----------
    Stil wie im Vorbild (eigene Figuren): schlanke Proportionen, lässig auf den Schläger gestützt, Licht von links,
    kräftiger dunkler Umriss und dunkle Innenkanten, wo ein Teil vor einem anderen liegt (Arm vor dem Körper usw.).
@@ -2247,40 +2252,27 @@ function toast(msg, ms){
 }
 
 /* ---------- Scorecard ---------- */
+// Scorecard-Tabelle: je 9 Löcher drei Zeilen (Loch, Par, Schläge), ohne Beschriftung
 function cardHTML(sc, cur){
-  const half=(from)=>{
-    let h='<table class="card"><tr><th>Loch</th>';
-    for(let i=from;i<from+9;i++) h+=`<th>${i+1}</th>`;
-    h+=`</tr><tr class="par"><td>Par</td>`;
-    for(let i=from;i<from+9;i++) h+=`<td>${HOLES[i].par}</td>`;
-    h+=`</tr><tr><td>Schl.</td>`;
-    for(let i=from;i<from+9;i++){
-      const s=sc[i];
-      if(s==null){ h+=`<td${i===cur?' class="cur"':''}>-</td>`; continue; }
-      h+=`<td class="${resultName(s,HOLES[i].par)[1]}${i===cur?' cur':''}">${s}</td>`;
-    }
-    h+=`</tr></table>`;
-    return h;
-  };
-  const played=sc.filter(s=>s!=null);
-  const tot=played.reduce((a,b)=>a+b,0);
-  let d=0; sc.forEach((s,i)=>{ if(s!=null) d+=s-HOLES[i].par; });
-  return half(0)+half(9)+`<div class="sum"><span>Gesamt: <b>${tot}</b> Schläge</span><span>zu Par: <b>${fmtPar(d)}</b></span></div>`;
+  let h='<table class="card">';
+  for(const from of [0,9]){
+    const zeile=f=>{ let t=''; for(let i=from;i<from+9;i++) t+=f(i); return t; };
+    h+=`<tr>${zeile(i=>`<th>${i+1}</th>`)}</tr><tr class="par">${zeile(i=>`<td>${HOLES[i].par}</td>`)}</tr>`
+      +`<tr>${zeile(i=>`<td class="${sc[i]==null?'':resultName(sc[i],HOLES[i].par)[1]}${i===cur?' cur':''}">${sc[i]==null?'-':sc[i]}</td>`)}</tr>`;
+  }
+  return h+'</table>';
 }
 // Scorecard als halbtransparentes Fenster über dem Platz, mit der Spielfigur daneben
 function showCard(mode){
   cardMode=mode;
-  const s=scores[holeIdx];
-  const fig=`<img class="cardFig" alt="" src="${spriteThumb(charKey, mode==='hole'?'fin':'addr').toDataURL()}">`;
-  const wer=roundMode==='rank' && rankName ? `<div class="cardName"${rankName.length>11?' style="font-size:15px"':''}>${esc(rankName)}</div>` : '';   // Training: kein Name
+  const wer=roundMode==='rank' && rankName ? rankName : 'DEINE RUNDE';   // Training: kein Spielername
+  let erg=`<div class="small">nach ${scores.filter(x=>x!=null).length} von 18 Löchern</div>`;
   if(mode==='hole'){
-    const [name,cls]=resultName(s,hole.par);
-    $('cardTitle').innerHTML=`${fig}<div>${wer}<div class="small">LOCH ${holeIdx+1} &middot; PAR ${hole.par}</div><div class="big ${cls}" style="display:inline-block;padding:2px 10px;margin-top:4px;border-radius:3px">${resultText||name}</div><div class="small" style="margin-top:4px">Gesamt ${fmtPar(totalToPar())}</div></div>`;
-    $('btnCardNext').textContent = holeIdx<17 ? `WEITER ZU LOCH ${holeIdx+2}` : 'ZUR AUSWERTUNG';
-  } else {
-    $('cardTitle').innerHTML=`${fig}<div>${wer}<div class="big">SCORECARD</div><div class="small">nach ${scores.filter(x=>x!=null).length} von 18 Löchern</div></div>`;
-    $('btnCardNext').textContent='ZURÜCK';
+    const [name,cls]=resultName(scores[holeIdx],hole.par);
+    erg=`<div class="small">LOCH ${holeIdx+1} &middot; PAR ${hole.par}</div><div class="big ${cls}">${resultText||name}</div>`;
   }
+  $('btnCardNext').textContent = mode!=='hole' ? 'ZURÜCK' : holeIdx<17 ? `WEITER ZU LOCH ${holeIdx+2}` : 'ZUR AUSWERTUNG';
+  $('cardTitle').innerHTML=`<img class="scFig" alt="" src="${PORTRAITS[charKey][0].toDataURL()}"><div class="scM"><div class="scName${wer.length>11?' lang':''}">${esc(wer)}</div><div class="scWort">SCORECARD</div>${erg}</div><div class="scZahl">${fmtPar(totalToPar())}</div>`;
   $('cardTable').innerHTML=cardHTML(scores, holeIdx);
   showScreen('scrCard');
 }

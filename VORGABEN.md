@@ -5,7 +5,9 @@ Schwung, Regeln, Oberfläche oder Figur die passenden Punkte hier lesen** und be
 
 - Nur die Spielmechanik eines bekannten Pixel-Golf-Spiels ist Vorbild; Grafik und Name sind eigen. Keine Originalinhalte nachbauen.
 - Scorecard: Abschlag **WEISS** (Längen und Par aus der echten Scorecard, `COURSE`). Scorecard ohne HCP und ohne IN/OUT.
-  In Ranglisten-Runden steht oben auf der Scorecard der Spielername, im Training keiner.
+  Aussehen: helle Karte in Clubgrün, ein Stück in der Bildmitte, Spiel dahinter abgedunkelt; oben große Figur (Porträt aus der Figurenwahl),
+  Spielername (nur Ranglisten-Runde, Training: „DEINE RUNDE“), Lochergebnis und Stand zu Par; Tabelle ohne Zeilen-Beschriftung und ohne Schlagsumme.
+  Tabelle am Rundenende gleich.
 - Platz = **eine große Karte** nach dem Übersichtsplan des Clubs (Norden oben, `PLAN`), Länge aus der Scorecard.
 - Kamera: vor jedem Schlag bei der Figur → Schwenk zum Zielpunkt (Schlägerwechsel bewegt die Kamera nicht, `camL`; Tipps auf/neben Bedienfelder setzen kein Ziel, `onHud`) → steht, bis Stärke und Treffer fixiert sind → nach dem Treffer-Tipp gleichmäßig zurück zur Figur (`camBack`, Schlag erst nach Ankunft) → im Flug dem Schatten (Bodenpunkt) folgen –
   der Ball steigt sichtbar darüber auf (wie in der Vorlage). **Putter:** kein Schwenk zum Zielpunkt, Kamera bleibt beim Zielen, Schwung und Rollen
